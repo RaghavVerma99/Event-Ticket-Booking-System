@@ -12,6 +12,8 @@ import { createAuthenticate } from "./interfaces/http/middleware/authenticate.js
 import { requireRole } from "./interfaces/http/middleware/require-role.js";
 import { createAuthRouter } from "./interfaces/http/routes/auth.routes.js";
 import { createEventRouter } from "./interfaces/http/routes/event.routes.js";
+import { createRateLimit } from "./interfaces/http/middleware/rate-limit.js";
+import { requireTrustedOrigin } from "./interfaces/http/middleware/require-origin.js";
 
 export type AppDependencies = {
   dbPing?: () => Promise<void>;
@@ -39,6 +41,10 @@ export function createApp(deps: AppDependencies = {}) {
   );
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
+  app.use(requireTrustedOrigin);
+  if (env.NODE_ENV !== "test") {
+    app.use(createRateLimit({ windowMs: 60_000, max: 100, keyPrefix: "global" }));
+  }
 
   app.get("/api/health", async (_req, res) => {
     let db: "up" | "down" | "skipped" = "skipped";
