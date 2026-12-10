@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Build output
+dist/
+build/
+frontend/.vite/
+
+# Prisma generated client
+backend/src/generated/prisma/
+
+# Test and coverage artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Submission bundles (do not commit the bundle itself)
+*.bundle
+
+# Misc
+.tmp/
+.temp/
