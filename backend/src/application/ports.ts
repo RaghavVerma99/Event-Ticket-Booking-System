@@ -33,3 +33,51 @@ export interface TokenService {
   sign(payload: TokenPayload): Promise<string>;
   verify(token: string): Promise<TokenPayload>;
 }
+
+export type EventRecord = {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: Date;
+  price: number;
+  seatsAvailable: number;
+  deletedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type EventCreateInput = {
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: Date;
+  price: number;
+  seatsAvailable: number;
+};
+
+export type EventUpdateInput = Partial<EventCreateInput>;
+
+export type EventSearchInput = {
+  q?: string;
+  venue?: string;
+  category?: string;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+  page: number;
+  limit: number;
+};
+
+export interface EventRepository {
+  create(input: EventCreateInput): Promise<EventRecord>;
+  update(id: string, input: EventUpdateInput): Promise<EventRecord | null>;
+  softDelete(id: string): Promise<boolean>;
+  findById(id: string, opts?: { includeDeleted?: boolean }): Promise<EventRecord | null>;
+  findByCode(code: string): Promise<EventRecord | null>;
+  listUpcoming(page: number, limit: number): Promise<{ items: EventRecord[]; total: number }>;
+  search(input: EventSearchInput): Promise<{ items: EventRecord[]; total: number }>;
+}
