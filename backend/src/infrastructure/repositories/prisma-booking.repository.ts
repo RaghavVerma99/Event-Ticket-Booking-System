@@ -2,7 +2,14 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { BookingRecord, BookingRepository, EventRecord } from "../../application/ports.js";
 import { ConflictError, ForbiddenError, NotFoundError } from "../../domain/errors.js";
 
-type EventRow = { id: string; code: string; name: string; venue: string; category: string; startsAt: Date; price: number; seatsAvailable: number; deletedAt: Date | null; createdAt: Date; updatedAt: Date };
+function isRetryableTransactionError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const code = (err as { code?: unknown }).code;
+  // P2034: transaction conflict/deadlock/serialization; P2028: transaction timeout
+  return code === "P2034" || code === "P2028";
+}
+
+
 
 function mapBooking(b: any): BookingRecord {
   return {
@@ -35,65 +42,82 @@ export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async book(input: { eventId: string; userId: string; tickets: number; now: Date }): Promise<BookingRecord> {
-    return this.prisma.$transaction(async (tx: any) => {
-      // Atomic conditional decrement prevents oversell without a long-held FOR UPDATE read.
-      const updated = await tx.$queryRaw<EventRow[]>`
-        UPDATE "events"
-        SET "seatsAvailable" = "seatsAvailable" - ${input.tickets}, "updatedAt" = NOW()
-        WHERE "id" = ${input.eventId}::uuid
-          AND "deletedAt" IS NULL
-          AND "startsAt" > ${input.now}
-          AND "seatsAvailable" >= ${input.tickets}
-        RETURNING *
-      `;
-      const event = updated[0];
-      if (!event) {
-        const rows = await tx.$queryRaw<EventRow[]>`SELECT * FROM "events" WHERE "id" = ${input.eventId}::uuid`;
-        const current = rows[0];
-        if (!current || current.deletedAt) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
-        if (new Date(current.startsAt) <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
-        if (current.seatsAvailable <= 0) throw new ConflictError("SOLD_OUT", "Event is sold out.");
-        throw new ConflictError("TICKETS_EXCEED_AVAILABILITY", "Not enough seats available.", { requested: input.tickets, available: current.seatsAvailable });
-      }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await this.prisma.$transaction(async (tx: any) => {
+          const decremented = await tx.event.updateMany({
+            where: {
+              id: input.eventId,
+              deletedAt: null,
+              startsAt: { gt: input.now },
+              seatsAvailable: { gte: input.tickets },
+            },
+            data: { seatsAvailable: { decrement: input.tickets } },
+          });
 
-      const booking = await tx.booking.create({
-        data: {
-          userId: input.userId,
-          eventId: event.id,
-          tickets: input.tickets,
-          unitPrice: event.price,
-          totalPrice: event.price * input.tickets,
-          status: "CONFIRMED",
-          bookedAt: input.now,
-        },
-        include: { event: true },
-      });
-      return mapBooking(booking);
-    }, { timeout: 15000, maxWait: 15000 });
+          if (decremented.count === 0) {
+            const current = await tx.event.findUnique({ where: { id: input.eventId } });
+            if (!current || current.deletedAt) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
+            if (new Date(current.startsAt) <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
+            if (current.seatsAvailable <= 0) throw new ConflictError("SOLD_OUT", "Event is sold out.");
+            throw new ConflictError("TICKETS_EXCEED_AVAILABILITY", "Not enough seats available.", { requested: input.tickets, available: current.seatsAvailable });
+          }
+
+          const event = await tx.event.findUnique({ where: { id: input.eventId } });
+          if (!event) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
+
+          const booking = await tx.booking.create({
+            data: {
+              userId: input.userId,
+              eventId: event.id,
+              tickets: input.tickets,
+              unitPrice: event.price,
+              totalPrice: event.price * input.tickets,
+              status: "CONFIRMED",
+              bookedAt: input.now,
+            },
+            include: { event: true },
+          });
+          return mapBooking(booking);
+        }, { timeout: 15000, maxWait: 15000 });
+      } catch (err) {
+        if (isRetryableTransactionError(err) && attempt < 2) continue;
+        throw err;
+      }
+    }
+    throw new ConflictError("SOLD_OUT", "Event is sold out.");
   }
 
   async cancel(input: { bookingId: string; userId: string; now: Date }): Promise<BookingRecord> {
-    return this.prisma.$transaction(async (tx: any) => {
-      const rows = await tx.$queryRaw<any[]>`SELECT * FROM "bookings" WHERE "id" = ${input.bookingId}::uuid FOR UPDATE`;
-      const booking = rows[0];
-      if (!booking) throw new NotFoundError("BOOKING_NOT_FOUND", "Booking not found.");
-      if (booking.userId !== input.userId) throw new ForbiddenError("You cannot cancel this booking.");
-      if (booking.status === "CANCELLED") throw new ConflictError("BOOKING_ALREADY_CANCELLED", "Booking is already cancelled.");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await this.prisma.$transaction(async (tx: any) => {
+          const booking = await tx.booking.findUnique({ where: { id: input.bookingId } });
+          if (!booking) throw new NotFoundError("BOOKING_NOT_FOUND", "Booking not found.");
+          if (booking.userId !== input.userId) throw new ForbiddenError("You cannot cancel this booking.");
+          if (booking.status === "CANCELLED") throw new ConflictError("BOOKING_ALREADY_CANCELLED", "Booking is already cancelled.");
 
-      const eventRows = await tx.$queryRaw<EventRow[]>`SELECT * FROM "events" WHERE "id" = ${booking.eventId}::uuid FOR UPDATE`;
-      const event = eventRows[0];
-      if (!event) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
-      if (new Date(event.startsAt) <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
+          const event = await tx.event.findUnique({ where: { id: booking.eventId } });
+          if (!event) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
+          if (new Date(event.startsAt) <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
 
-      const updated = await tx.booking.update({
-        where: { id: booking.id },
-        data: { status: "CANCELLED", cancelledAt: input.now },
-        include: { event: true },
-      });
-      await tx.event.update({ where: { id: event.id }, data: { seatsAvailable: { increment: booking.tickets } } });
+          const cancelled = await tx.booking.updateMany({
+            where: { id: booking.id, status: "CONFIRMED" },
+            data: { status: "CANCELLED", cancelledAt: input.now },
+          });
+          if (cancelled.count === 0) throw new ConflictError("BOOKING_ALREADY_CANCELLED", "Booking is already cancelled.");
 
-      return mapBooking(updated);
-    }, { timeout: 15000, maxWait: 15000 });
+          await tx.event.update({ where: { id: event.id }, data: { seatsAvailable: { increment: booking.tickets } } });
+          const updated = await tx.booking.findUnique({ where: { id: booking.id }, include: { event: true } });
+          if (!updated) throw new NotFoundError("BOOKING_NOT_FOUND", "Booking not found.");
+          return mapBooking(updated);
+        }, { timeout: 15000, maxWait: 15000 });
+      } catch (err) {
+        if (isRetryableTransactionError(err) && attempt < 2) continue;
+        throw err;
+      }
+    }
+    throw new ConflictError("BOOKING_ALREADY_CANCELLED", "Booking is already cancelled.");
   }
 
   async listByUser(userId: string): Promise<BookingRecord[]> {
