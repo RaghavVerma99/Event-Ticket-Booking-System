@@ -36,16 +36,26 @@ export class PrismaBookingRepository implements BookingRepository {
 
   async book(input: { eventId: string; userId: string; tickets: number; now: Date }): Promise<BookingRecord> {
     return this.prisma.$transaction(async (tx: any) => {
-      const rows = await tx.$queryRaw<EventRow[]>`SELECT * FROM "events" WHERE "id" = ${input.eventId}::uuid FOR UPDATE`;
-      const event = rows[0];
-      if (!event || event.deletedAt) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
-      if (event.startsAt <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
-      if (event.seatsAvailable <= 0) throw new ConflictError("SOLD_OUT", "Event is sold out.");
-      if (input.tickets > event.seatsAvailable) {
-        throw new ConflictError("TICKETS_EXCEED_AVAILABILITY", "Not enough seats available.", { requested: input.tickets, available: event.seatsAvailable });
+      // Atomic conditional decrement prevents oversell without a long-held FOR UPDATE read.
+      const updated = await tx.$queryRaw<EventRow[]>`
+        UPDATE "events"
+        SET "seatsAvailable" = "seatsAvailable" - ${input.tickets}, "updatedAt" = NOW()
+        WHERE "id" = ${input.eventId}::uuid
+          AND "deletedAt" IS NULL
+          AND "startsAt" > ${input.now}
+          AND "seatsAvailable" >= ${input.tickets}
+        RETURNING *
+      `;
+      const event = updated[0];
+      if (!event) {
+        const rows = await tx.$queryRaw<EventRow[]>`SELECT * FROM "events" WHERE "id" = ${input.eventId}::uuid`;
+        const current = rows[0];
+        if (!current || current.deletedAt) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
+        if (new Date(current.startsAt) <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
+        if (current.seatsAvailable <= 0) throw new ConflictError("SOLD_OUT", "Event is sold out.");
+        throw new ConflictError("TICKETS_EXCEED_AVAILABILITY", "Not enough seats available.", { requested: input.tickets, available: current.seatsAvailable });
       }
 
-      await tx.event.update({ where: { id: event.id }, data: { seatsAvailable: { decrement: input.tickets } } });
       const booking = await tx.booking.create({
         data: {
           userId: input.userId,
@@ -59,7 +69,7 @@ export class PrismaBookingRepository implements BookingRepository {
         include: { event: true },
       });
       return mapBooking(booking);
-    });
+    }, { timeout: 15000, maxWait: 15000 });
   }
 
   async cancel(input: { bookingId: string; userId: string; now: Date }): Promise<BookingRecord> {
@@ -73,7 +83,7 @@ export class PrismaBookingRepository implements BookingRepository {
       const eventRows = await tx.$queryRaw<EventRow[]>`SELECT * FROM "events" WHERE "id" = ${booking.eventId}::uuid FOR UPDATE`;
       const event = eventRows[0];
       if (!event) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
-      if (event.startsAt <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
+      if (new Date(event.startsAt) <= input.now) throw new ConflictError("EVENT_STARTED", "Event has already started.");
 
       const updated = await tx.booking.update({
         where: { id: booking.id },
@@ -83,7 +93,7 @@ export class PrismaBookingRepository implements BookingRepository {
       await tx.event.update({ where: { id: event.id }, data: { seatsAvailable: { increment: booking.tickets } } });
 
       return mapBooking(updated);
-    });
+    }, { timeout: 15000, maxWait: 15000 });
   }
 
   async listByUser(userId: string): Promise<BookingRecord[]> {
