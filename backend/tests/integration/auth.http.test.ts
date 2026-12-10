@@ -93,4 +93,27 @@ describe("Auth HTTP", () => {
     expect(res.status).toBe(204);
     expect(res.headers["set-cookie"]?.[0]).toContain("access_token=");
   });
+
+  it("rejects invalid registration payload and ignores role escalation", async () => {
+    const { app } = makeApp();
+    const bad = await request(app).post("/api/auth/register").send({ name: "", email: "nope", password: "short" });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe("VALIDATION_ERROR");
+
+    const roleAttempt = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha", email: "asha@example.com", password: "Password123!", role: "ADMIN" });
+    expect(roleAttempt.status).toBe(201);
+    expect(roleAttempt.body.user.role).toBe("USER");
+  });
+
+  it("rejects malformed JSON", async () => {
+    const { app } = makeApp();
+    const res = await request(app)
+      .post("/api/auth/register")
+      .set("Content-Type", "application/json")
+      .send("{bad");
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+  });
 });

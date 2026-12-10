@@ -45,8 +45,10 @@ export class AuthService {
     const email = normalizeEmail(input.email);
     const user = await this.users.findByEmail(email);
 
-    // Avoid user enumeration by using the same error.
-    const valid = user ? await this.hasher.verify(input.password, user.passwordHash) : false;
+    // Avoid user enumeration by using the same error and a dummy verify.
+    const dummyHash = "$2b$04$MWYdSOtewUmTFvV8S/2M5OVj8QXaahqUMgjUBvBwAGESaJ9tcsF92"; // bcrypt hash of "dummy-password"
+    const hashToCheck = user?.passwordHash ?? dummyHash;
+    const valid = await this.hasher.verify(input.password, hashToCheck);
     if (!user || !valid) {
       throw new UnauthorizedError("INVALID_CREDENTIALS", "Invalid email or password.");
     }

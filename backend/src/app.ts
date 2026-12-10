@@ -83,6 +83,12 @@ export function createApp(deps: AppDependencies = {}) {
       return;
     }
 
+    // Malformed JSON body
+    if (typeof err === "object" && err !== null && "type" in err && (err as { type?: unknown }).type === "entity.parse.failed") {
+      res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Malformed JSON body.", requestId } });
+      return;
+    }
+
     const message = err instanceof Error ? err.message : "Unexpected error";
     const isProd = env.NODE_ENV === "production";
     res.status(500).json({
