@@ -7,11 +7,13 @@ import { env } from "./config/env.js";
 import { AppError } from "./domain/errors.js";
 import { AuthService } from "./application/auth.service.js";
 import { EventService } from "./application/event.service.js";
-import type { EventRepository, PasswordHasher, TokenService, UserRepository } from "./application/ports.js";
+import { BookingService } from "./application/booking.service.js";
+import type { BookingRepository, EventRepository, PasswordHasher, TokenService, UserRepository } from "./application/ports.js";
 import { createAuthenticate } from "./interfaces/http/middleware/authenticate.js";
 import { requireRole } from "./interfaces/http/middleware/require-role.js";
 import { createAuthRouter } from "./interfaces/http/routes/auth.routes.js";
 import { createEventRouter } from "./interfaces/http/routes/event.routes.js";
+import { createBookingRouter } from "./interfaces/http/routes/booking.routes.js";
 import { createRateLimit } from "./interfaces/http/middleware/rate-limit.js";
 import { requireTrustedOrigin } from "./interfaces/http/middleware/require-origin.js";
 
@@ -21,6 +23,7 @@ export type AppDependencies = {
   passwordHasher?: PasswordHasher;
   tokenService?: TokenService;
   eventRepository?: EventRepository;
+  bookingRepository?: BookingRepository;
 };
 
 export function createApp(deps: AppDependencies = {}) {
@@ -74,9 +77,15 @@ export function createApp(deps: AppDependencies = {}) {
 
     app.use("/api/auth", createAuthRouter(authService, authenticate));
 
+    const bookingService = deps.bookingRepository ? new BookingService(deps.bookingRepository) : undefined;
+
     if (deps.eventRepository) {
       const eventService = new EventService(deps.eventRepository);
-      app.use("/api/events", createEventRouter(eventService, authenticate, adminOnly));
+      app.use("/api/events", createEventRouter(eventService, authenticate, adminOnly, bookingService));
+    }
+
+    if (bookingService) {
+      app.use("/api/bookings", createBookingRouter(bookingService, authenticate));
     }
   }
 

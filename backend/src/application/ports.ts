@@ -81,3 +81,33 @@ export interface EventRepository {
   listUpcoming(page: number, limit: number): Promise<{ items: EventRecord[]; total: number }>;
   search(input: EventSearchInput): Promise<{ items: EventRecord[]; total: number }>;
 }
+
+export type BookingStatus = "CONFIRMED" | "CANCELLED";
+
+export type BookingRecord = {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  unitPrice: number;
+  totalPrice: number;
+  status: BookingStatus;
+  bookedAt: Date;
+  cancelledAt: Date | null;
+  event?: {
+    id: string;
+    code: string;
+    name: string;
+    venue: string;
+    category: string;
+    startsAt: Date;
+    price: number;
+  };
+};
+
+export interface BookingRepository {
+  book(input: { eventId: string; userId: string; tickets: number; now: Date }): Promise<BookingRecord>;
+  cancel(input: { bookingId: string; userId: string; now: Date }): Promise<BookingRecord>;
+  listByUser(userId: string): Promise<BookingRecord[]>;
+  addSeats(input: { eventId: string; seats: number }): Promise<EventRecord>;
+}

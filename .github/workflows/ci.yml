@@ -42,7 +42,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run db:generate
-      - run: npx prisma db push --accept-data-loss
+      - run: npx prisma migrate deploy
       - run: npm run typecheck
       - run: npm run test
 
