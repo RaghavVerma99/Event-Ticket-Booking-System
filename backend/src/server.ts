@@ -1,10 +1,21 @@
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
-import { pingDb } from "./infrastructure/db.js";
+import { pingDb, prisma } from "./infrastructure/db.js";
+import { PrismaUserRepository } from "./infrastructure/repositories/prisma-user.repository.js";
+import { BcryptHasher } from "./infrastructure/security/bcrypt.hasher.js";
+import { JoseTokenService } from "./infrastructure/security/jose.token-service.js";
 
-const app = createApp({ dbPing: env.DATABASE_URL ? pingDb : undefined });
+const hasDb = Boolean(env.DATABASE_URL);
+
+const app = createApp({
+  dbPing: hasDb ? pingDb : undefined,
+  userRepository: hasDb ? new PrismaUserRepository(prisma) : undefined,
+  passwordHasher: new BcryptHasher(env.BCRYPT_ROUNDS),
+  tokenService: new JoseTokenService(env.JWT_SECRET, env.JWT_EXPIRES_IN),
+});
 
 app.listen(env.PORT, () => {
   console.log(`API listening on http://localhost:${env.PORT}`);
 });
+
 
