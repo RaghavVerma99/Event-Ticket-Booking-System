@@ -6,15 +6,19 @@ import { randomUUID } from "node:crypto";
 import { env } from "./config/env.js";
 import { AppError } from "./domain/errors.js";
 import { AuthService } from "./application/auth.service.js";
-import type { PasswordHasher, TokenService, UserRepository } from "./application/ports.js";
+import { EventService } from "./application/event.service.js";
+import type { EventRepository, PasswordHasher, TokenService, UserRepository } from "./application/ports.js";
 import { createAuthenticate } from "./interfaces/http/middleware/authenticate.js";
+import { requireRole } from "./interfaces/http/middleware/require-role.js";
 import { createAuthRouter } from "./interfaces/http/routes/auth.routes.js";
+import { createEventRouter } from "./interfaces/http/routes/event.routes.js";
 
 export type AppDependencies = {
   dbPing?: () => Promise<void>;
   userRepository?: UserRepository;
   passwordHasher?: PasswordHasher;
   tokenService?: TokenService;
+  eventRepository?: EventRepository;
 };
 
 export function createApp(deps: AppDependencies = {}) {
@@ -60,7 +64,14 @@ export function createApp(deps: AppDependencies = {}) {
   if (deps.userRepository && deps.passwordHasher && deps.tokenService) {
     const authService = new AuthService(deps.userRepository, deps.passwordHasher, deps.tokenService);
     const authenticate = createAuthenticate(deps.tokenService, deps.userRepository);
+    const adminOnly = requireRole("ADMIN");
+
     app.use("/api/auth", createAuthRouter(authService, authenticate));
+
+    if (deps.eventRepository) {
+      const eventService = new EventService(deps.eventRepository);
+      app.use("/api/events", createEventRouter(eventService, authenticate, adminOnly));
+    }
   }
 
   app.use((_req, res) => {
