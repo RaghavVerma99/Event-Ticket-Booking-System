@@ -1,6 +1,7 @@
 export type ErrorCode =
   | "VALIDATION_ERROR"
   | "INVALID_TICKETS"
+  | "INVALID_SEATS"
   | "INVALID_RANGE"
   | "UNAUTHENTICATED"
   | "INVALID_TOKEN"

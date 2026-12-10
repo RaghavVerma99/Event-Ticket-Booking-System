@@ -129,6 +129,15 @@ describe("Events HTTP", () => {
 
     const after = await request(app).get("/api/events");
     expect(after.body).toHaveLength(0);
+
+    const delAgain = await request(app).delete(`/api/events/${id}`).set("Authorization", `Bearer ${adminToken}`);
+    expect(delAgain.status).toBe(404);
+
+    const missing = await request(app).get(`/api/events/${id}`);
+    expect(missing.status).toBe(404);
+
+    const updateMissing = await request(app).put(`/api/events/${id}`).set("Authorization", `Bearer ${adminToken}`).send({ price: 1900 });
+    expect(updateMissing.status).toBe(404);
   });
 
   it("searches by query and price range", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BookingService } from "../../src/application/booking.service.js";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../../src/domain/errors.js";
+import { AppError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../../src/domain/errors.js";
 import type { BookingRecord, BookingRepository, EventRecord } from "../../src/application/ports.js";
 
 class FakeBookingRepo implements BookingRepository {
@@ -63,8 +63,8 @@ describe("BookingService", () => {
     const repo = new FakeBookingRepo();
     repo.events.push(makeEvent());
     const svc = new BookingService(repo);
-    await expect(svc.book({ eventId: "evt-1", userId: "u1", tickets: 0 })).rejects.toBeInstanceOf(ValidationError);
-    await expect(svc.book({ eventId: "evt-1", userId: "u1", tickets: 1.5 })).rejects.toBeInstanceOf(ValidationError);
+    await expect(svc.book({ eventId: "evt-1", userId: "u1", tickets: 0 })).rejects.toMatchObject({ code: "INVALID_TICKETS", status: 400 });
+    await expect(svc.book({ eventId: "evt-1", userId: "u1", tickets: 1.5 })).rejects.toMatchObject({ code: "INVALID_TICKETS", status: 400 });
   });
 
   it("rejects overbooking and past events", async () => {
@@ -103,6 +103,6 @@ describe("BookingService", () => {
     const svc = new BookingService(repo);
     const updated = await svc.addSeats({ eventId: "evt-1", seats: 5 });
     expect(updated.seatsAvailable).toBe(6);
-    await expect(svc.addSeats({ eventId: "evt-1", seats: 0 })).rejects.toBeInstanceOf(ValidationError);
+    await expect(svc.addSeats({ eventId: "evt-1", seats: 0 })).rejects.toMatchObject({ code: "INVALID_SEATS", status: 400 });
   });
 });

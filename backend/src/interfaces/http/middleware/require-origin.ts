@@ -17,17 +17,22 @@ export function requireTrustedOrigin(req: Request, _res: Response, next: NextFun
   }
 
   const origin = req.headers.origin;
-  if (!origin) {
-    // Non-browser clients may omit Origin; allow.
-    next();
-    return;
-  }
-
   const allowed = env.CORS_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean);
-  if (allowed.includes(origin)) {
-    next();
+  if (origin) {
+    if (allowed.includes(origin)) {
+      next();
+      return;
+    }
+    next(new ForbiddenError("Origin is not allowed."));
     return;
   }
 
-  next(new ForbiddenError("Origin is not allowed."));
+  // No Origin header: allow only when there is no cookie-auth credential.
+  const hasAuthCookie = Boolean(req.cookies?.[env.COOKIE_NAME]);
+  if (hasAuthCookie) {
+    next(new ForbiddenError("Origin header is required for cookie-authenticated requests."));
+    return;
+  }
+
+  next();
 }

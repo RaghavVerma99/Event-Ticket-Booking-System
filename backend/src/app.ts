@@ -30,6 +30,9 @@ export function createApp(deps: AppDependencies = {}) {
   const app = express();
 
   app.disable("x-powered-by");
+  if (env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+  }
   app.use((_req, res, next) => {
     res.locals.requestId = randomUUID();
     res.setHeader("x-request-id", res.locals.requestId);
@@ -63,6 +66,7 @@ export function createApp(deps: AppDependencies = {}) {
     const body = {
       status: db === "down" ? "degraded" : "ok",
       db,
+      version: "0.1.0",
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
     };

@@ -1,4 +1,4 @@
-import { ValidationError } from "../domain/errors.js";
+import { AppError, ValidationError } from "../domain/errors.js";
 import type { BookingRepository } from "./ports.js";
 
 export type Clock = { now(): Date };
@@ -13,7 +13,7 @@ export class BookingService {
 
   async book(input: { eventId: string; userId: string; tickets: number }) {
     if (!Number.isInteger(input.tickets) || input.tickets < 1) {
-      throw new ValidationError("Tickets must be a whole number of at least 1.", { tickets: input.tickets });
+      throw new AppError("INVALID_TICKETS", "Tickets must be a whole number of at least 1.", 400, { tickets: input.tickets });
     }
     return this.bookings.book({ ...input, now: this.clock.now() });
   }
@@ -28,7 +28,7 @@ export class BookingService {
 
   async addSeats(input: { eventId: string; seats: number }) {
     if (!Number.isInteger(input.seats) || input.seats < 1) {
-      throw new ValidationError("Seats must be a whole number of at least 1.", { seats: input.seats });
+      throw new AppError("INVALID_SEATS", "Seats must be a whole number of at least 1.", 400, { seats: input.seats });
     }
     return this.bookings.addSeats(input);
   }

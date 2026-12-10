@@ -82,6 +82,7 @@ describe("Bookings HTTP", () => {
 
     const bad = await request(app).post(`/api/events/${ev.id}/book`).set("Authorization", `Bearer ${userToken}`).send({ tickets: 0 });
     expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe("INVALID_TICKETS");
 
     const over = await request(app).post(`/api/events/${ev.id}/book`).set("Authorization", `Bearer ${userToken}`).send({ tickets: 3 });
     expect(over.status).toBe(409);

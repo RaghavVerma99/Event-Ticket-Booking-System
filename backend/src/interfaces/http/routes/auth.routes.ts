@@ -11,7 +11,7 @@ import { env } from "../../../config/env.js";
 export function createAuthRouter(auth: AuthService, authenticate: RequestHandler) {
   const router = Router();
   const controller = createAuthController(auth);
-  const authLimit = env.NODE_ENV === "test" ? [] : [createRateLimit({ windowMs: 15 * 60_000, max: 20, keyPrefix: "auth" })];
+  const authLimit = env.NODE_ENV === "test" ? [] : [createRateLimit({ windowMs: 15 * 60_000, max: 10, keyPrefix: "auth" })];
 
   router.post("/register", ...authLimit, validate(registerSchema), asyncHandler(controller.register));
   router.post("/login", ...authLimit, validate(loginSchema), asyncHandler(controller.login));

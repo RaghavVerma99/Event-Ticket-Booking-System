@@ -96,17 +96,15 @@ export class PrismaBookingRepository implements BookingRepository {
   }
 
   async addSeats(input: { eventId: string; seats: number }): Promise<EventRecord> {
-    try {
-      const event = await this.prisma.event.update({
-        where: { id: input.eventId, deletedAt: null },
-        data: { seatsAvailable: { increment: input.seats } },
-      });
-      return mapEvent(event);
-    } catch (err) {
-      if (typeof err === "object" && err !== null && "code" in err && (err as { code?: unknown }).code === "P2025") {
-        throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
-      }
-      throw err;
+    const result = await this.prisma.event.updateMany({
+      where: { id: input.eventId, deletedAt: null },
+      data: { seatsAvailable: { increment: input.seats } },
+    });
+    if (result.count === 0) {
+      throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
     }
+    const event = await this.prisma.event.findUnique({ where: { id: input.eventId } });
+    if (!event) throw new NotFoundError("EVENT_NOT_FOUND", "Event not found.");
+    return mapEvent(event);
   }
 }

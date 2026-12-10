@@ -27,12 +27,13 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async update(id: string, input: EventUpdateInput): Promise<EventRecord | null> {
+    const existing = await this.prisma.event.findUnique({ where: { id } });
+    if (!existing || existing.deletedAt) return null;
     try {
       const event = await this.prisma.event.update({
         where: { id },
         data: input,
       });
-      if (event.deletedAt) return null;
       return mapEvent(event);
     } catch (err) {
       if (isPrismaUniqueError(err)) throw new ConflictError("EVENT_CODE_TAKEN", "An event with this code already exists.");
@@ -42,13 +43,11 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async softDelete(id: string): Promise<boolean> {
-    try {
-      await this.prisma.event.update({ where: { id }, data: { deletedAt: new Date() } });
-      return true;
-    } catch (err) {
-      if (isPrismaNotFoundError(err)) return false;
-      throw err;
-    }
+    const result = await this.prisma.event.updateMany({
+      where: { id, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    return result.count > 0;
   }
 
   async findById(id: string, opts?: { includeDeleted?: boolean }): Promise<EventRecord | null> {

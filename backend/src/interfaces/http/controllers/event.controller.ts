@@ -1,6 +1,11 @@
 import type { Request, Response } from "express";
 import type { EventService } from "../../../application/event.service.js";
 
+function toPublicEvent<T extends { deletedAt?: unknown }>(event: T) {
+  const { deletedAt: _deletedAt, ...rest } = event;
+  return rest;
+}
+
 export function createEventController(events: EventService) {
   return {
     list: async (req: Request, res: Response) => {
@@ -9,7 +14,7 @@ export function createEventController(events: EventService) {
       res.setHeader("X-Total-Count", String(result.total));
       res.setHeader("X-Page", String(page));
       res.setHeader("X-Limit", String(limit));
-      res.status(200).json(result.items);
+      res.status(200).json(result.items.map(toPublicEvent));
     },
 
     search: async (req: Request, res: Response) => {
@@ -32,22 +37,22 @@ export function createEventController(events: EventService) {
       res.setHeader("X-Total-Count", String(result.total));
       res.setHeader("X-Page", String(q.page));
       res.setHeader("X-Limit", String(q.limit));
-      res.status(200).json(result.items);
+      res.status(200).json(result.items.map(toPublicEvent));
     },
 
     getById: async (req: Request, res: Response) => {
       const event = await events.getById(String(req.params.id));
-      res.status(200).json(event);
+      res.status(200).json(toPublicEvent(event));
     },
 
     create: async (req: Request, res: Response) => {
       const event = await events.create(req.body);
-      res.status(201).json(event);
+      res.status(201).json(toPublicEvent(event));
     },
 
     update: async (req: Request, res: Response) => {
       const event = await events.update(String(req.params.id), req.body);
-      res.status(200).json(event);
+      res.status(200).json(toPublicEvent(event));
     },
 
     remove: async (req: Request, res: Response) => {

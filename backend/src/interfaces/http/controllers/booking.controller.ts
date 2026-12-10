@@ -2,6 +2,11 @@ import type { Response } from "express";
 import type { BookingService } from "../../../application/booking.service.js";
 import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 
+function toPublicEvent<T extends { deletedAt?: unknown }>(event: T) {
+  const { deletedAt: _deletedAt, ...rest } = event;
+  return rest;
+}
+
 export function createBookingController(bookings: BookingService) {
   return {
     book: async (req: AuthenticatedRequest, res: Response) => {
@@ -31,7 +36,7 @@ export function createBookingController(bookings: BookingService) {
         eventId: String(req.params.id),
         seats: req.body.seats,
       });
-      res.status(200).json(event);
+      res.status(200).json(toPublicEvent(event));
     },
   };
 }
