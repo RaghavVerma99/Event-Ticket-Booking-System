@@ -7,5 +7,8 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     clearMocks: true,
     restoreMocks: true,
+    // DB integration tests share a single test database.
+    fileParallelism: false,
   },
 });
+
