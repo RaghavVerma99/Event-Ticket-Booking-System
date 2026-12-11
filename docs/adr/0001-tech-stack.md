@@ -23,21 +23,21 @@ deployment simplicity**, not novelty.
 
 Use a TypeScript-first stack:
 
-| Layer | Choice |
-|---|---|
-| Runtime | Node.js 24 LTS |
-| Language | TypeScript 5.9.3 (Prisma 7 recommendation, not TS 7) |
-| API | Express 5.3 |
-| ORM | Prisma 7.10.1 + `@prisma/adapter-pg` |
-| Database | PostgreSQL 18 |
-| Validation | Zod 4 |
-| Auth | `jose` (HS256 JWT), `bcryptjs` |
-| Logging | `pino` / `pino-http` |
-| SPA | React 19.3, Vite 8.4, Tailwind CSS 4.3, React Router 8.5, TanStack Query 5 |
-| Forms | React Hook Form + Zod resolver |
-| Tests | Vitest 5, Supertest 7, React Testing Library, MSW 3, Playwright 1.65 |
-| CI/CD | GitHub Actions |
-| Deploy | Vercel (SPA) + Render (API) + Neon (PostgreSQL) |
+| Layer      | Choice                                                                     |
+| ---------- | -------------------------------------------------------------------------- |
+| Runtime    | Node.js 24 LTS                                                             |
+| Language   | TypeScript 5.9.3 (Prisma 7 recommendation, not TS 7)                       |
+| API        | Express 5.3                                                                |
+| ORM        | Prisma 7.10.1 + `@prisma/adapter-pg`                                       |
+| Database   | PostgreSQL 18                                                              |
+| Validation | Zod 4                                                                      |
+| Auth       | `jose` (HS256 JWT), `bcryptjs`                                             |
+| Logging    | `pino` / `pino-http`                                                       |
+| SPA        | React 19.3, Vite 8.4, Tailwind CSS 4.3, React Router 8.5, TanStack Query 5 |
+| Forms      | React Hook Form + Zod resolver                                             |
+| Tests      | Vitest 5, Supertest 7, React Testing Library, MSW 3, Playwright 1.65       |
+| CI/CD      | GitHub Actions                                                             |
+| Deploy     | Vercel (SPA) + Render (API) + Neon (PostgreSQL)                            |
 
 ## Consequences
 
@@ -59,17 +59,17 @@ Use a TypeScript-first stack:
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| Python + FastAPI | Strong TDD story, but loses end-to-end TypeScript with React |
-| Ruby on Rails | Fast CRUD, but weaker fit with React/TypeScript and less familiar |
-| NestJS | DI/module ceremony slows the TDD loop at this scope |
-| Fastify | Excellent, but Express has broader familiarity and sufficient features |
-| Next.js | SSR is unnecessary for an authenticated SPA; adds deployment complexity |
-| SQLite | Weak concurrency proof; less production-like |
-| MongoDB | Relational booking invariants are easier and safer in PostgreSQL |
-| Prisma 8 RC | Not stable; unacceptable risk in a 72-hour window |
-| TypeScript 7 | Prisma 7 recommends 5.9.x; avoid toolchain surprises |
+| Alternative      | Why not                                                                 |
+| ---------------- | ----------------------------------------------------------------------- |
+| Python + FastAPI | Strong TDD story, but loses end-to-end TypeScript with React            |
+| Ruby on Rails    | Fast CRUD, but weaker fit with React/TypeScript and less familiar       |
+| NestJS           | DI/module ceremony slows the TDD loop at this scope                     |
+| Fastify          | Excellent, but Express has broader familiarity and sufficient features  |
+| Next.js          | SSR is unnecessary for an authenticated SPA; adds deployment complexity |
+| SQLite           | Weak concurrency proof; less production-like                            |
+| MongoDB          | Relational booking invariants are easier and safer in PostgreSQL        |
+| Prisma 8 RC      | Not stable; unacceptable risk in a 72-hour window                       |
+| TypeScript 7     | Prisma 7 recommends 5.9.x; avoid toolchain surprises                    |
 
 ## References
 

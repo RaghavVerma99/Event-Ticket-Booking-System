@@ -218,43 +218,43 @@ the constraints prevent corrupt writes from any path, including future code.
 
 ### User
 
-| Field | Rule |
-|---|---|
-| `id` | UUID v4, immutable |
-| `name` | 1–120 chars after trim |
-| `email` | Trimmed, lowercased, valid email, ≤ 254 chars, unique |
-| `passwordHash` | bcrypt hash, never returned by the API |
-| `role` | `USER` by default; `ADMIN` only via seed |
-| `createdAt` / `updatedAt` | UTC timestamps |
+| Field                     | Rule                                                  |
+| ------------------------- | ----------------------------------------------------- |
+| `id`                      | UUID v4, immutable                                    |
+| `name`                    | 1–120 chars after trim                                |
+| `email`                   | Trimmed, lowercased, valid email, ≤ 254 chars, unique |
+| `passwordHash`            | bcrypt hash, never returned by the API                |
+| `role`                    | `USER` by default; `ADMIN` only via seed              |
+| `createdAt` / `updatedAt` | UTC timestamps                                        |
 
 ### Event
 
-| Field | Rule |
-|---|---|
-| `id` | UUID v4 |
-| `code` | Trimmed, uppercased, 1–50 chars, `[A-Z0-9_-]`, unique |
-| `name` | 1–160 chars |
-| `venue` | 1–160 chars |
-| `category` | 1–50 chars, free text (concert, conference, sports, theatre, …) |
-| `startsAt` | ISO-8601 with offset; stored UTC; booking requires `> now()` |
-| `price` | Integer ≥ 0, INR |
-| `seatsAvailable` | Integer ≥ 0; created from the requested seats; decremented by booking, incremented by cancellation/add-seats |
-| `deletedAt` | Null = active; non-null = soft-deleted, hidden from reads/bookings |
-| `createdAt` / `updatedAt` | UTC timestamps |
+| Field                     | Rule                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `id`                      | UUID v4                                                                                                      |
+| `code`                    | Trimmed, uppercased, 1–50 chars, `[A-Z0-9_-]`, unique                                                        |
+| `name`                    | 1–160 chars                                                                                                  |
+| `venue`                   | 1–160 chars                                                                                                  |
+| `category`                | 1–50 chars, free text (concert, conference, sports, theatre, …)                                              |
+| `startsAt`                | ISO-8601 with offset; stored UTC; booking requires `> now()`                                                 |
+| `price`                   | Integer ≥ 0, INR                                                                                             |
+| `seatsAvailable`          | Integer ≥ 0; created from the requested seats; decremented by booking, incremented by cancellation/add-seats |
+| `deletedAt`               | Null = active; non-null = soft-deleted, hidden from reads/bookings                                           |
+| `createdAt` / `updatedAt` | UTC timestamps                                                                                               |
 
 ### Booking
 
-| Field | Rule |
-|---|---|
-| `id` | UUID v4 |
-| `userId` | FK to `users.id`; the booker |
-| `eventId` | FK to `events.id`; the booked event |
-| `tickets` | Integer ≥ 1; ≤ seats at booking time |
-| `unitPrice` | Snapshot of `event.price` at booking time |
-| `totalPrice` | `unitPrice × tickets`, immutable |
-| `status` | `CONFIRMED` or `CANCELLED` |
-| `bookedAt` | Server time at insertion |
-| `cancelledAt` | Set only when cancelled; null otherwise |
+| Field         | Rule                                      |
+| ------------- | ----------------------------------------- |
+| `id`          | UUID v4                                   |
+| `userId`      | FK to `users.id`; the booker              |
+| `eventId`     | FK to `events.id`; the booked event       |
+| `tickets`     | Integer ≥ 1; ≤ seats at booking time      |
+| `unitPrice`   | Snapshot of `event.price` at booking time |
+| `totalPrice`  | `unitPrice × tickets`, immutable          |
+| `status`      | `CONFIRMED` or `CANCELLED`                |
+| `bookedAt`    | Server time at insertion                  |
+| `cancelledAt` | Set only when cancelled; null otherwise   |
 
 **Immutability:** bookings are never updated except for the cancellation fields.
 There is no API to edit tickets or price after creation.
@@ -263,18 +263,18 @@ There is no API to edit tickets or price after creation.
 
 ## 5. Index rationale
 
-| Index | Supports |
-|---|---|
-| `users.email` unique | Login/register lookup, duplicate prevention |
-| `users.role` | Admin filtering/reporting (low cardinality, cheap) |
-| `events.code` unique | Duplicate-code rule, lookup by code |
-| `events.startsAt` | Upcoming list ordering and range filters |
-| `events.category` | Category filter |
-| `events.venue` | Venue filter (prefix/exact; substring still scans) |
-| `events(deletedAt, startsAt)` | The dominant catalogue predicate |
-| `bookings(userId, bookedAt)` | My-bookings query, newest first |
-| `bookings(eventId)` | Event booking checks/reporting |
-| `bookings.status` | Operational filtering |
+| Index                         | Supports                                           |
+| ----------------------------- | -------------------------------------------------- |
+| `users.email` unique          | Login/register lookup, duplicate prevention        |
+| `users.role`                  | Admin filtering/reporting (low cardinality, cheap) |
+| `events.code` unique          | Duplicate-code rule, lookup by code                |
+| `events.startsAt`             | Upcoming list ordering and range filters           |
+| `events.category`             | Category filter                                    |
+| `events.venue`                | Venue filter (prefix/exact; substring still scans) |
+| `events(deletedAt, startsAt)` | The dominant catalogue predicate                   |
+| `bookings(userId, bookedAt)`  | My-bookings query, newest first                    |
+| `bookings(eventId)`           | Event booking checks/reporting                     |
+| `bookings.status`             | Operational filtering                              |
 
 **Production enhancement (stretch):**
 
@@ -292,16 +292,16 @@ to show awareness of the query plan.
 
 ## 6. Transaction boundaries
 
-| Operation | Boundary | Locking |
-|---|---|---|
-| Register | Single insert + unique constraint | None |
-| Login | Read user | None |
-| Create event | Single insert + unique constraint | None |
-| Update event | Read + update; unique constraint handles races | None |
-| Add seats | Atomic `UPDATE ... SET seatsAvailable = seatsAvailable + n` | Row update lock |
-| Book | `BEGIN; conditional UPDATE event WHERE seatsAvailable>=tickets AND startsAt>now; INSERT booking; COMMIT` | Atomic conditional update |
-| Cancel | `BEGIN; verify booking; conditional UPDATE booking CONFIRMED->CANCELLED; UPDATE event seats+; COMMIT` | Guarded status transition |
-| Delete event | Atomic `UPDATE ... SET deletedAt = now() WHERE deletedAt IS NULL` | Row update lock |
+| Operation    | Boundary                                                                                                 | Locking                   |
+| ------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Register     | Single insert + unique constraint                                                                        | None                      |
+| Login        | Read user                                                                                                | None                      |
+| Create event | Single insert + unique constraint                                                                        | None                      |
+| Update event | Read + update; unique constraint handles races                                                           | None                      |
+| Add seats    | Atomic `UPDATE ... SET seatsAvailable = seatsAvailable + n`                                              | Row update lock           |
+| Book         | `BEGIN; conditional UPDATE event WHERE seatsAvailable>=tickets AND startsAt>now; INSERT booking; COMMIT` | Atomic conditional update |
+| Cancel       | `BEGIN; verify booking; conditional UPDATE booking CONFIRMED->CANCELLED; UPDATE event seats+; COMMIT`    | Guarded status transition |
+| Delete event | Atomic `UPDATE ... SET deletedAt = now() WHERE deletedAt IS NULL`                                        | Row update lock           |
 
 **Isolation:** default `READ COMMITTED` with atomic conditional updates is sufficient.
 The conditional decrement is the no-oversell invariant; the service reads the event

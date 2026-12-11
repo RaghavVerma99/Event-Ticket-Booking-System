@@ -11,10 +11,10 @@ the assessment. It is a mandatory deliverable.
 
 ## 1. Tool inventory
 
-| Tool | Model / mode | Dates used | Export file(s) |
-|---|---|---|---|
-| OpenCode | DeepSeek V4.1 Flash | 2026-12-10 → present | `2026-12-10-planning-and-architecture.json`; later sessions pending export |
-| _Add tool_ | _model_ | _dates_ | _file or share link_ |
+| Tool       | Model / mode        | Dates used           | Export file(s)                                                             |
+| ---------- | ------------------- | -------------------- | -------------------------------------------------------------------------- |
+| OpenCode   | DeepSeek V4.1 Flash | 2026-12-10 → present | `2026-12-10-planning-and-architecture.json`; later sessions pending export |
+| _Add tool_ | _model_             | _dates_              | _file or share link_                                                       |
 
 ---
 
@@ -62,10 +62,10 @@ Use a date and a short topic. One file per top-level session.
 
 ## 4. Session index
 
-| # | File | Tool | Date | Topic | Redactions |
-|---|---|---|---|---|---|
-| 1 | `2026-12-10-planning-and-architecture.json` | OpenCode | 2026-12-10 | Audit, research, architecture, docs | None recorded |
-| 2 | _pending_ | OpenCode | 2026-12-11 → | Auth, events, bookings, frontend, verification | _to record_ |
+| #   | File                                        | Tool     | Date         | Topic                                          | Redactions    |
+| --- | ------------------------------------------- | -------- | ------------ | ---------------------------------------------- | ------------- |
+| 1   | `2026-12-10-planning-and-architecture.json` | OpenCode | 2026-12-10   | Audit, research, architecture, docs            | None recorded |
+| 2   | _pending_                                   | OpenCode | 2026-12-11 → | Auth, events, bookings, frontend, verification | _to record_   |
 
 ---
 

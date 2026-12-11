@@ -44,13 +44,13 @@ API from one origin. This removes the rewrite and cookie risk entirely.
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
+| Alternative             | Why not                                           |
+| ----------------------- | ------------------------------------------------- |
 | Single Docker container | Simpler, but less demonstrative; kept as fallback |
-| Railway/Heroku | Viable; Vercel/Render have stronger free-tier fit |
-| Fly.io | More control, more ops time |
-| AWS ECS/RDS/S3 | Too much setup for 72 hours |
-| GitHub Pages (SPA only) | Cannot host the API |
+| Railway/Heroku          | Viable; Vercel/Render have stronger free-tier fit |
+| Fly.io                  | More control, more ops time                       |
+| AWS ECS/RDS/S3          | Too much setup for 72 hours                       |
+| GitHub Pages (SPA only) | Cannot host the API                               |
 
 ## References
 

@@ -8,11 +8,11 @@ test matrix in [`07-testing-strategy.md`](07-testing-strategy.md).
 
 ## 1. Personas
 
-| Persona | Goals | Pain points |
-|---|---|---|
-| **Attendee** | Discover events, book the right number of tickets quickly, manage bookings | Sold-out events, unclear errors, not knowing whether a booking can be cancelled |
-| **Admin** | Keep the catalogue accurate, add capacity, remove obsolete events | Duplicate codes, accidental deletion, no visibility of capacity |
-| **Reviewer / interviewer** | Verify engineering quality, TDD discipline, AI transparency | Unclear code, missing tests, unverifiable claims |
+| Persona                    | Goals                                                                      | Pain points                                                                     |
+| -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Attendee**               | Discover events, book the right number of tickets quickly, manage bookings | Sold-out events, unclear errors, not knowing whether a booking can be cancelled |
+| **Admin**                  | Keep the catalogue accurate, add capacity, remove obsolete events          | Duplicate codes, accidental deletion, no visibility of capacity                 |
+| **Reviewer / interviewer** | Verify engineering quality, TDD discipline, AI transparency                | Unclear code, missing tests, unverifiable claims                                |
 
 ---
 
@@ -20,53 +20,53 @@ test matrix in [`07-testing-strategy.md`](07-testing-strategy.md).
 
 ### Authentication
 
-| ID | Story | Priority |
-|---|---|---|
-| US-01 | As a visitor, I can register with name, email, and password so I can book tickets. | Must |
-| US-02 | As a registered user, I can log in and receive an authenticated session. | Must |
-| US-03 | As a logged-in user, I can log out and see my profile. | Should |
+| ID    | Story                                                                              | Priority |
+| ----- | ---------------------------------------------------------------------------------- | -------- |
+| US-01 | As a visitor, I can register with name, email, and password so I can book tickets. | Must     |
+| US-02 | As a registered user, I can log in and receive an authenticated session.           | Must     |
+| US-03 | As a logged-in user, I can log out and see my profile.                             | Should   |
 
 ### Events
 
-| ID | Story | Priority |
-|---|---|---|
-| US-04 | As a visitor, I can browse upcoming events and search/filter them. | Must |
-| US-05 | As an admin, I can create an event with a unique code and capacity. | Must |
-| US-06 | As an admin, I can update an event's details. | Must |
-| US-07 | As an admin, I can delete an event that is no longer offered. | Must |
-| US-08 | As a visitor, I can open an event's detail. | Should |
-| US-09 | As a visitor, I can see whether an event is sold out or already started. | Must |
+| ID    | Story                                                                    | Priority |
+| ----- | ------------------------------------------------------------------------ | -------- |
+| US-04 | As a visitor, I can browse upcoming events and search/filter them.       | Must     |
+| US-05 | As an admin, I can create an event with a unique code and capacity.      | Must     |
+| US-06 | As an admin, I can update an event's details.                            | Must     |
+| US-07 | As an admin, I can delete an event that is no longer offered.            | Must     |
+| US-08 | As a visitor, I can open an event's detail.                              | Should   |
+| US-09 | As a visitor, I can see whether an event is sold out or already started. | Must     |
 
 ### Bookings
 
-| ID | Story | Priority |
-|---|---|---|
-| US-10 | As a logged-in attendee, I can book 1..N tickets for an upcoming event. | Must |
-| US-11 | As a logged-in attendee, I can view my bookings with their status and total. | Must |
-| US-12 | As an admin, I can add seats to an event. | Must |
-| US-13 | As the owner of a booking, I can cancel it before the event starts. | Must |
-| US-14 | As an attendee, I cannot cancel someone else's booking or cancel twice. | Must |
+| ID    | Story                                                                        | Priority |
+| ----- | ---------------------------------------------------------------------------- | -------- |
+| US-10 | As a logged-in attendee, I can book 1..N tickets for an upcoming event.      | Must     |
+| US-11 | As a logged-in attendee, I can view my bookings with their status and total. | Must     |
+| US-12 | As an admin, I can add seats to an event.                                    | Must     |
+| US-13 | As the owner of a booking, I can cancel it before the event starts.          | Must     |
+| US-14 | As an attendee, I cannot cancel someone else's booking or cancel twice.      | Must     |
 
 ### Frontend experience
 
-| ID | Story | Priority |
-|---|---|---|
-| US-15 | As a user, I can register and log in through accessible forms. | Must |
-| US-16 | As a user, I can browse a responsive event dashboard. | Must |
-| US-17 | As a user, I can filter events and clear filters easily. | Must |
-| US-18 | As a user, I can choose a ticket quantity in a booking dialog with live total. | Must |
-| US-19 | As a user, I can see loading, empty, error, and success states. | Must |
-| US-20 | As an admin, I can manage events and add seats from the UI. | Must |
-| US-21 | As a user, I can use the app with a keyboard and a screen reader. | Should |
+| ID    | Story                                                                          | Priority |
+| ----- | ------------------------------------------------------------------------------ | -------- |
+| US-15 | As a user, I can register and log in through accessible forms.                 | Must     |
+| US-16 | As a user, I can browse a responsive event dashboard.                          | Must     |
+| US-17 | As a user, I can filter events and clear filters easily.                       | Must     |
+| US-18 | As a user, I can choose a ticket quantity in a booking dialog with live total. | Must     |
+| US-19 | As a user, I can see loading, empty, error, and success states.                | Must     |
+| US-20 | As an admin, I can manage events and add seats from the UI.                    | Must     |
+| US-21 | As a user, I can use the app with a keyboard and a screen reader.              | Should   |
 
 ### Engineering / process
 
-| ID | Story | Priority |
-|---|---|---|
-| US-22 | As a reviewer, I can see tests precede implementation in Git history. | Must |
-| US-23 | As a reviewer, I can run the full suite and reproduce coverage. | Must |
-| US-24 | As a reviewer, I can verify AI usage and read complete session logs. | Must |
-| US-25 | As a reviewer, I can open a live deployment and exercise the flow. | Should |
+| ID    | Story                                                                 | Priority |
+| ----- | --------------------------------------------------------------------- | -------- |
+| US-22 | As a reviewer, I can see tests precede implementation in Git history. | Must     |
+| US-23 | As a reviewer, I can run the full suite and reproduce coverage.       | Must     |
+| US-24 | As a reviewer, I can verify AI usage and read complete session logs.  | Must     |
+| US-25 | As a reviewer, I can open a live deployment and exercise the flow.    | Should   |
 
 ---
 
@@ -384,61 +384,61 @@ Feature: SPA experience
 
 ## 4. Business rules (normative)
 
-| ID | Rule | Enforcement layer |
-|---|---|---|
-| BR-01 | Event code unique, case-insensitive, normalised uppercase | Zod normaliser + service check + DB unique |
-| BR-02 | Tickets must be an integer ≥ 1 | Zod (coerce-free integer) + domain |
-| BR-03 | Tickets ≤ seatsAvailable | Domain + atomic conditional update + DB check |
-| BR-04 | Cannot book when `startsAt <= now()` | Domain + transaction condition |
-| BR-05 | Booking stores user, event, tickets, unit price, total, bookedAt, status | Schema + domain |
-| BR-06 | Total = unit price at booking time × tickets | Domain + DB check |
-| BR-07 | Only the booking owner can cancel | Service ownership check + 403 |
-| BR-08 | Only before event start | Domain + transaction |
-| BR-09 | Cancellation returns seats | Transaction |
-| BR-10 | A booking cannot be cancelled twice | Status check + guarded status transition |
-| BR-11 | Add-seats is a positive integer, admin-only | Zod + RBAC |
-| BR-12 | Registration always creates `USER` | Service ignores client role |
-| BR-13 | Event mutations and add-seats are admin-only | RBAC middleware |
-| BR-14 | Booking/list-my-bookings/cancel require authentication | Auth middleware |
-| BR-15 | Deleted events are hidden and not bookable | `deletedAt` filters |
-| BR-16 | Update code uniqueness excludes the event itself | Service + DB |
-| BR-17 | Price is a non-negative integer | Zod + DB check |
-| BR-18 | seatsAvailable is a non-negative integer | DB check + transaction |
-| BR-19 | Required event fields cannot be blank | Zod |
-| BR-20 | Seat decrement + booking insert are atomic | Transaction + atomic conditional update |
-| BR-21 | Public registration cannot create an admin | Service allow-list |
-| BR-22 | A booking's price snapshot is immutable | No update path for bookings |
+| ID    | Rule                                                                     | Enforcement layer                             |
+| ----- | ------------------------------------------------------------------------ | --------------------------------------------- |
+| BR-01 | Event code unique, case-insensitive, normalised uppercase                | Zod normaliser + service check + DB unique    |
+| BR-02 | Tickets must be an integer ≥ 1                                           | Zod (coerce-free integer) + domain            |
+| BR-03 | Tickets ≤ seatsAvailable                                                 | Domain + atomic conditional update + DB check |
+| BR-04 | Cannot book when `startsAt <= now()`                                     | Domain + transaction condition                |
+| BR-05 | Booking stores user, event, tickets, unit price, total, bookedAt, status | Schema + domain                               |
+| BR-06 | Total = unit price at booking time × tickets                             | Domain + DB check                             |
+| BR-07 | Only the booking owner can cancel                                        | Service ownership check + 403                 |
+| BR-08 | Only before event start                                                  | Domain + transaction                          |
+| BR-09 | Cancellation returns seats                                               | Transaction                                   |
+| BR-10 | A booking cannot be cancelled twice                                      | Status check + guarded status transition      |
+| BR-11 | Add-seats is a positive integer, admin-only                              | Zod + RBAC                                    |
+| BR-12 | Registration always creates `USER`                                       | Service ignores client role                   |
+| BR-13 | Event mutations and add-seats are admin-only                             | RBAC middleware                               |
+| BR-14 | Booking/list-my-bookings/cancel require authentication                   | Auth middleware                               |
+| BR-15 | Deleted events are hidden and not bookable                               | `deletedAt` filters                           |
+| BR-16 | Update code uniqueness excludes the event itself                         | Service + DB                                  |
+| BR-17 | Price is a non-negative integer                                          | Zod + DB check                                |
+| BR-18 | seatsAvailable is a non-negative integer                                 | DB check + transaction                        |
+| BR-19 | Required event fields cannot be blank                                    | Zod                                           |
+| BR-20 | Seat decrement + booking insert are atomic                               | Transaction + atomic conditional update       |
+| BR-21 | Public registration cannot create an admin                               | Service allow-list                            |
+| BR-22 | A booking's price snapshot is immutable                                  | No update path for bookings                   |
 
 ---
 
 ## 5. Non-functional requirements
 
-| ID | Requirement | Target / verification |
-|---|---|---|
-| NFR-01 | Security | helmet, CORS allow-list, rate-limited auth, bcrypt cost ≥ 12, JWT 60 min, httpOnly+Secure+SameSite cookie, Zod validation, IDOR tests, no secrets in Git |
-| NFR-02 | Performance | p95 < 200 ms for list/search and < 300 ms for booking at demo scale; indexed queries; no N+1 |
-| NFR-03 | Reliability | DB transaction integrity; graceful shutdown; `/api/health` checks DB; no unhandled rejections |
-| NFR-04 | Accessibility | WCAG 2.1 AA intent: labels, focus, contrast, keyboard, semantic landmarks, live regions for errors |
-| NFR-05 | Responsiveness | Usable at 375 px, 768 px, 1024 px, 1440 px |
-| NFR-06 | Maintainability | SOLID, dependency rule, no business logic in controllers, lint/type clean, ADRs for decisions |
-| NFR-07 | Testability | Domain unit tests without DB; integration tests with real Postgres; deterministic seeds |
-| NFR-08 | Observability | Structured JSON logs, request ID, redaction of secrets, error codes |
-| NFR-09 | Portability | Node 24, Docker Compose, 12-factor env vars, single command setup |
-| NFR-10 | Compliance | AI co-author trailers, verbatim `prompts/`, no copied code, screenshots, test report |
+| ID     | Requirement     | Target / verification                                                                                                                                    |
+| ------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NFR-01 | Security        | helmet, CORS allow-list, rate-limited auth, bcrypt cost ≥ 12, JWT 60 min, httpOnly+Secure+SameSite cookie, Zod validation, IDOR tests, no secrets in Git |
+| NFR-02 | Performance     | p95 < 200 ms for list/search and < 300 ms for booking at demo scale; indexed queries; no N+1                                                             |
+| NFR-03 | Reliability     | DB transaction integrity; graceful shutdown; `/api/health` checks DB; no unhandled rejections                                                            |
+| NFR-04 | Accessibility   | WCAG 2.1 AA intent: labels, focus, contrast, keyboard, semantic landmarks, live regions for errors                                                       |
+| NFR-05 | Responsiveness  | Usable at 375 px, 768 px, 1024 px, 1440 px                                                                                                               |
+| NFR-06 | Maintainability | SOLID, dependency rule, no business logic in controllers, lint/type clean, ADRs for decisions                                                            |
+| NFR-07 | Testability     | Domain unit tests without DB; integration tests with real Postgres; deterministic seeds                                                                  |
+| NFR-08 | Observability   | Structured JSON logs, request ID, redaction of secrets, error codes                                                                                      |
+| NFR-09 | Portability     | Node 24, Docker Compose, 12-factor env vars, single command setup                                                                                        |
+| NFR-10 | Compliance      | AI co-author trailers, verbatim `prompts/`, no copied code, screenshots, test report                                                                     |
 
 ---
 
 ## 6. Edge-case catalogue
 
-| Area | Cases to cover |
-|---|---|
-| Auth | Duplicate email with different case; whitespace; weak password; 72-byte password limit; malformed JWT; expired JWT; wrong role; deleted user; logout idempotency |
-| Events | Duplicate code differing by case; update to own code; blank fields; negative/zero price; negative/zero seats; fractional seats; invalid date; past date creation; soft-deleted event; unknown ID; malformed UUID |
-| Search | No filters; only `q`; each filter alone; all filters; inverted date range; inverted price range; negative price filter; page beyond last; limit > max; case-insensitive match; special characters (`%`, `_`) escaped |
-| Booking | 0/negative/fractional/string/null tickets; tickets = available; tickets > available; sold out; past event; deleted event; unknown event; unauthenticated; concurrent requests |
-| Cancellation | Owner; non-owner; admin non-owner; started event; already cancelled; unknown booking; malformed ID; concurrent double-cancel |
-| Admin | Non-admin create/update/delete/add-seats; admin token expired; role tampering in JWT payload |
-| UI | Loading; empty; API error; network error; sold out; started; long names; mobile; keyboard only; expired session |
+| Area         | Cases to cover                                                                                                                                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth         | Duplicate email with different case; whitespace; weak password; 72-byte password limit; malformed JWT; expired JWT; wrong role; deleted user; logout idempotency                                                     |
+| Events       | Duplicate code differing by case; update to own code; blank fields; negative/zero price; negative/zero seats; fractional seats; invalid date; past date creation; soft-deleted event; unknown ID; malformed UUID     |
+| Search       | No filters; only `q`; each filter alone; all filters; inverted date range; inverted price range; negative price filter; page beyond last; limit > max; case-insensitive match; special characters (`%`, `_`) escaped |
+| Booking      | 0/negative/fractional/string/null tickets; tickets = available; tickets > available; sold out; past event; deleted event; unknown event; unauthenticated; concurrent requests                                        |
+| Cancellation | Owner; non-owner; admin non-owner; started event; already cancelled; unknown booking; malformed ID; concurrent double-cancel                                                                                         |
+| Admin        | Non-admin create/update/delete/add-seats; admin token expired; role tampering in JWT payload                                                                                                                         |
+| UI           | Loading; empty; API error; network error; sold out; started; long names; mobile; keyboard only; expired session                                                                                                      |
 
 ---
 

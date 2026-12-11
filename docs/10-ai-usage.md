@@ -11,24 +11,24 @@ compliance procedure for the assessment's AI policy.
 
 ## 1. Policy requirements
 
-| Requirement | Where it is satisfied |
-|---|---|
-| Disclose which AI tools were used | README §My AI Usage; §3 below |
-| Describe how they were used | README; §4 below |
-| Reflect on impact | README; §7 below |
-| Co-author every AI-assisted commit | `Co-authored-by:` trailer; §5 below |
-| Preserve every session verbatim | `prompts/`; §6 below |
+| Requirement                          | Where it is satisfied                          |
+| ------------------------------------ | ---------------------------------------------- |
+| Disclose which AI tools were used    | README §My AI Usage; §3 below                  |
+| Describe how they were used          | README; §4 below                               |
+| Reflect on impact                    | README; §7 below                               |
+| Co-author every AI-assisted commit   | `Co-authored-by:` trailer; §5 below            |
+| Preserve every session verbatim      | `prompts/`; §6 below                           |
 | Be ready to discuss in the interview | [`11-interview-prep.md`](11-interview-prep.md) |
-| No plagiarism / copied code | §8 |
+| No plagiarism / copied code          | §8                                             |
 
 ---
 
 ## 2. Tool inventory
 
-| Tool | Model / mode | Used for | Sessions |
-|---|---|---|---|
-| OpenCode | DeepSeek V4.1 Flash | Planning, architecture, research, scaffolding, tests, debugging, docs | Export all sessions to `prompts/` |
-| _Add tool_ | _model_ | _purpose_ | _export/share link_ |
+| Tool       | Model / mode        | Used for                                                              | Sessions                          |
+| ---------- | ------------------- | --------------------------------------------------------------------- | --------------------------------- |
+| OpenCode   | DeepSeek V4.1 Flash | Planning, architecture, research, scaffolding, tests, debugging, docs | Export all sessions to `prompts/` |
+| _Add tool_ | _model_             | _purpose_                                                             | _export/share link_               |
 
 If a tool cannot export history, paste a complete copy of every conversation into a
 file in `prompts/` and name the tool. Do not summarise.
@@ -37,16 +37,16 @@ file in `prompts/` and name the tool. Do not summarise.
 
 ## 3. How AI was used (by phase)
 
-| Phase | AI contribution | Human review / verification |
-|---|---|---|
-| Audit | Parsed the brief, extracted requirements, found ambiguities | Read the PDFs; confirmed assumptions |
-| Research | Compared stacks, checked registry versions, surfaced gotchas | Verified official docs; pinned versions |
-| Architecture | Drafted layers, diagrams, transactions, error model | Challenged trade-offs; chose the final design |
-| Backend | Test skeletons, boilerplate, error mappers, debugging | Wrote/ran failing tests first; reviewed every line |
-| Frontend | Component scaffolding, form patterns, accessibility hints | Adjusted UX; RTL smoke tests; Playwright suite pending |
-| Testing | Generated test matrices and edge cases | Ensured tests fail for the right reason; removed tautologies |
-| Documentation | Drafted docs, README, ADRs | Corrected claims that exceeded the implemented state |
-| Deployment | CI YAML, Dockerfiles, runbook | CI verified locally; live deployment pending |
+| Phase         | AI contribution                                              | Human review / verification                                  |
+| ------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| Audit         | Parsed the brief, extracted requirements, found ambiguities  | Read the PDFs; confirmed assumptions                         |
+| Research      | Compared stacks, checked registry versions, surfaced gotchas | Verified official docs; pinned versions                      |
+| Architecture  | Drafted layers, diagrams, transactions, error model          | Challenged trade-offs; chose the final design                |
+| Backend       | Test skeletons, boilerplate, error mappers, debugging        | Wrote/ran failing tests first; reviewed every line           |
+| Frontend      | Component scaffolding, form patterns, accessibility hints    | Adjusted UX; RTL smoke tests; Playwright suite pending       |
+| Testing       | Generated test matrices and edge cases                       | Ensured tests fail for the right reason; removed tautologies |
+| Documentation | Drafted docs, README, ADRs                                   | Corrected claims that exceeded the implemented state         |
+| Deployment    | CI YAML, Dockerfiles, runbook                                | CI verified locally; live deployment pending                 |
 
 **Principle:** AI accelerates drafting and exploration; the human owns the
 requirements, the test-first discipline, the design decisions, and the final code.

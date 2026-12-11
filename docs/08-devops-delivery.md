@@ -7,12 +7,12 @@ repeatable production deployment with migrations and health checks.
 
 ## 1. Environments
 
-| Environment | Purpose | Database | URL |
-|---|---|---|---|
-| Local | Development | Docker PostgreSQL 18 | `http://localhost:5173` / `:3000` |
-| Test | Automated tests | Docker/CI PostgreSQL 18 (`event_booking_test`) | ephemeral |
-| Preview | Optional PR preview | Neon branch | Vercel preview |
-| Production | Demo/live | Neon PostgreSQL 18 | Vercel + Render |
+| Environment | Purpose             | Database                                       | URL                               |
+| ----------- | ------------------- | ---------------------------------------------- | --------------------------------- |
+| Local       | Development         | Docker PostgreSQL 18                           | `http://localhost:5173` / `:3000` |
+| Test        | Automated tests     | Docker/CI PostgreSQL 18 (`event_booking_test`) | ephemeral                         |
+| Preview     | Optional PR preview | Neon branch                                    | Vercel preview                    |
+| Production  | Demo/live           | Neon PostgreSQL 18                             | Vercel + Render                   |
 
 Configuration is 12-factor: everything comes from environment variables. No
 environment-specific code paths except `NODE_ENV` behaviour (logs, cookies,
@@ -257,12 +257,12 @@ flowchart LR
   V -->|/api rewrite| R
 ```
 
-| Component | Platform | Trigger |
-|---|---|---|
-| SPA | Vercel | Git integration on `main` |
-| API | Render web service | Deploy hook after CI |
-| Database | Neon | Managed; migrations from CI/release |
-| Secrets | Vercel/Render env vars | Manual, never in Git |
+| Component | Platform               | Trigger                             |
+| --------- | ---------------------- | ----------------------------------- |
+| SPA       | Vercel                 | Git integration on `main`           |
+| API       | Render web service     | Deploy hook after CI                |
+| Database  | Neon                   | Managed; migrations from CI/release |
+| Secrets   | Vercel/Render env vars | Manual, never in Git                |
 
 ### `vercel.json` (SPA rewrite)
 
@@ -282,13 +282,13 @@ This makes the browser see one origin, so the JWT cookie is first-party. Verify
 
 ### Render service settings
 
-| Setting | Value |
-|---|---|
-| Runtime | Node 24 |
-| Build command | `npm ci && npx prisma generate && npm run build && npx prisma migrate deploy` |
-| Start command | `node dist/server.js` |
-| Health check | `/api/health` |
-| Env | `DATABASE_URL` (pooled), `DIRECT_DATABASE_URL` (direct), `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV=production` |
+| Setting       | Value                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| Runtime       | Node 24                                                                                                     |
+| Build command | `npm ci && npx prisma generate && npm run build && npx prisma migrate deploy`                               |
+| Start command | `node dist/server.js`                                                                                       |
+| Health check  | `/api/health`                                                                                               |
+| Env           | `DATABASE_URL` (pooled), `DIRECT_DATABASE_URL` (direct), `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV=production` |
 
 The build command runs migrations with `DIRECT_DATABASE_URL`; the runtime adapter
 uses the pooled `DATABASE_URL`.
@@ -329,15 +329,15 @@ uses the pooled `DATABASE_URL`.
 
 ## 6. Configuration and secrets
 
-| Variable | Local | CI | Production |
-|---|---|---|---|
-| `DATABASE_URL` | Docker | service | Neon pooled |
-| `DIRECT_DATABASE_URL` | same as local | service | Neon direct |
-| `TEST_DATABASE_URL` | Docker test DB | service | — |
-| `JWT_SECRET` | random 48 bytes | CI-only | platform secret |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `.env` | seed only | seed only |
-| `CORS_ORIGIN` | `http://localhost:5173` | — | frontend origin (if needed) |
-| `SEED_DEMO_DATA` | `true` | `true` | `false` |
+| Variable                         | Local                   | CI        | Production                  |
+| -------------------------------- | ----------------------- | --------- | --------------------------- |
+| `DATABASE_URL`                   | Docker                  | service   | Neon pooled                 |
+| `DIRECT_DATABASE_URL`            | same as local           | service   | Neon direct                 |
+| `TEST_DATABASE_URL`              | Docker test DB          | service   | —                           |
+| `JWT_SECRET`                     | random 48 bytes         | CI-only   | platform secret             |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `.env`                  | seed only | seed only                   |
+| `CORS_ORIGIN`                    | `http://localhost:5173` | —         | frontend origin (if needed) |
+| `SEED_DEMO_DATA`                 | `true`                  | `true`    | `false`                     |
 
 Rules:
 
@@ -372,13 +372,13 @@ Co-authored-by: OpenCode <opencode@users.noreply.github.com>
 
 ## 8. Observability
 
-| Signal | Implementation |
-|---|---|
-| Access logs | `pino-http`: method, path, status, duration, request ID |
-| Errors | Central handler logs code, stack, request ID; client sees generic 500 |
-| Health | `/api/health` pings the DB with a timeout |
-| Startup | Log environment (not secrets), port, version |
-| Shutdown | Graceful `SIGTERM`: stop accepting, close server, disconnect Prisma |
+| Signal      | Implementation                                                        |
+| ----------- | --------------------------------------------------------------------- |
+| Access logs | `pino-http`: method, path, status, duration, request ID               |
+| Errors      | Central handler logs code, stack, request ID; client sees generic 500 |
+| Health      | `/api/health` pings the DB with a timeout                             |
+| Startup     | Log environment (not secrets), port, version                          |
+| Shutdown    | Graceful `SIGTERM`: stop accepting, close server, disconnect Prisma   |
 
 Future: OpenTelemetry traces, Prometheus metrics, Sentry. Out of scope for 72 h.
 
@@ -402,14 +402,14 @@ Future: OpenTelemetry traces, Prometheus metrics, Sentry. Out of scope for 72 h.
 
 ## 10. Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| `P1001` cannot reach DB | Docker not up / wrong URL | `docker compose up -d db`; check `DATABASE_URL` |
-| Prisma client import fails | Not generated / wrong output path | `npx prisma generate`; import from `src/generated/prisma/client.js` |
-| `prisma migrate` ignores `.env` | Prisma 7 no longer auto-loads | `prisma.config.ts` explicitly loads `../.env` then `.env` with dotenv |
-| Cookie missing in production | Cross-site cookie blocked | Use the same-origin rewrite; verify `Set-Cookie` |
-| CORS error locally | Missing credentials/origin | Allow `http://localhost:5173`, `credentials: true` |
-| 401 after login | Cookie not sent / token expired | Check `credentials: "include"`, clock, `JWT_EXPIRES_IN` |
-| E2E flakes on time | Real clock near a boundary | Seed relative to now; inject fixed clock in API tests |
-| CI migration drift | Edited an applied migration | Add a new migration; never edit applied ones |
-| Render cold start | Free tier sleeps | Wake before demo; disclose in README |
+| Symptom                         | Likely cause                      | Fix                                                                   |
+| ------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| `P1001` cannot reach DB         | Docker not up / wrong URL         | `docker compose up -d db`; check `DATABASE_URL`                       |
+| Prisma client import fails      | Not generated / wrong output path | `npx prisma generate`; import from `src/generated/prisma/client.js`   |
+| `prisma migrate` ignores `.env` | Prisma 7 no longer auto-loads     | `prisma.config.ts` explicitly loads `../.env` then `.env` with dotenv |
+| Cookie missing in production    | Cross-site cookie blocked         | Use the same-origin rewrite; verify `Set-Cookie`                      |
+| CORS error locally              | Missing credentials/origin        | Allow `http://localhost:5173`, `credentials: true`                    |
+| 401 after login                 | Cookie not sent / token expired   | Check `credentials: "include"`, clock, `JWT_EXPIRES_IN`               |
+| E2E flakes on time              | Real clock near a boundary        | Seed relative to now; inject fixed clock in API tests                 |
+| CI migration drift              | Edited an applied migration       | Add a new migration; never edit applied ones                          |
+| Render cold start               | Free tier sleeps                  | Wake before demo; disclose in README                                  |

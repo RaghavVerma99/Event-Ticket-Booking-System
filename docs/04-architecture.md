@@ -7,15 +7,15 @@
 
 ## 1. Architectural goals
 
-| Goal | How the architecture supports it |
-|---|---|
-| Correct booking under concurrency | Atomic conditional seat decrement in a transaction |
-| Business rules independent of frameworks | Domain/application layers import no Express, Prisma, or React |
-| Fast TDD loop | App factory separated from `listen`; repositories replaceable; pure domain functions |
-| Clear failure modes | Typed `AppError` hierarchy mapped to one HTTP error envelope |
-| Secure by default | Auth middleware, RBAC guard, Zod at the boundary, DB constraints as backstop |
-| Reviewable in 72 hours | Small number of layers, meaningful names, ADRs, no speculative abstraction |
-| Deployable anywhere | 12-factor config, PostgreSQL only, static SPA build |
+| Goal                                     | How the architecture supports it                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| Correct booking under concurrency        | Atomic conditional seat decrement in a transaction                                   |
+| Business rules independent of frameworks | Domain/application layers import no Express, Prisma, or React                        |
+| Fast TDD loop                            | App factory separated from `listen`; repositories replaceable; pure domain functions |
+| Clear failure modes                      | Typed `AppError` hierarchy mapped to one HTTP error envelope                         |
+| Secure by default                        | Auth middleware, RBAC guard, Zod at the boundary, DB constraints as backstop         |
+| Reviewable in 72 hours                   | Small number of layers, meaningful names, ADRs, no speculative abstraction           |
+| Deployable anywhere                      | 12-factor config, PostgreSQL only, static SPA build                                  |
 
 ---
 
@@ -130,12 +130,12 @@ flowchart LR
 
 ### Layer responsibilities
 
-| Layer | Contains | Must not contain |
-|---|---|---|
-| `interfaces/http` | Routers, controllers, middleware, Zod schemas, DTO mappers | Business decisions, SQL |
-| `application` | Use cases, transaction orchestration, authorization decisions | Express types, Prisma calls |
-| `domain` | Entities, invariants, error types, pure helpers | I/O, framework imports |
-| `infrastructure` | Prisma repositories, hashing, JWT, clock, logging | HTTP knowledge |
+| Layer             | Contains                                                      | Must not contain            |
+| ----------------- | ------------------------------------------------------------- | --------------------------- |
+| `interfaces/http` | Routers, controllers, middleware, Zod schemas, DTO mappers    | Business decisions, SQL     |
+| `application`     | Use cases, transaction orchestration, authorization decisions | Express types, Prisma calls |
+| `domain`          | Entities, invariants, error types, pure helpers               | I/O, framework imports      |
+| `infrastructure`  | Prisma repositories, hashing, JWT, clock, logging             | HTTP knowledge              |
 
 ### Target backend structure
 
@@ -279,12 +279,12 @@ sequenceDiagram
 
 ### Protected-route matrix
 
-| Route group | Auth | Role |
-|---|---|---|
-| `POST /auth/register`, `POST /auth/login`, `GET /health`, event reads | public | — |
-| `GET /auth/me`, `POST /auth/logout` | required | any |
-| `POST /events`, `PUT /events/:id`, `DELETE /events/:id`, `POST /events/:id/add-seats` | required | admin |
-| `POST /events/:id/book`, `GET /bookings/me`, `POST /bookings/:id/cancel` | required | any (ownership checked) |
+| Route group                                                                           | Auth     | Role                    |
+| ------------------------------------------------------------------------------------- | -------- | ----------------------- |
+| `POST /auth/register`, `POST /auth/login`, `GET /health`, event reads                 | public   | —                       |
+| `GET /auth/me`, `POST /auth/logout`                                                   | required | any                     |
+| `POST /events`, `PUT /events/:id`, `DELETE /events/:id`, `POST /events/:id/add-seats` | required | admin                   |
+| `POST /events/:id/book`, `GET /bookings/me`, `POST /bookings/:id/cancel`              | required | any (ownership checked) |
 
 ---
 
@@ -369,15 +369,15 @@ against the **booking owner**, not the admin role (BR-07).
 
 `GET /api/events/search` builds a Prisma `where` from optional filters:
 
-| Param | Semantics |
-|---|---|
-| `q` | Case-insensitive substring across `name`, `venue`, `category` (OR) |
-| `venue` | Case-insensitive substring |
-| `category` | Case-insensitive exact match |
-| `from` / `to` | Inclusive `startsAt` range (ISO-8601) |
-| `minPrice` / `maxPrice` | Inclusive integer INR range |
-| `page` / `limit` | Offset pagination; default 1 / 20; max 100 |
-| `sort` / `order` | `startsAt` (default) or `price`/`name`; `asc`/`desc` |
+| Param                   | Semantics                                                          |
+| ----------------------- | ------------------------------------------------------------------ |
+| `q`                     | Case-insensitive substring across `name`, `venue`, `category` (OR) |
+| `venue`                 | Case-insensitive substring                                         |
+| `category`              | Case-insensitive exact match                                       |
+| `from` / `to`           | Inclusive `startsAt` range (ISO-8601)                              |
+| `minPrice` / `maxPrice` | Inclusive integer INR range                                        |
+| `page` / `limit`        | Offset pagination; default 1 / 20; max 100                         |
+| `sort` / `order`        | `startsAt` (default) or `price`/`name`; `asc`/`desc`               |
 
 Base predicate for both list and search:
 
@@ -410,19 +410,19 @@ One envelope, one mapper:
 }
 ```
 
-| Source | HTTP | Code examples |
-|---|---|---|
-| Zod validation | 400 | `VALIDATION_ERROR` |
-| Missing/invalid token | 401 | `UNAUTHENTICATED`, `INVALID_TOKEN` |
-| Wrong credentials | 401 | `INVALID_CREDENTIALS` |
-| Role mismatch / not owner | 403 | `FORBIDDEN` |
-| Unknown resource | 404 | `EVENT_NOT_FOUND`, `BOOKING_NOT_FOUND` |
-| Duplicate code/email | 409 | `EVENT_CODE_TAKEN`, `EMAIL_TAKEN` |
-| Business conflict | 409 | `EVENT_STARTED`, `SOLD_OUT`, `TICKETS_EXCEED_AVAILABILITY`, `BOOKING_ALREADY_CANCELLED` |
-| Body too large | 413 | `PAYLOAD_TOO_LARGE` |
-| Rate limited | 429 | `RATE_LIMITED` |
-| Unexpected | 500 | `INTERNAL_ERROR` (message never leaks internals) |
-| Transaction contention | 503 | `SERVICE_UNAVAILABLE` after bounded retries |
+| Source                    | HTTP | Code examples                                                                           |
+| ------------------------- | ---- | --------------------------------------------------------------------------------------- |
+| Zod validation            | 400  | `VALIDATION_ERROR`                                                                      |
+| Missing/invalid token     | 401  | `UNAUTHENTICATED`, `INVALID_TOKEN`                                                      |
+| Wrong credentials         | 401  | `INVALID_CREDENTIALS`                                                                   |
+| Role mismatch / not owner | 403  | `FORBIDDEN`                                                                             |
+| Unknown resource          | 404  | `EVENT_NOT_FOUND`, `BOOKING_NOT_FOUND`                                                  |
+| Duplicate code/email      | 409  | `EVENT_CODE_TAKEN`, `EMAIL_TAKEN`                                                       |
+| Business conflict         | 409  | `EVENT_STARTED`, `SOLD_OUT`, `TICKETS_EXCEED_AVAILABILITY`, `BOOKING_ALREADY_CANCELLED` |
+| Body too large            | 413  | `PAYLOAD_TOO_LARGE`                                                                     |
+| Rate limited              | 429  | `RATE_LIMITED`                                                                          |
+| Unexpected                | 500  | `INTERNAL_ERROR` (message never leaks internals)                                        |
+| Transaction contention    | 503  | `SERVICE_UNAVAILABLE` after bounded retries                                             |
 
 Prisma mapping: `P2002` → 409 (`EMAIL_TAKEN` / `EVENT_CODE_TAKEN`);
 `P2034`/`P2028` are retried and then mapped to 503. Unknown errors are logged with
@@ -447,29 +447,29 @@ flowchart TB
 
 ### Routes
 
-| Path | Access | Purpose |
-|---|---|---|
-| `/` | public | Upcoming events dashboard |
-| `/events/:id` | public | Event detail + book |
-| `/login` | public (redirect if authed) | Login |
-| `/register` | public (redirect if authed) | Registration |
-| `/bookings` | user | My bookings + cancel |
-| `/admin` | admin | Admin layout |
-| `/admin/events` | admin | Event table |
-| `/admin/events/new` | admin | Create form |
-| `/admin/events/:id/edit` | admin | Edit form + add seats |
-| `*` | public | Not found |
+| Path                     | Access                      | Purpose                   |
+| ------------------------ | --------------------------- | ------------------------- |
+| `/`                      | public                      | Upcoming events dashboard |
+| `/events/:id`            | public                      | Event detail + book       |
+| `/login`                 | public (redirect if authed) | Login                     |
+| `/register`              | public (redirect if authed) | Registration              |
+| `/bookings`              | user                        | My bookings + cancel      |
+| `/admin`                 | admin                       | Admin layout              |
+| `/admin/events`          | admin                       | Event table               |
+| `/admin/events/new`      | admin                       | Create form               |
+| `/admin/events/:id/edit` | admin                       | Edit form + add seats     |
+| `*`                      | public                      | Not found                 |
 
 ### State ownership
 
-| State | Owner |
-|---|---|
-| Session/user | `AuthProvider` hydrated by `GET /auth/me` |
-| Server data (events, bookings) | TanStack Query |
-| Filters / pagination | URL search params |
-| Form state | React Hook Form |
-| Modals/toasts | Local component state + a small toast provider |
-| Theme | CSS (`prefers-color-scheme`), no global store |
+| State                          | Owner                                          |
+| ------------------------------ | ---------------------------------------------- |
+| Session/user                   | `AuthProvider` hydrated by `GET /auth/me`      |
+| Server data (events, bookings) | TanStack Query                                 |
+| Filters / pagination           | URL search params                              |
+| Form state                     | React Hook Form                                |
+| Modals/toasts                  | Local component state + a small toast provider |
+| Theme                          | CSS (`prefers-color-scheme`), no global store  |
 
 Query keys:
 
@@ -526,19 +526,19 @@ frontend/src/
 
 ## 11. Security architecture (STRIDE)
 
-| Threat | Control |
-|---|---|
-| **Spoofing** | Password hashing, JWT signature verification, short expiry, rate-limited login |
-| **Tampering** | Zod validation, parameterised Prisma queries, DB constraints, server-side authorization |
-| **Repudiation** | Booking records with `bookedAt`/`cancelledAt`, request IDs, structured logs |
+| Threat                     | Control                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Spoofing**               | Password hashing, JWT signature verification, short expiry, rate-limited login                      |
+| **Tampering**              | Zod validation, parameterised Prisma queries, DB constraints, server-side authorization             |
+| **Repudiation**            | Booking records with `bookedAt`/`cancelledAt`, request IDs, structured logs                         |
 | **Information disclosure** | Generic login errors, no password hash in responses, log redaction, helmet, no stack traces in prod |
-| **Denial of service** | Rate limits, 100 kb body cap, pagination cap, transaction timeouts |
-| **Elevation of privilege** | Role read from DB/token, admin-only guard, no client role on register, IDOR ownership checks |
-| **XSS** | React escaping, no `dangerouslySetInnerHTML`, CSP at the host |
-| **CSRF** | `SameSite=Lax`, Origin check, same-origin production rewrite |
-| **Clickjacking** | `X-Frame-Options`/CSP via helmet |
-| **SQL injection** | Prisma parameterisation; raw SQL only with tagged templates |
-| **Secret leakage** | `.env` ignored, platform secret store, no secrets in logs or prompts |
+| **Denial of service**      | Rate limits, 100 kb body cap, pagination cap, transaction timeouts                                  |
+| **Elevation of privilege** | Role read from DB/token, admin-only guard, no client role on register, IDOR ownership checks        |
+| **XSS**                    | React escaping, no `dangerouslySetInnerHTML`, CSP at the host                                       |
+| **CSRF**                   | `SameSite=Lax`, Origin check, same-origin production rewrite                                        |
+| **Clickjacking**           | `X-Frame-Options`/CSP via helmet                                                                    |
+| **SQL injection**          | Prisma parameterisation; raw SQL only with tagged templates                                         |
+| **Secret leakage**         | `.env` ignored, platform secret store, no secrets in logs or prompts                                |
 
 Additional hardening: `helmet`, CORS allow-list, `express.json` limit, password
 max length 72 bytes (bcrypt), no user enumeration, constant-time-ish login path
@@ -548,14 +548,14 @@ max length 72 bytes (bcrypt), no user enumeration, constant-time-ish login path
 
 ## 12. Observability and operations
 
-| Concern | Implementation |
-|---|---|
-| Logs | `pino` JSON, one line per request, `requestId`, redact `authorization`, `cookie`, `password`, `token` |
-| Errors | Central handler logs code + stack (server-side only) + request ID |
-| Health | `GET /api/health` returns `{status, db, uptime, version}`; DB ping with timeout |
-| Shutdown | `SIGTERM`/`SIGINT`: stop accepting, close HTTP server, `prisma.$disconnect()` |
-| Config | Zod-validated env at boot; fail fast with a readable message |
-| Metrics | Out of scope; documented as a future Prometheus/OpenTelemetry addition |
+| Concern  | Implementation                                                                                        |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| Logs     | `pino` JSON, one line per request, `requestId`, redact `authorization`, `cookie`, `password`, `token` |
+| Errors   | Central handler logs code + stack (server-side only) + request ID                                     |
+| Health   | `GET /api/health` returns `{status, db, uptime, version}`; DB ping with timeout                       |
+| Shutdown | `SIGTERM`/`SIGINT`: stop accepting, close HTTP server, `prisma.$disconnect()`                         |
+| Config   | Zod-validated env at boot; fail fast with a readable message                                          |
+| Metrics  | Out of scope; documented as a future Prometheus/OpenTelemetry addition                                |
 
 ---
 
@@ -581,15 +581,15 @@ flowchart TB
 
 ## 14. Architecture trade-offs (deliberate)
 
-| Trade-off | Why acceptable now | Upgrade path |
-|---|---|---|
-| No refresh-token rotation | 60-min token; demo sessions are short | Add refresh token + `tokenVersion` |
-| Stateless JWT, no revocation | Logout clears cookie; low-risk demo | `tokenVersion` column checked in auth middleware |
-| Soft delete only | Preserves booking history | Admin restore endpoint |
-| Offset pagination | Demo data is small | Keyset pagination |
-| No shared contracts package | 72-hour simplicity | `packages/contracts` with Zod + OpenAPI generation |
-| No caching layer | PostgreSQL is fast at this scale | Redis for hot event lists |
-| No background jobs | No emails/payments in scope | Queue + worker |
+| Trade-off                    | Why acceptable now                    | Upgrade path                                       |
+| ---------------------------- | ------------------------------------- | -------------------------------------------------- |
+| No refresh-token rotation    | 60-min token; demo sessions are short | Add refresh token + `tokenVersion`                 |
+| Stateless JWT, no revocation | Logout clears cookie; low-risk demo   | `tokenVersion` column checked in auth middleware   |
+| Soft delete only             | Preserves booking history             | Admin restore endpoint                             |
+| Offset pagination            | Demo data is small                    | Keyset pagination                                  |
+| No shared contracts package  | 72-hour simplicity                    | `packages/contracts` with Zod + OpenAPI generation |
+| No caching layer             | PostgreSQL is fast at this scale      | Redis for hot event lists                          |
+| No background jobs           | No emails/payments in scope           | Queue + worker                                     |
 
 ---
 

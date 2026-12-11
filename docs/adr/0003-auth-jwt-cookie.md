@@ -51,13 +51,13 @@ test.
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| JWT in `localStorage` | Readable by XSS; contradicts a security-conscious design |
-| JWT in memory only | Loses session on refresh; needs a refresh flow anyway |
-| Server sessions + Redis | Brief asks for token-based auth; adds infrastructure |
-| OAuth/social login | Out of scope |
-| Long-lived JWT | Larger blast radius if stolen |
+| Alternative             | Why not                                                  |
+| ----------------------- | -------------------------------------------------------- |
+| JWT in `localStorage`   | Readable by XSS; contradicts a security-conscious design |
+| JWT in memory only      | Loses session on refresh; needs a refresh flow anyway    |
+| Server sessions + Redis | Brief asks for token-based auth; adds infrastructure     |
+| OAuth/social login      | Out of scope                                             |
+| Long-lived JWT          | Larger blast radius if stolen                            |
 
 ## References
 

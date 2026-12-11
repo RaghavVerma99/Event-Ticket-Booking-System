@@ -18,6 +18,7 @@ export default defineConfig({
     setupFiles: "./src/test/setup.ts",
     css: true,
     testTimeout: 10000,
+    exclude: ["e2e/**", "playwright-report/**", "test-results/**", "node_modules/**", "dist/**"],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

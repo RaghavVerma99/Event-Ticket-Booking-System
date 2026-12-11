@@ -40,14 +40,14 @@ must run reliably in CI within a reasonable time.
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| Jest | Slower ESM setup; Vitest is native to Vite |
-| Mocked repository/DB in integration tests | Hides constraint and transaction bugs |
-| Testcontainers | Excellent, but adds startup/time complexity; CI service is simpler |
-| Cypress | Playwright has better multi-browser/trace tooling here |
-| 100% coverage target | Diminishing returns; rules matter more |
-| Snapshot-heavy tests | Brittle and low-signal |
+| Alternative                               | Why not                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| Jest                                      | Slower ESM setup; Vitest is native to Vite                         |
+| Mocked repository/DB in integration tests | Hides constraint and transaction bugs                              |
+| Testcontainers                            | Excellent, but adds startup/time complexity; CI service is simpler |
+| Cypress                                   | Playwright has better multi-browser/trace tooling here             |
+| 100% coverage target                      | Diminishing returns; rules matter more                             |
+| Snapshot-heavy tests                      | Brittle and low-signal                                             |
 
 ## References
 

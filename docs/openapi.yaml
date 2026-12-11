@@ -999,7 +999,7 @@ components:
         db:
           type: string
           enum: [up, down, skipped]
-          description: `skipped` when the process has no database dependency wired (for example an app factory used without a DB).
+          description: "'skipped' when the process has no database dependency wired (for example an app factory used without a DB).
         uptime:
           type: number
         version:

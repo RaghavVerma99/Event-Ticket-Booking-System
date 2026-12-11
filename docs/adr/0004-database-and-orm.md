@@ -45,13 +45,13 @@ tier. The ORM should keep the schema readable and the migration story credible.
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| SQLite | Weak concurrency story; less production-like |
-| MongoDB | Relational invariants and transactions are central here |
-| Drizzle ORM | Good option, but Prisma's schema/migrations are more reviewer-friendly |
-| Raw `pg` + SQL | Maximum control, more mapping code and slower TDD |
-| Prisma 8 RC | Not stable for a time-boxed submission |
+| Alternative    | Why not                                                                |
+| -------------- | ---------------------------------------------------------------------- |
+| SQLite         | Weak concurrency story; less production-like                           |
+| MongoDB        | Relational invariants and transactions are central here                |
+| Drizzle ORM    | Good option, but Prisma's schema/migrations are more reviewer-friendly |
+| Raw `pg` + SQL | Maximum control, more mapping code and slower TDD                      |
+| Prisma 8 RC    | Not stable for a time-boxed submission                                 |
 
 ## References
 

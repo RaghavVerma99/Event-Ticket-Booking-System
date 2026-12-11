@@ -40,14 +40,14 @@ admin area. Most state is server state; very little is global client state.
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| Next.js | SSR is unnecessary; adds server/runtime complexity |
-| Redux Toolkit | Server-state caching is the main need; Query is leaner |
-| Zustand | Useful, but not needed at this scale |
-| Angular | Brief requires React |
-| React Router 7 (`react-router-dom`) | Viable fallback if v8 friction appears |
-| SWR | Query's mutation/invalidation ergonomics are stronger here |
+| Alternative                         | Why not                                                    |
+| ----------------------------------- | ---------------------------------------------------------- |
+| Next.js                             | SSR is unnecessary; adds server/runtime complexity         |
+| Redux Toolkit                       | Server-state caching is the main need; Query is leaner     |
+| Zustand                             | Useful, but not needed at this scale                       |
+| Angular                             | Brief requires React                                       |
+| React Router 7 (`react-router-dom`) | Viable fallback if v8 friction appears                     |
+| SWR                                 | Query's mutation/invalidation ergonomics are stronger here |
 
 ## References
 

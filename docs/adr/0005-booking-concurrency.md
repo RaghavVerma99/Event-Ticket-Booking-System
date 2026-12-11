@@ -61,13 +61,13 @@ Rules:
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| Read → check → write | Loses updates; oversells |
-| Atomic `UPDATE ... WHERE seats >= n` (no follow-up read) | Coarse error diagnosis |
-| Optimistic version + retry | Adds retry loops and user-visible complexity |
-| `SERIALIZABLE` isolation | Correct but requires retry handling; overkill here |
-| Queue/worker per event | Strong at scale, too much for 72 hours |
+| Alternative                                              | Why not                                            |
+| -------------------------------------------------------- | -------------------------------------------------- |
+| Read → check → write                                     | Loses updates; oversells                           |
+| Atomic `UPDATE ... WHERE seats >= n` (no follow-up read) | Coarse error diagnosis                             |
+| Optimistic version + retry                               | Adds retry loops and user-visible complexity       |
+| `SERIALIZABLE` isolation                                 | Correct but requires retry handling; overkill here |
+| Queue/worker per event                                   | Strong at scale, too much for 72 hours             |
 
 ## References
 

@@ -50,13 +50,13 @@ interfaces/http  →  application  →  domain
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| Framework-centric NestJS modules | Ceremony outweighs benefits at this size |
-| Transaction scripts in controllers | Fast initially, but business rules become untestable and duplicated |
-| Full hexagonal with separate domain packages | Overkill for 72 hours |
-| CQRS/event sourcing | No requirement; high complexity |
-| GraphQL | The brief specifies REST endpoints |
+| Alternative                                  | Why not                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| Framework-centric NestJS modules             | Ceremony outweighs benefits at this size                            |
+| Transaction scripts in controllers           | Fast initially, but business rules become untestable and duplicated |
+| Full hexagonal with separate domain packages | Overkill for 72 hours                                               |
+| CQRS/event sourcing                          | No requirement; high complexity                                     |
+| GraphQL                                      | The brief specifies REST endpoints                                  |
 
 ## References
 

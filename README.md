@@ -6,13 +6,13 @@
 live deployment, screenshots, and the final submission test report are still pending.
 See [`BLUEPRINT.md`](BLUEPRINT.md) for the one-page master plan and [`docs/`](docs/) for the full set.
 
-| | |
-|---|---|
-| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed) |
-| **Stack** | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18 |
-| **Frontend** | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5 |
-| **Testing** | Vitest 3 + Supertest 7 + React Testing Library + MSW 2 + Playwright 1.56 |
-| **Delivery** | GitHub Actions CI; Vercel + Render + Neon deployment target documented |
+|                       |                                                                          |
+| --------------------- | ------------------------------------------------------------------------ |
+| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                           |
+| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18       |
+| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5   |
+| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + MSW 2 + Playwright 1.56 |
+| **Delivery**          | GitHub Actions CI; Vercel + Render + Neon deployment target documented   |
 
 > **Live demo:** _to be added after deployment_
 > **Test report:** [`docs/test-report.md`](docs/test-report.md)
@@ -196,48 +196,48 @@ in development too.
 
 The seed script reads these from `.env`:
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `ADMIN_EMAIL` (default `admin@example.com`) | `ADMIN_PASSWORD` |
-| Attendee | `user@example.com` | `Password123!` |
+| Role     | Email                                       | Password         |
+| -------- | ------------------------------------------- | ---------------- |
+| Admin    | `ADMIN_EMAIL` (default `admin@example.com`) | `ADMIN_PASSWORD` |
+| Attendee | `user@example.com`                          | `Password123!`   |
 
 ---
 
 ### 4.1 Scripts
 
-| Where | Script | Purpose |
-|---|---|---|
-| backend | `npm run dev` | Watch-mode API on `:3000` |
-| backend | `npm run build` / `start` | Compile to `dist/` / run production build |
-| backend | `npm run lint` / `format` / `format:check` / `typecheck` | Quality gates |
-| backend | `npm run test:unit` / `test:integration` / `test:coverage` | Test suites |
-| backend | `npm run db:migrate` / `db:deploy` | Create a dev migration / apply committed migrations |
-| backend | `npm run db:generate` / `db:seed` / `db:studio` | Prisma client, seed data, Studio |
-| frontend | `npm run dev` / `build` / `preview` | Vite dev server / static build / preview |
-| frontend | `npm run lint` / `format:check` / `typecheck` | Quality gates |
-| frontend | `npm run test` / `test:coverage` | Vitest + RTL |
-| frontend | `npm run test:e2e` | Playwright journeys (suite pending M6) |
+| Where    | Script                                                     | Purpose                                             |
+| -------- | ---------------------------------------------------------- | --------------------------------------------------- |
+| backend  | `npm run dev`                                              | Watch-mode API on `:3000`                           |
+| backend  | `npm run build` / `start`                                  | Compile to `dist/` / run production build           |
+| backend  | `npm run lint` / `format` / `format:check` / `typecheck`   | Quality gates                                       |
+| backend  | `npm run test:unit` / `test:integration` / `test:coverage` | Test suites                                         |
+| backend  | `npm run db:migrate` / `db:deploy`                         | Create a dev migration / apply committed migrations |
+| backend  | `npm run db:generate` / `db:seed` / `db:studio`            | Prisma client, seed data, Studio                    |
+| frontend | `npm run dev` / `build` / `preview`                        | Vite dev server / static build / preview            |
+| frontend | `npm run lint` / `format:check` / `typecheck`              | Quality gates                                       |
+| frontend | `npm run test` / `test:coverage`                           | Vitest + RTL                                        |
+| frontend | `npm run test:e2e`                                         | Playwright journeys (suite pending M6)              |
 
 ## 5. Environment variables
 
-| Variable | Required | Example | Notes |
-|---|---|---|---|
-| `NODE_ENV` | yes | `development` | `test` disables rate limits and verbose logs |
-| `PORT` | no | `3000` | API port |
-| `DATABASE_URL` | yes | `postgresql://postgres:postgres@localhost:5432/event_booking` | Runtime connection |
-| `DIRECT_DATABASE_URL` | prod | `postgresql://...` | Migrations against Neon direct endpoint |
-| `TEST_DATABASE_URL` | test | `...event_booking_test` | Integration tests only |
-| `JWT_SECRET` | yes | 48-byte random string | HS256 signing key; never commit |
-| `JWT_EXPIRES_IN` | no | `60m` | Access-token lifetime |
-| `COOKIE_NAME` | no | `access_token` | httpOnly cookie name |
-| `CORS_ORIGIN` | dev | `http://localhost:5173` | Comma-separated allow-list |
-| `ADMIN_EMAIL` | seed | `admin@example.com` | Admin bootstrap only |
-| `ADMIN_PASSWORD` | seed | strong password | Admin bootstrap only |
-| `DEMO_USER_EMAIL` | seed | `user@example.com` | Demo attendee (local only) |
-| `DEMO_USER_PASSWORD` | seed | `Password123!` | Demo attendee (local only) |
-| `SEED_DEMO_DATA` | no | `true` | Set `false` in production |
-| `LOG_LEVEL` | no | `info` | pino level; access/error logs are disabled in tests |
-| `VITE_API_URL` | no | empty | API origin without `/api`; empty uses same-origin |
+| Variable              | Required | Example                                                       | Notes                                               |
+| --------------------- | -------- | ------------------------------------------------------------- | --------------------------------------------------- |
+| `NODE_ENV`            | yes      | `development`                                                 | `test` disables rate limits and verbose logs        |
+| `PORT`                | no       | `3000`                                                        | API port                                            |
+| `DATABASE_URL`        | yes      | `postgresql://postgres:postgres@localhost:5432/event_booking` | Runtime connection                                  |
+| `DIRECT_DATABASE_URL` | prod     | `postgresql://...`                                            | Migrations against Neon direct endpoint             |
+| `TEST_DATABASE_URL`   | test     | `...event_booking_test`                                       | Integration tests only                              |
+| `JWT_SECRET`          | yes      | 48-byte random string                                         | HS256 signing key; never commit                     |
+| `JWT_EXPIRES_IN`      | no       | `60m`                                                         | Access-token lifetime                               |
+| `COOKIE_NAME`         | no       | `access_token`                                                | httpOnly cookie name                                |
+| `CORS_ORIGIN`         | dev      | `http://localhost:5173`                                       | Comma-separated allow-list                          |
+| `ADMIN_EMAIL`         | seed     | `admin@example.com`                                           | Admin bootstrap only                                |
+| `ADMIN_PASSWORD`      | seed     | strong password                                               | Admin bootstrap only                                |
+| `DEMO_USER_EMAIL`     | seed     | `user@example.com`                                            | Demo attendee (local only)                          |
+| `DEMO_USER_PASSWORD`  | seed     | `Password123!`                                                | Demo attendee (local only)                          |
+| `SEED_DEMO_DATA`      | no       | `true`                                                        | Set `false` in production                           |
+| `LOG_LEVEL`           | no       | `info`                                                        | pino level; access/error logs are disabled in tests |
+| `VITE_API_URL`        | no       | empty                                                         | API origin without `/api`; empty uses same-origin   |
 
 Secrets live in `.env` locally and in the platform secret store in production.
 `.env` is git-ignored; `.env.example` contains placeholders only.
@@ -249,23 +249,23 @@ Secrets live in `.env` locally and in the platform secret store in production.
 Full contract: [`docs/06-api-spec.md`](docs/06-api-spec.md) and
 [`docs/openapi.yaml`](docs/openapi.yaml).
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | public | Create an attendee account |
-| `POST` | `/api/auth/login` | public | Authenticate; sets JWT cookie |
-| `POST` | `/api/auth/logout` | user | Clear the auth cookie |
-| `GET` | `/api/auth/me` | user | Current profile |
-| `GET` | `/api/events` | public | Upcoming events (paginated) |
-| `GET` | `/api/events/search` | public | Filter by name/venue/category/date/price |
-| `GET` | `/api/events/:id` | public | Event detail |
-| `POST` | `/api/events` | admin | Create event |
-| `PUT` | `/api/events/:id` | admin | Update event |
-| `DELETE` | `/api/events/:id` | admin | Soft-delete event |
-| `POST` | `/api/events/:id/book` | user | Book tickets |
-| `POST` | `/api/events/:id/add-seats` | admin | Increase availability |
-| `GET` | `/api/bookings/me` | user | Current user's bookings |
-| `POST` | `/api/bookings/:id/cancel` | owner | Cancel eligible booking |
-| `GET` | `/api/health` | public | Liveness/readiness |
+| Method   | Path                        | Auth   | Purpose                                  |
+| -------- | --------------------------- | ------ | ---------------------------------------- |
+| `POST`   | `/api/auth/register`        | public | Create an attendee account               |
+| `POST`   | `/api/auth/login`           | public | Authenticate; sets JWT cookie            |
+| `POST`   | `/api/auth/logout`          | user   | Clear the auth cookie                    |
+| `GET`    | `/api/auth/me`              | user   | Current profile                          |
+| `GET`    | `/api/events`               | public | Upcoming events (paginated)              |
+| `GET`    | `/api/events/search`        | public | Filter by name/venue/category/date/price |
+| `GET`    | `/api/events/:id`           | public | Event detail                             |
+| `POST`   | `/api/events`               | admin  | Create event                             |
+| `PUT`    | `/api/events/:id`           | admin  | Update event                             |
+| `DELETE` | `/api/events/:id`           | admin  | Soft-delete event                        |
+| `POST`   | `/api/events/:id/book`      | user   | Book tickets                             |
+| `POST`   | `/api/events/:id/add-seats` | admin  | Increase availability                    |
+| `GET`    | `/api/bookings/me`          | user   | Current user's bookings                  |
+| `POST`   | `/api/bookings/:id/cancel`  | owner  | Cancel eligible booking                  |
+| `GET`    | `/api/health`               | public | Liveness/readiness                       |
 
 Errors use one envelope:
 
@@ -317,23 +317,23 @@ rule to at least one automated test. See
 
 ## 8. Documentation index
 
-| Document | Purpose |
-|---|---|
-| [`BLUEPRINT.md`](BLUEPRINT.md) | One-page master plan, scope, timeline, success criteria |
-| [`docs/00-audit.md`](docs/00-audit.md) | Current-state audit, brief deconstruction, assumptions |
-| [`docs/01-requirements.md`](docs/01-requirements.md) | Personas, user stories, Gherkin acceptance criteria, business rules |
-| [`docs/02-plan.md`](docs/02-plan.md) | 72-hour execution plan, milestones, commit narrative, cut lines |
-| [`docs/03-research.md`](docs/03-research.md) | Stack research, verified versions, alternatives, citations |
-| [`docs/04-architecture.md`](docs/04-architecture.md) | System/component/deployment architecture and request flows |
-| [`docs/05-data-model.md`](docs/05-data-model.md) | ERD, Prisma schema, constraints, indexes, seed strategy |
-| [`docs/06-api-spec.md`](docs/06-api-spec.md) | REST contract, validation, status/error codes |
-| [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) | TDD workflow, test matrix, concurrency and E2E strategy |
-| [`docs/08-devops-delivery.md`](docs/08-devops-delivery.md) | CI/CD, Docker, environments, deployment runbook |
-| [`docs/09-risk-register.md`](docs/09-risk-register.md) | Risks, mitigations, open questions, decision log |
-| [`docs/10-ai-usage.md`](docs/10-ai-usage.md) | AI policy compliance, co-author trailers, prompt-history procedure |
-| [`docs/11-interview-prep.md`](docs/11-interview-prep.md) | Demo script, architecture narrative, likely interview questions |
-| [`docs/test-report.md`](docs/test-report.md) | Test-report template populated after each full run |
-| [`docs/adr/`](docs/adr/) | Architecture decision records |
+| Document                                                     | Purpose                                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| [`BLUEPRINT.md`](BLUEPRINT.md)                               | One-page master plan, scope, timeline, success criteria             |
+| [`docs/00-audit.md`](docs/00-audit.md)                       | Current-state audit, brief deconstruction, assumptions              |
+| [`docs/01-requirements.md`](docs/01-requirements.md)         | Personas, user stories, Gherkin acceptance criteria, business rules |
+| [`docs/02-plan.md`](docs/02-plan.md)                         | 72-hour execution plan, milestones, commit narrative, cut lines     |
+| [`docs/03-research.md`](docs/03-research.md)                 | Stack research, verified versions, alternatives, citations          |
+| [`docs/04-architecture.md`](docs/04-architecture.md)         | System/component/deployment architecture and request flows          |
+| [`docs/05-data-model.md`](docs/05-data-model.md)             | ERD, Prisma schema, constraints, indexes, seed strategy             |
+| [`docs/06-api-spec.md`](docs/06-api-spec.md)                 | REST contract, validation, status/error codes                       |
+| [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) | TDD workflow, test matrix, concurrency and E2E strategy             |
+| [`docs/08-devops-delivery.md`](docs/08-devops-delivery.md)   | CI/CD, Docker, environments, deployment runbook                     |
+| [`docs/09-risk-register.md`](docs/09-risk-register.md)       | Risks, mitigations, open questions, decision log                    |
+| [`docs/10-ai-usage.md`](docs/10-ai-usage.md)                 | AI policy compliance, co-author trailers, prompt-history procedure  |
+| [`docs/11-interview-prep.md`](docs/11-interview-prep.md)     | Demo script, architecture narrative, likely interview questions     |
+| [`docs/test-report.md`](docs/test-report.md)                 | Test-report template populated after each full run                  |
+| [`docs/adr/`](docs/adr/)                                     | Architecture decision records                                       |
 
 ---
 

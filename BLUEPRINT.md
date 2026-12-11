@@ -149,12 +149,12 @@ Full schema and constraints: [`docs/05-data-model.md`](docs/05-data-model.md).
 
 ## 5. API blueprint
 
-| Area | Endpoints |
-|---|---|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
-| Events | `GET /api/events`, `GET /api/events/search`, `GET /api/events/:id`, `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id` |
-| Bookings | `POST /api/events/:id/book`, `POST /api/events/:id/add-seats`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel` |
-| Ops | `GET /api/health` |
+| Area     | Endpoints                                                                                                                               |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth     | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`                                          |
+| Events   | `GET /api/events`, `GET /api/events/search`, `GET /api/events/:id`, `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id` |
+| Bookings | `POST /api/events/:id/book`, `POST /api/events/:id/add-seats`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel`                  |
+| Ops      | `GET /api/health`                                                                                                                       |
 
 Conventions: JSON, ISO-8601 UTC timestamps, integer INR prices, UUID IDs,
 cursor-free page/limit pagination, one error envelope. Full contract:
@@ -165,19 +165,19 @@ cursor-free page/limit pagination, one error envelope. Full contract:
 
 ## 6. Quality blueprint
 
-| Gate | Tool | Threshold |
-|---|---|---|
-| Formatting | Prettier | clean |
-| Linting | ESLint 10 + typescript-eslint | zero errors |
-| Types | `tsc --noEmit` | clean |
-| Backend unit | Vitest 5 | domain ≥ 90% |
-| Backend integration | Vitest + Supertest + real PostgreSQL | all green |
-| Frontend | Vitest + RTL + MSW | ≥ 70% |
-| E2E | Playwright | critical paths green |
-| Build | Vite + `tsc` | production build succeeds |
-| Security | helmet, rate limit, Zod, IDOR tests | no high findings |
-| Accessibility | axe / manual keyboard pass | no critical violations |
-| Deploy | GitHub Actions → Vercel/Render | healthy `/api/health` |
+| Gate                | Tool                                 | Threshold                 |
+| ------------------- | ------------------------------------ | ------------------------- |
+| Formatting          | Prettier                             | clean                     |
+| Linting             | ESLint 10 + typescript-eslint        | zero errors               |
+| Types               | `tsc --noEmit`                       | clean                     |
+| Backend unit        | Vitest 5                             | domain ≥ 90%              |
+| Backend integration | Vitest + Supertest + real PostgreSQL | all green                 |
+| Frontend            | Vitest + RTL + MSW                   | ≥ 70%                     |
+| E2E                 | Playwright                           | critical paths green      |
+| Build               | Vite + `tsc`                         | production build succeeds |
+| Security            | helmet, rate limit, Zod, IDOR tests  | no high findings          |
+| Accessibility       | axe / manual keyboard pass           | no critical violations    |
+| Deploy              | GitHub Actions → Vercel/Render       | healthy `/api/health`     |
 
 **TDD evidence:** each behaviour starts with a failing test commit, then a minimal
 implementation commit, then an optional refactor commit. Commit messages follow
@@ -189,15 +189,15 @@ Full strategy: [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md).
 
 ## 7. 72-hour roadmap
 
-| Window | Focus | Exit criteria |
-|---|---|---|
-| **Day 1 AM** | Repository, tooling, Docker, CI skeleton, env, health endpoint, ADRs | `docker compose up`, `GET /health` green, CI runs |
-| **Day 1 PM** | Auth slice (register/login/me/logout/admin seed) test-first | Auth integration tests green; cookie + Bearer both work |
-| **Day 2 AM** | Events CRUD + search test-first | Business rules and filters covered |
-| **Day 2 PM** | Booking + cancellation + concurrency test-first | No-oversell test green; cancellation rules green |
-| **Day 3 AM** | React SPA: auth, events, search, booking, my bookings | Core attendee flow works against real API |
-| **Day 3 Midday** | Admin UI, polish, responsive/a11y, error/empty states | Admin can manage events from UI |
-| **Day 3 PM** | Playwright E2E, deploy, README, screenshots, test report, prompts, final audit | Submission checklist complete |
+| Window           | Focus                                                                          | Exit criteria                                           |
+| ---------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| **Day 1 AM**     | Repository, tooling, Docker, CI skeleton, env, health endpoint, ADRs           | `docker compose up`, `GET /health` green, CI runs       |
+| **Day 1 PM**     | Auth slice (register/login/me/logout/admin seed) test-first                    | Auth integration tests green; cookie + Bearer both work |
+| **Day 2 AM**     | Events CRUD + search test-first                                                | Business rules and filters covered                      |
+| **Day 2 PM**     | Booking + cancellation + concurrency test-first                                | No-oversell test green; cancellation rules green        |
+| **Day 3 AM**     | React SPA: auth, events, search, booking, my bookings                          | Core attendee flow works against real API               |
+| **Day 3 Midday** | Admin UI, polish, responsive/a11y, error/empty states                          | Admin can manage events from UI                         |
+| **Day 3 PM**     | Playwright E2E, deploy, README, screenshots, test report, prompts, final audit | Submission checklist complete                           |
 
 Detailed hour-by-hour plan, cut lines, and commit narrative:
 [`docs/02-plan.md`](docs/02-plan.md).

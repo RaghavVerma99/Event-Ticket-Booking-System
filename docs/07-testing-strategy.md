@@ -20,12 +20,12 @@ flowchart TB
   FE["Frontend · Vitest + RTL + MSW · ~25 tests"]
 ```
 
-| Layer | What it proves | Speed | Isolation |
-|---|---|---|---|
-| Unit | Domain rules, normalisers, query builders | milliseconds | No I/O |
-| Integration | HTTP contract, auth, persistence, constraints, transactions | seconds | Real Postgres, fresh DB per test |
-| Frontend | Rendering, form validation, disabled states, error handling | fast | MSW, no real API |
-| E2E | The user journeys actually work together | slow | Full stack + seeded DB |
+| Layer       | What it proves                                              | Speed        | Isolation                        |
+| ----------- | ----------------------------------------------------------- | ------------ | -------------------------------- |
+| Unit        | Domain rules, normalisers, query builders                   | milliseconds | No I/O                           |
+| Integration | HTTP contract, auth, persistence, constraints, transactions | seconds      | Real Postgres, fresh DB per test |
+| Frontend    | Rendering, form validation, disabled states, error handling | fast         | MSW, no real API                 |
+| E2E         | The user journeys actually work together                    | slow         | Full stack + seeded DB           |
 
 Target: **90–130 meaningful tests**, with every BR-xx covered.
 
@@ -48,7 +48,7 @@ COMMIT  test: ...  →  feat: ...  →  refactor: ...
   does not count.
 - One behaviour per test; one reason to fail.
 - Test names read as sentences: `rejects a booking above availability without
-  changing seats`.
+changing seats`.
 - No sleeps. Inject a `Clock` for time-dependent rules.
 - No mocking the database for integration tests; the database is part of the
   contract.
@@ -72,7 +72,9 @@ it("rejects a booking above availability without changing seats", async () => {
   expect(res.body.error.code).toBe("TICKETS_EXCEED_AVAILABILITY");
   expect(res.body.error.details).toEqual({ requested: 4, available: 3 });
 
-  const after = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+  const after = await prisma.event.findUniqueOrThrow({
+    where: { id: event.id },
+  });
   expect(after.seatsAvailable).toBe(3);
   expect(await prisma.booking.count({ where: { eventId: event.id } })).toBe(0);
 });
@@ -111,7 +113,7 @@ export default defineConfig({
           environment: "node",
           include: ["tests/integration/**/*.test.ts"],
           setupFiles: ["tests/helpers/setup.ts"],
-          fileParallelism: false,   // truncation-based isolation
+          fileParallelism: false, // truncation-based isolation
           hookTimeout: 30_000,
         },
       },
@@ -133,7 +135,9 @@ export default defineConfig({
 The application depends on a `Clock` port:
 
 ```ts
-export interface Clock { now(): Date }
+export interface Clock {
+  now(): Date;
+}
 export const systemClock: Clock = { now: () => new Date() };
 ```
 
@@ -151,16 +155,16 @@ uses 12. The auth contract is unchanged; only the work factor differs.
 
 ## 4. Backend unit test matrix
 
-| Area | Tests |
-|---|---|
-| `normaliseCode` | trims, uppercases, preserves `-`/`_`, rejects empty/invalid |
-| `normaliseEmail` | trims, lowercases, rejects invalid |
-| `canBook` | future/now/past, sold out, exactly available, above available, 0/negative/fractional |
-| `calculateTotal` | price × tickets, zero price, large values |
-| `canCancel` | owner vs non-owner, confirmed vs cancelled, before vs after start |
-| `buildEventWhere` | each filter alone, combinations, date/price ranges, text escaping |
-| `mapEvent` / `mapBooking` | no password hash, correct date serialisation, event summary |
-| Error mapping | Zod → 400, P2002 → 409, P2025 → 404, unknown → 500 |
+| Area                      | Tests                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `normaliseCode`           | trims, uppercases, preserves `-`/`_`, rejects empty/invalid                          |
+| `normaliseEmail`          | trims, lowercases, rejects invalid                                                   |
+| `canBook`                 | future/now/past, sold out, exactly available, above available, 0/negative/fractional |
+| `calculateTotal`          | price × tickets, zero price, large values                                            |
+| `canCancel`               | owner vs non-owner, confirmed vs cancelled, before vs after start                    |
+| `buildEventWhere`         | each filter alone, combinations, date/price ranges, text escaping                    |
+| `mapEvent` / `mapBooking` | no password hash, correct date serialisation, event summary                          |
+| Error mapping             | Zod → 400, P2002 → 409, P2025 → 404, unknown → 500                                   |
 
 ---
 
@@ -168,81 +172,81 @@ uses 12. The auth contract is unchanged; only the work factor differs.
 
 ### Auth
 
-| Test | Expected |
-|---|---|
-| Register valid | 201, user role USER, cookie set, token works |
-| Register duplicate email (case-insensitive) | 409 `EMAIL_TAKEN` |
-| Register invalid email/password | 400 `VALIDATION_ERROR`, details per field |
-| Register with `role: ADMIN` | 201, role remains USER |
-| Login valid | 200, token + cookie |
-| Login wrong password / unknown email | 401 generic `INVALID_CREDENTIALS` |
-| Me with cookie | 200 |
-| Me with Bearer | 200 |
-| Me with tampered/expired token | 401 `INVALID_TOKEN` |
-| Me without auth | 401 `UNAUTHENTICATED` |
-| Logout | 204, cookie cleared |
-| Admin seed | idempotent; second run does not duplicate |
+| Test                                        | Expected                                     |
+| ------------------------------------------- | -------------------------------------------- |
+| Register valid                              | 201, user role USER, cookie set, token works |
+| Register duplicate email (case-insensitive) | 409 `EMAIL_TAKEN`                            |
+| Register invalid email/password             | 400 `VALIDATION_ERROR`, details per field    |
+| Register with `role: ADMIN`                 | 201, role remains USER                       |
+| Login valid                                 | 200, token + cookie                          |
+| Login wrong password / unknown email        | 401 generic `INVALID_CREDENTIALS`            |
+| Me with cookie                              | 200                                          |
+| Me with Bearer                              | 200                                          |
+| Me with tampered/expired token              | 401 `INVALID_TOKEN`                          |
+| Me without auth                             | 401 `UNAUTHENTICATED`                        |
+| Logout                                      | 204, cookie cleared                          |
+| Admin seed                                  | idempotent; second run does not duplicate    |
 
 ### Events
 
-| Test | Expected |
-|---|---|
-| List upcoming only | excludes past and soft-deleted |
-| List ordering | `startsAt` asc; sort overrides |
-| Pagination | headers correct; page beyond last → `[]` |
-| Search each filter | name, venue, category, date, price |
-| Search combined | AND semantics |
-| Search case-insensitive | `SUMMIT` matches `summit` |
-| Inverted range | 400 `INVALID_RANGE` |
-| Create valid (admin) | 201, UUID, uppercase code |
-| Create as attendee | 403 `FORBIDDEN` |
-| Create as anonymous | 401 |
-| Duplicate code (case-insensitive) | 409 `EVENT_CODE_TAKEN` |
-| Update own code | 200 |
-| Update to another event's code | 409, unchanged |
-| Update partial body | other fields unchanged |
-| Update unknown/deleted | 404 |
-| Add seats (admin) | 200, availability increases |
-| Add seats invalid/attendee | 400 / 403 |
-| Delete (admin) | 204, hidden from list/search/detail |
-| Delete twice | 404 |
-| Delete as attendee | 403 |
+| Test                              | Expected                                 |
+| --------------------------------- | ---------------------------------------- |
+| List upcoming only                | excludes past and soft-deleted           |
+| List ordering                     | `startsAt` asc; sort overrides           |
+| Pagination                        | headers correct; page beyond last → `[]` |
+| Search each filter                | name, venue, category, date, price       |
+| Search combined                   | AND semantics                            |
+| Search case-insensitive           | `SUMMIT` matches `summit`                |
+| Inverted range                    | 400 `INVALID_RANGE`                      |
+| Create valid (admin)              | 201, UUID, uppercase code                |
+| Create as attendee                | 403 `FORBIDDEN`                          |
+| Create as anonymous               | 401                                      |
+| Duplicate code (case-insensitive) | 409 `EVENT_CODE_TAKEN`                   |
+| Update own code                   | 200                                      |
+| Update to another event's code    | 409, unchanged                           |
+| Update partial body               | other fields unchanged                   |
+| Update unknown/deleted            | 404                                      |
+| Add seats (admin)                 | 200, availability increases              |
+| Add seats invalid/attendee        | 400 / 403                                |
+| Delete (admin)                    | 204, hidden from list/search/detail      |
+| Delete twice                      | 404                                      |
+| Delete as attendee                | 403                                      |
 
 ### Bookings
 
-| Test | Expected |
-|---|---|
-| Book valid | 201, total snapshot, seats decrease, booking persisted |
-| Book exact availability | 201, seats 0 |
-| Book above availability | 409, seats unchanged |
-| Book 0 / negative / fractional / string / null | 400 `INVALID_TICKETS`, seats unchanged |
-| Book past event | 409 `EVENT_STARTED`, no booking |
-| Book sold out | 409 `SOLD_OUT` |
-| Book deleted/unknown event | 404 |
-| Book unauthenticated | 401 |
-| Price change after booking | snapshot unchanged |
-| My bookings isolation | user A sees only A |
-| My bookings empty | 200 `[]` |
-| Cancel own before start | 200, seats returned, `cancelledAt` set |
-| Cancel non-owner | 403, unchanged |
-| Cancel after start | 409 `EVENT_STARTED`, seats unchanged |
-| Cancel twice | 409 `BOOKING_ALREADY_CANCELLED`, seats unchanged |
-| Cancel unknown | 404 |
-| Cancel unauthenticated | 401 |
-| Concurrent bookings | no oversell; successes × tickets + remaining = initial |
-| Concurrent double-cancel | exactly one success, one 409, seats returned once |
+| Test                                           | Expected                                               |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| Book valid                                     | 201, total snapshot, seats decrease, booking persisted |
+| Book exact availability                        | 201, seats 0                                           |
+| Book above availability                        | 409, seats unchanged                                   |
+| Book 0 / negative / fractional / string / null | 400 `INVALID_TICKETS`, seats unchanged                 |
+| Book past event                                | 409 `EVENT_STARTED`, no booking                        |
+| Book sold out                                  | 409 `SOLD_OUT`                                         |
+| Book deleted/unknown event                     | 404                                                    |
+| Book unauthenticated                           | 401                                                    |
+| Price change after booking                     | snapshot unchanged                                     |
+| My bookings isolation                          | user A sees only A                                     |
+| My bookings empty                              | 200 `[]`                                               |
+| Cancel own before start                        | 200, seats returned, `cancelledAt` set                 |
+| Cancel non-owner                               | 403, unchanged                                         |
+| Cancel after start                             | 409 `EVENT_STARTED`, seats unchanged                   |
+| Cancel twice                                   | 409 `BOOKING_ALREADY_CANCELLED`, seats unchanged       |
+| Cancel unknown                                 | 404                                                    |
+| Cancel unauthenticated                         | 401                                                    |
+| Concurrent bookings                            | no oversell; successes × tickets + remaining = initial |
+| Concurrent double-cancel                       | exactly one success, one 409, seats returned once      |
 
 ### Cross-cutting
 
-| Test | Expected |
-|---|---|
-| Malformed JSON | 400 |
-| Body > 100 kb | 413 |
-| Malformed UUID | 400 |
-| SQL injection string in search | treated as text, no error |
-| XSS string in event name | stored, returned escaped by React |
-| Origin mismatch on cookie POST | 403 |
-| Rate limit (test env disabled; dedicated unit of the limiter) | 429 when enabled |
+| Test                                                          | Expected                          |
+| ------------------------------------------------------------- | --------------------------------- |
+| Malformed JSON                                                | 400                               |
+| Body > 100 kb                                                 | 413                               |
+| Malformed UUID                                                | 400                               |
+| SQL injection string in search                                | treated as text, no error         |
+| XSS string in event name                                      | stored, returned escaped by React |
+| Origin mismatch on cookie POST                                | 403                               |
+| Rate limit (test env disabled; dedicated unit of the limiter) | 429 when enabled                  |
 
 ---
 
@@ -251,7 +255,9 @@ uses 12. The auth contract is unchanged; only the work factor differs.
 ```ts
 it("never oversells when many users book the last seats", async () => {
   const event = await createEvent({ seatsAvailable: 5, price: 100 });
-  const users = await Promise.all(Array.from({ length: 20 }, () => createUser()));
+  const users = await Promise.all(
+    Array.from({ length: 20 }, () => createUser()),
+  );
 
   const results = await Promise.all(
     users.map((user) =>
@@ -269,7 +275,9 @@ it("never oversells when many users book the last seats", async () => {
   expect(conflicts).toBe(15);
   expect(await prisma.booking.count({ where: { eventId: event.id } })).toBe(5);
 
-  const after = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+  const after = await prisma.event.findUniqueOrThrow({
+    where: { id: event.id },
+  });
   expect(after.seatsAvailable).toBe(0);
   expect(success * 1 + after.seatsAvailable).toBe(5);
 });
@@ -288,19 +296,19 @@ Notes:
 
 ## 7. Frontend test matrix
 
-| Area | Tests |
-|---|---|
-| Auth forms | required fields, invalid email, short password, server error, redirect |
-| Auth provider | hydrates from `/auth/me`, clears on 401, guards routes |
-| Event card | renders fields, disables Book when sold out/started, shows reason |
-| Event list | loading skeleton, empty state, error state, retry |
-| Filters | updates URL params, clears filters, preserves other params |
-| Booking dialog | min/max quantity, live total, inline 409, focus trap, Escape |
-| My bookings | status badge, cancel visible only when eligible, optimistic/invalidated update |
-| Admin guard | attendee redirected, admin allowed |
-| Admin forms | validation, duplicate code error, add-seats success, delete confirm |
-| Accessibility | labels, `aria-describedby`, keyboard flow, axe smoke |
-| Formatting | INR and date rendering |
+| Area           | Tests                                                                          |
+| -------------- | ------------------------------------------------------------------------------ |
+| Auth forms     | required fields, invalid email, short password, server error, redirect         |
+| Auth provider  | hydrates from `/auth/me`, clears on 401, guards routes                         |
+| Event card     | renders fields, disables Book when sold out/started, shows reason              |
+| Event list     | loading skeleton, empty state, error state, retry                              |
+| Filters        | updates URL params, clears filters, preserves other params                     |
+| Booking dialog | min/max quantity, live total, inline 409, focus trap, Escape                   |
+| My bookings    | status badge, cancel visible only when eligible, optimistic/invalidated update |
+| Admin guard    | attendee redirected, admin allowed                                             |
+| Admin forms    | validation, duplicate code error, add-seats success, delete confirm            |
+| Accessibility  | labels, `aria-describedby`, keyboard flow, axe smoke                           |
+| Formatting     | INR and date rendering                                                         |
 
 Use MSW handlers that mirror the real error envelope, so components are tested
 against the same shapes the API produces.
@@ -309,14 +317,14 @@ against the same shapes the API produces.
 
 ## 8. E2E journeys (Playwright)
 
-| # | Journey | Assertions |
-|---|---|---|
-| E2E-01 | Register → browse → search → book → cancel | seat count changes, booking status updates |
-| E2E-02 | Login → book sold-out event | button disabled with reason; no request fired |
-| E2E-03 | Admin creates → edits → adds seats → deletes | catalogue reflects each step |
-| E2E-04 | Attendee cannot open `/admin` | redirected with a message |
-| E2E-05 | Validation and server errors | inline messages, input preserved |
-| E2E-06 | Mobile viewport smoke | core flow usable at 375 px |
+| #      | Journey                                      | Assertions                                    |
+| ------ | -------------------------------------------- | --------------------------------------------- |
+| E2E-01 | Register → browse → search → book → cancel   | seat count changes, booking status updates    |
+| E2E-02 | Login → book sold-out event                  | button disabled with reason; no request fired |
+| E2E-03 | Admin creates → edits → adds seats → deletes | catalogue reflects each step                  |
+| E2E-04 | Attendee cannot open `/admin`                | redirected with a message                     |
+| E2E-05 | Validation and server errors                 | inline messages, input preserved              |
+| E2E-06 | Mobile viewport smoke                        | core flow usable at 375 px                    |
 
 Setup:
 
@@ -354,16 +362,16 @@ Setup:
 
 ## 10. Coverage and quality gates
 
-| Gate | Target threshold |
-|---|---|
-| Backend lines | ≥ 80% |
-| Backend branches | ≥ 75% |
-| Domain folder | ≥ 90% |
-| Frontend lines/branches | ≥ 70% |
-| Integration tests | 100% pass against PostgreSQL 18 |
-| E2E critical paths | 100% pass |
-| Typecheck / lint / format | clean |
-| Build | succeeds |
+| Gate                      | Target threshold                |
+| ------------------------- | ------------------------------- |
+| Backend lines             | ≥ 80%                           |
+| Backend branches          | ≥ 75%                           |
+| Domain folder             | ≥ 90%                           |
+| Frontend lines/branches   | ≥ 70%                           |
+| Integration tests         | 100% pass against PostgreSQL 18 |
+| E2E critical paths        | 100% pass                       |
+| Typecheck / lint / format | clean                           |
+| Build                     | succeeds                        |
 
 Exclude from coverage: `src/generated/prisma/**`, config, type-only files,
 `main.tsx`, and test helpers.
@@ -405,42 +413,42 @@ Populate [`test-report.md`](test-report.md) after each full run with:
 
 ## 13. Flakiness and anti-patterns
 
-| Anti-pattern | Why it hurts | Do instead |
-|---|---|---|
-| `sleep(1000)` to wait for time | Slow and flaky | Inject `Clock`; use fake timers |
-| Mocking the DB in integration tests | Hides constraint/transaction bugs | Real PostgreSQL |
-| Shared fixtures mutated across tests | Order-dependent failures | Factories + truncate per test |
-| Testing private methods | Couples tests to implementation | Test through the public seam |
-| Snapshotting whole pages | Noisy, ignores intent | Assert specific accessible text |
-| Asserting exact error strings everywhere | Brittle | Assert stable `code` + key details |
-| Chasing 100% coverage | Diminishing returns | Cover rules and failure modes |
-| Retrying a flaky test | Hides a real race | Fix the race; retries only for E2E traces |
+| Anti-pattern                             | Why it hurts                      | Do instead                                |
+| ---------------------------------------- | --------------------------------- | ----------------------------------------- |
+| `sleep(1000)` to wait for time           | Slow and flaky                    | Inject `Clock`; use fake timers           |
+| Mocking the DB in integration tests      | Hides constraint/transaction bugs | Real PostgreSQL                           |
+| Shared fixtures mutated across tests     | Order-dependent failures          | Factories + truncate per test             |
+| Testing private methods                  | Couples tests to implementation   | Test through the public seam              |
+| Snapshotting whole pages                 | Noisy, ignores intent             | Assert specific accessible text           |
+| Asserting exact error strings everywhere | Brittle                           | Assert stable `code` + key details        |
+| Chasing 100% coverage                    | Diminishing returns               | Cover rules and failure modes             |
+| Retrying a flaky test                    | Hides a real race                 | Fix the race; retries only for E2E traces |
 
 ---
 
 ## 14. Business-rule traceability
 
-| Rule | Primary tests |
-|---|---|
-| BR-01 unique code | unit normaliser; integration create/update duplicate |
-| BR-02 tickets ≥ 1 integer | unit `canBook`; integration invalid-ticket matrix |
-| BR-03 tickets ≤ available | unit `canBook`; integration overbooking + concurrency |
-| BR-04 no past booking | unit `canBook`; integration past-event |
-| BR-05 booking record | integration book success |
-| BR-06 price snapshot | unit total; integration price-change-after-booking |
-| BR-07 owner-only cancel | integration non-owner |
-| BR-08 pre-start cancel | unit `canCancel`; integration after-start |
-| BR-09 seat return | integration cancel success |
-| BR-10 no double cancel | integration double-cancel + concurrent cancel |
-| BR-11 add seats | integration admin/invalid |
-| BR-12 role safety | integration register-as-admin |
-| BR-13 admin-only mutations | integration authZ matrix |
-| BR-14 auth required | integration 401 matrix |
-| BR-15 deleted hidden | integration delete → list/search/book |
-| BR-16 update self-code | integration update own code |
-| BR-17 price non-negative | unit schema; integration validation |
-| BR-18 seats non-negative | DB constraint test + validation |
-| BR-19 required fields | integration validation matrix |
-| BR-20 atomic booking | concurrency test + transaction rollback test |
-| BR-21 no public admin | integration register role |
-| BR-22 immutable snapshot | integration price change |
+| Rule                       | Primary tests                                         |
+| -------------------------- | ----------------------------------------------------- |
+| BR-01 unique code          | unit normaliser; integration create/update duplicate  |
+| BR-02 tickets ≥ 1 integer  | unit `canBook`; integration invalid-ticket matrix     |
+| BR-03 tickets ≤ available  | unit `canBook`; integration overbooking + concurrency |
+| BR-04 no past booking      | unit `canBook`; integration past-event                |
+| BR-05 booking record       | integration book success                              |
+| BR-06 price snapshot       | unit total; integration price-change-after-booking    |
+| BR-07 owner-only cancel    | integration non-owner                                 |
+| BR-08 pre-start cancel     | unit `canCancel`; integration after-start             |
+| BR-09 seat return          | integration cancel success                            |
+| BR-10 no double cancel     | integration double-cancel + concurrent cancel         |
+| BR-11 add seats            | integration admin/invalid                             |
+| BR-12 role safety          | integration register-as-admin                         |
+| BR-13 admin-only mutations | integration authZ matrix                              |
+| BR-14 auth required        | integration 401 matrix                                |
+| BR-15 deleted hidden       | integration delete → list/search/book                 |
+| BR-16 update self-code     | integration update own code                           |
+| BR-17 price non-negative   | unit schema; integration validation                   |
+| BR-18 seats non-negative   | DB constraint test + validation                       |
+| BR-19 required fields      | integration validation matrix                         |
+| BR-20 atomic booking       | concurrency test + transaction rollback test          |
+| BR-21 no public admin      | integration register role                             |
+| BR-22 immutable snapshot   | integration price change                              |

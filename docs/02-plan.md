@@ -27,17 +27,17 @@
 
 ## 2. Milestones and timeboxes
 
-| ID | Milestone | Time | Depends on | Exit criteria |
-|---|---|---:|---|---|
-| M0 | Foundation | 3 h | — | Repo, Node pin, Docker Postgres, env validation, Express app factory, `/api/health`, lint/typecheck/test scripts, CI skeleton, first deploy smoke test |
-| M1 | Auth slice | 4 h | M0 | Register, login, logout, me, JWT cookie + Bearer, RBAC middleware, admin seed, integration tests |
-| M2 | Events slice | 5 h | M1 | Create/update/soft-delete, upcoming list, detail, multi-filter search, duplicate-code handling, tests |
-| M3 | Booking slice | 5 h | M2 | Book, my bookings, cancel, add seats, price snapshot, atomic transaction, no-oversell concurrency test |
-| M4 | Attendee SPA | 7 h | M3 | Register/login, event dashboard, search/filter, booking dialog, my bookings, states, responsive shell |
-| M5 | Admin SPA | 3 h | M4 | Admin route guard, event table, create/edit/delete forms, add-seats action |
-| M6 | Quality pass | 3 h | M5 | Playwright critical paths, a11y pass, empty/error polish, mobile check, performance sanity |
-| M7 | Ship | 3 h | M6 | CI green, deployment live, README + screenshots, test report, prompts exported, submission checklist |
-| **Total** | | **33 h** | | **~3 h contingency within the 72-hour window** |
+| ID        | Milestone     |     Time | Depends on | Exit criteria                                                                                                                                          |
+| --------- | ------------- | -------: | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M0        | Foundation    |      3 h | —          | Repo, Node pin, Docker Postgres, env validation, Express app factory, `/api/health`, lint/typecheck/test scripts, CI skeleton, first deploy smoke test |
+| M1        | Auth slice    |      4 h | M0         | Register, login, logout, me, JWT cookie + Bearer, RBAC middleware, admin seed, integration tests                                                       |
+| M2        | Events slice  |      5 h | M1         | Create/update/soft-delete, upcoming list, detail, multi-filter search, duplicate-code handling, tests                                                  |
+| M3        | Booking slice |      5 h | M2         | Book, my bookings, cancel, add seats, price snapshot, atomic transaction, no-oversell concurrency test                                                 |
+| M4        | Attendee SPA  |      7 h | M3         | Register/login, event dashboard, search/filter, booking dialog, my bookings, states, responsive shell                                                  |
+| M5        | Admin SPA     |      3 h | M4         | Admin route guard, event table, create/edit/delete forms, add-seats action                                                                             |
+| M6        | Quality pass  |      3 h | M5         | Playwright critical paths, a11y pass, empty/error polish, mobile check, performance sanity                                                             |
+| M7        | Ship          |      3 h | M6         | CI green, deployment live, README + screenshots, test report, prompts exported, submission checklist                                                   |
+| **Total** |               | **33 h** |            | **~3 h contingency within the 72-hour window**                                                                                                         |
 
 ### Day-by-day
 
@@ -271,12 +271,12 @@ sequence:
 
 ## 6. Cut lines
 
-| Checkpoint | If behind, drop in this order |
-|---|---|
-| Day 2, 18:00 | Dark mode → event detail page → fancy animations |
-| Day 3, 10:00 | Admin edit UI (keep create/delete + API) → E2E admin spec |
+| Checkpoint   | If behind, drop in this order                                                |
+| ------------ | ---------------------------------------------------------------------------- |
+| Day 2, 18:00 | Dark mode → event detail page → fancy animations                             |
+| Day 3, 10:00 | Admin edit UI (keep create/delete + API) → E2E admin spec                    |
 | Day 3, 13:00 | Playwright suite (keep backend/frontend tests + manual smoke) → OpenAPI YAML |
-| Day 3, 16:00 | Live deployment (keep local Docker + CI) — **but only as a last resort** |
+| Day 3, 16:00 | Live deployment (keep local Docker + CI) — **but only as a last resort**     |
 
 **Never cut:** auth, booking rules, concurrency test, tests for business rules,
 README AI section, `prompts/`, test report, CI green, submission checklist.
@@ -306,14 +306,14 @@ is not evidence.
 
 ## 8. Daily routine
 
-| Time | Activity |
-|---|---|
-| Start | Review the day's Must list; pick one vertical slice |
-| Every 25 min | Focus block; run the failing test first |
-| Every 60 min | Commit; push; check CI |
-| Midday | Update test report; note blockers |
-| End | Export AI sessions, push, write a 3-line journal entry |
-| Before sleep | Confirm tomorrow's first test is written and failing |
+| Time         | Activity                                               |
+| ------------ | ------------------------------------------------------ |
+| Start        | Review the day's Must list; pick one vertical slice    |
+| Every 25 min | Focus block; run the failing test first                |
+| Every 60 min | Commit; push; check CI                                 |
+| Midday       | Update test report; note blockers                      |
+| End          | Export AI sessions, push, write a 3-line journal entry |
+| Before sleep | Confirm tomorrow's first test is written and failing   |
 
 ---
 

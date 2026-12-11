@@ -30,64 +30,64 @@ in lockfiles.
 
 ### Runtime and data
 
-| Component | Version | Source | Note |
-|---|---|---|---|
-| Node.js | **24.24.0 LTS (Krypton)** | nodejs.org/dist | Active LTS; broad platform support. Node 26 is the newest LTS but 24 is the safer deployment target |
-| npm | 11.21.3 | nodejs.org/dist | Ships with Node 24 |
-| PostgreSQL | **18.7** | postgresql.org/versions.json | Current major, supported to Nov 2030 |
-| TypeScript | **5.9.3** | npm | Prisma 7 officially recommends 5.9.x; do **not** jump to TS 7 yet |
-| Prisma CLI / Client | **7.10.1** | npm | Stable v7 line; v8 is still RC |
-| `@prisma/adapter-pg` | **7.10.1** | npm | Required driver adapter in Prisma 7 |
-| `pg` | 8.23.1 | npm | Underlying PostgreSQL driver |
-| Express | **5.3.0** | npm | Stable v5; async errors forwarded automatically |
-| Zod | **4.6.7** | npm | Request/response validation |
-| `jose` | **6.3.1** | npm | ESM-native JWT (HS256) |
-| `bcryptjs` | **3.0.3** | npm | Pure-JS password hashing; no native build risk |
-| `helmet` | 9.0.0 | npm | Security headers |
-| `express-rate-limit` | 8.7.6 | npm | Auth throttling |
-| `pino` / `pino-http` | 10.4.0 / 11.0.0 | npm | Structured logs |
-| `cookie-parser` | 1.4.7 | npm | Cookie parsing |
-| `dotenv` | 18.0.10 | npm | Prisma 7 no longer loads env automatically |
+| Component            | Version                   | Source                       | Note                                                                                                |
+| -------------------- | ------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| Node.js              | **24.24.0 LTS (Krypton)** | nodejs.org/dist              | Active LTS; broad platform support. Node 26 is the newest LTS but 24 is the safer deployment target |
+| npm                  | 11.21.3                   | nodejs.org/dist              | Ships with Node 24                                                                                  |
+| PostgreSQL           | **18.7**                  | postgresql.org/versions.json | Current major, supported to Nov 2030                                                                |
+| TypeScript           | **5.9.3**                 | npm                          | Prisma 7 officially recommends 5.9.x; do **not** jump to TS 7 yet                                   |
+| Prisma CLI / Client  | **7.10.1**                | npm                          | Stable v7 line; v8 is still RC                                                                      |
+| `@prisma/adapter-pg` | **7.10.1**                | npm                          | Required driver adapter in Prisma 7                                                                 |
+| `pg`                 | 8.23.1                    | npm                          | Underlying PostgreSQL driver                                                                        |
+| Express              | **5.3.0**                 | npm                          | Stable v5; async errors forwarded automatically                                                     |
+| Zod                  | **4.6.7**                 | npm                          | Request/response validation                                                                         |
+| `jose`               | **6.3.1**                 | npm                          | ESM-native JWT (HS256)                                                                              |
+| `bcryptjs`           | **3.0.3**                 | npm                          | Pure-JS password hashing; no native build risk                                                      |
+| `helmet`             | 9.0.0                     | npm                          | Security headers                                                                                    |
+| `express-rate-limit` | 8.7.6                     | npm                          | Auth throttling                                                                                     |
+| `pino` / `pino-http` | 10.4.0 / 11.0.0           | npm                          | Structured logs                                                                                     |
+| `cookie-parser`      | 1.4.7                     | npm                          | Cookie parsing                                                                                      |
+| `dotenv`             | 18.0.10                   | npm                          | Prisma 7 no longer loads env automatically                                                          |
 
 ### Frontend
 
-| Component | Version | Source | Note |
-|---|---|---|---|
-| React / React DOM | **19.3.1** | npm | Current stable |
-| Vite | **8.4.2** | npm | Current stable |
-| `@vitejs/plugin-react` | 6.3.1 | npm | Vite 8-compatible |
-| Tailwind CSS | **4.3.5** | npm | v4 uses `@tailwindcss/vite`, not PostCSS config |
-| `@tailwindcss/vite` | 4.3.5 | npm | Vite plugin |
-| React Router | **8.5.4** (`react-router`) | npm / docs | Use the `react-router` package; `react-router-dom` is legacy at 7.x |
-| TanStack Query | **5.108.7** | npm | Server-state cache, mutations, invalidation |
-| React Hook Form | 7.93.0 | npm | Form state |
-| `@hookform/resolvers` | 7.0.13 | npm | Zod resolver |
-| `date-fns` | 4.4.0 | npm | Date formatting/validation |
+| Component              | Version                    | Source     | Note                                                                |
+| ---------------------- | -------------------------- | ---------- | ------------------------------------------------------------------- |
+| React / React DOM      | **19.3.1**                 | npm        | Current stable                                                      |
+| Vite                   | **8.4.2**                  | npm        | Current stable                                                      |
+| `@vitejs/plugin-react` | 6.3.1                      | npm        | Vite 8-compatible                                                   |
+| Tailwind CSS           | **4.3.5**                  | npm        | v4 uses `@tailwindcss/vite`, not PostCSS config                     |
+| `@tailwindcss/vite`    | 4.3.5                      | npm        | Vite plugin                                                         |
+| React Router           | **8.5.4** (`react-router`) | npm / docs | Use the `react-router` package; `react-router-dom` is legacy at 7.x |
+| TanStack Query         | **5.108.7**                | npm        | Server-state cache, mutations, invalidation                         |
+| React Hook Form        | 7.93.0                     | npm        | Form state                                                          |
+| `@hookform/resolvers`  | 7.0.13                     | npm        | Zod resolver                                                        |
+| `date-fns`             | 4.4.0                      | npm        | Date formatting/validation                                          |
 
 ### Testing and quality
 
-| Component | Version | Source | Note |
-|---|---|---|---|
-| Vitest | **5.1.2** | npm | Unit + integration runner |
-| Supertest | 7.3.2 | npm | HTTP assertions against the Express app |
-| React Testing Library | 16.3.3 | npm | Component tests |
-| `@testing-library/jest-dom` | 8.0.0 | npm | DOM matchers |
-| `@testing-library/user-event` | 14.6.15 | npm | Realistic interactions |
-| MSW | **3.0.10** | npm | Network mocking in component tests |
-| Playwright | **1.65.2** | npm | E2E across Chromium/Firefox/WebKit |
-| jsdom | 31.1.0 | npm | DOM environment |
-| ESLint | 10.16.0 | npm | Lint |
-| Prettier | 3.10.2 | npm | Formatting |
+| Component                     | Version    | Source | Note                                    |
+| ----------------------------- | ---------- | ------ | --------------------------------------- |
+| Vitest                        | **5.1.2**  | npm    | Unit + integration runner               |
+| Supertest                     | 7.3.2      | npm    | HTTP assertions against the Express app |
+| React Testing Library         | 16.3.3     | npm    | Component tests                         |
+| `@testing-library/jest-dom`   | 8.0.0      | npm    | DOM matchers                            |
+| `@testing-library/user-event` | 14.6.15    | npm    | Realistic interactions                  |
+| MSW                           | **3.0.10** | npm    | Network mocking in component tests      |
+| Playwright                    | **1.65.2** | npm    | E2E across Chromium/Firefox/WebKit      |
+| jsdom                         | 31.1.0     | npm    | DOM environment                         |
+| ESLint                        | 10.16.0    | npm    | Lint                                    |
+| Prettier                      | 3.10.2     | npm    | Formatting                              |
 
 ### Infrastructure
 
-| Component | Version | Note |
-|---|---|---|
+| Component      | Version | Note                          |
+| -------------- | ------- | ----------------------------- |
 | Docker Compose | current | Local PostgreSQL 18 + test DB |
-| GitHub Actions | current | CI/CD |
-| Vercel | current | Static SPA + `/api` rewrite |
-| Render | current | Express API web service |
-| Neon | current | Managed PostgreSQL 18 |
+| GitHub Actions | current | CI/CD                         |
+| Vercel         | current | Static SPA + `/api` rewrite   |
+| Render         | current | Express API web service       |
+| Neon           | current | Managed PostgreSQL 18         |
 
 ---
 
@@ -95,16 +95,16 @@ in lockfiles.
 
 Scoring: 1 (poor) – 5 (excellent), weighted for this assessment.
 
-| Criterion | Weight | Node + TS + Express | Python + FastAPI | Ruby + Rails |
-|---|---:|---:|---:|---:|
-| Fit with React/TypeScript | 20% | 5 | 3 | 2 |
-| TDD ergonomics | 20% | 4 | 5 | 4 |
-| Speed to a correct REST API | 15% | 5 | 5 | 3 |
-| Type safety across API/UI | 15% | 5 | 3 | 2 |
-| Deployment simplicity | 10% | 5 | 4 | 3 |
-| Reviewer familiarity | 10% | 4 | 4 | 3 |
-| AI-assisted velocity | 10% | 5 | 4 | 3 |
-| **Weighted score** | | **4.75** | **4.05** | **2.85** |
+| Criterion                   | Weight | Node + TS + Express | Python + FastAPI | Ruby + Rails |
+| --------------------------- | -----: | ------------------: | ---------------: | -----------: |
+| Fit with React/TypeScript   |    20% |                   5 |                3 |            2 |
+| TDD ergonomics              |    20% |                   4 |                5 |            4 |
+| Speed to a correct REST API |    15% |                   5 |                5 |            3 |
+| Type safety across API/UI   |    15% |                   5 |                3 |            2 |
+| Deployment simplicity       |    10% |                   5 |                4 |            3 |
+| Reviewer familiarity        |    10% |                   4 |                4 |            3 |
+| AI-assisted velocity        |    10% |                   5 |                4 |            3 |
+| **Weighted score**          |        |            **4.75** |         **4.05** |     **2.85** |
 
 **Decision: Node.js 24 + TypeScript 5.9 + Express 5.**
 
@@ -146,15 +146,15 @@ Why `bcryptjs` over Argon2:
 
 ## 4. Frontend stack comparison
 
-| Criterion | Weight | React + Vite + Tailwind | Next.js | Angular |
-|---|---:|---:|---:|---:|
-| Brief compliance (SPA, React, Tailwind) | 25% | 5 | 4 | 2 |
-| Speed to build SPA | 20% | 5 | 3 | 2 |
-| Deployment simplicity | 15% | 5 | 4 | 3 |
-| Reviewer familiarity | 15% | 5 | 5 | 2 |
-| Bundle/runtime simplicity | 10% | 5 | 3 | 3 |
-| State/data ergonomics | 15% | 5 | 4 | 3 |
-| **Weighted score** | | **5.0** | **3.95** | **2.4** |
+| Criterion                               | Weight | React + Vite + Tailwind |  Next.js | Angular |
+| --------------------------------------- | -----: | ----------------------: | -------: | ------: |
+| Brief compliance (SPA, React, Tailwind) |    25% |                       5 |        4 |       2 |
+| Speed to build SPA                      |    20% |                       5 |        3 |       2 |
+| Deployment simplicity                   |    15% |                       5 |        4 |       3 |
+| Reviewer familiarity                    |    15% |                       5 |        5 |       2 |
+| Bundle/runtime simplicity               |    10% |                       5 |        3 |       3 |
+| State/data ergonomics                   |    15% |                       5 |        4 |       3 |
+| **Weighted score**                      |        |                 **5.0** | **3.95** | **2.4** |
 
 **Decision:** React 19 + Vite 8 + Tailwind 4 + React Router 8 + TanStack Query 5.
 
@@ -169,13 +169,13 @@ Why `bcryptjs` over Argon2:
 
 ## 5. Authentication research
 
-| Option | XSS resistance | CSRF exposure | Deployment friction | Verdict |
-|---|---|---|---|---|
-| JWT in `localStorage` | Weak | Low | Low | Rejected — token readable by any XSS |
-| JWT in memory only | Strong | Low | Low | Rejected — refresh loses session; needs refresh flow |
-| JWT in httpOnly cookie | Strong | Medium | Medium (cross-site cookies) | **Chosen**, with SameSite + origin checks |
-| Server sessions + cookie | Strong | Medium | Medium (sticky sessions/Redis) | Rejected — brief asks for token-based auth |
-| JWT cookie **and** Bearer support | Strong | Medium | Low | **Chosen** — browser uses cookie, tests/API clients use Bearer |
+| Option                            | XSS resistance | CSRF exposure | Deployment friction            | Verdict                                                        |
+| --------------------------------- | -------------- | ------------- | ------------------------------ | -------------------------------------------------------------- |
+| JWT in `localStorage`             | Weak           | Low           | Low                            | Rejected — token readable by any XSS                           |
+| JWT in memory only                | Strong         | Low           | Low                            | Rejected — refresh loses session; needs refresh flow           |
+| JWT in httpOnly cookie            | Strong         | Medium        | Medium (cross-site cookies)    | **Chosen**, with SameSite + origin checks                      |
+| Server sessions + cookie          | Strong         | Medium        | Medium (sticky sessions/Redis) | Rejected — brief asks for token-based auth                     |
+| JWT cookie **and** Bearer support | Strong         | Medium        | Low                            | **Chosen** — browser uses cookie, tests/API clients use Bearer |
 
 Key decisions:
 
@@ -194,13 +194,13 @@ Key decisions:
 
 Three approaches were considered:
 
-| Approach | Correctness | Complexity | Verdict |
-|---|---|---|---|
-| Read seats → check → write | Fails under concurrency (lost update) | Low | Rejected |
-| Atomic conditional `UPDATE ... WHERE seatsAvailable >= n` | Correct | Low–medium | Good, but error diagnosis is coarse |
-| Atomic conditional `UPDATE ... WHERE seatsAvailable >= n` in a transaction | Correct, ORM-only, clear invariant | Low–medium | **Chosen** |
-| `SELECT ... FOR UPDATE` row lock + checks + update in one transaction | Correct, clear errors, serialises per event | Medium | Viable alternative |
-| Optimistic version column + retry | Correct | Medium–high | Rejected for MVP; unnecessary retry loop |
+| Approach                                                                   | Correctness                                 | Complexity  | Verdict                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------- | ----------- | ---------------------------------------- |
+| Read seats → check → write                                                 | Fails under concurrency (lost update)       | Low         | Rejected                                 |
+| Atomic conditional `UPDATE ... WHERE seatsAvailable >= n`                  | Correct                                     | Low–medium  | Good, but error diagnosis is coarse      |
+| Atomic conditional `UPDATE ... WHERE seatsAvailable >= n` in a transaction | Correct, ORM-only, clear invariant          | Low–medium  | **Chosen**                               |
+| `SELECT ... FOR UPDATE` row lock + checks + update in one transaction      | Correct, clear errors, serialises per event | Medium      | Viable alternative                       |
+| Optimistic version column + retry                                          | Correct                                     | Medium–high | Rejected for MVP; unnecessary retry loop |
 
 The chosen transaction:
 
@@ -279,13 +279,13 @@ A concurrency test fires N parallel booking requests and asserts:
 
 ## 8. Deployment research
 
-| Topology | Pros | Cons | Verdict |
-|---|---|---|---|
-| Single Docker container: Express serves API + built SPA | One origin, one deploy, cookies trivial | Less "modern split"; static caching needs config | Strong fallback |
-| Vercel SPA + Render API + Neon DB | Modern, free tiers, CI/CD friendly, same-origin rewrite | Two services; rewrite/cookie must be verified | **Chosen** |
-| Netlify SPA + Railway API + Railway DB | Simple | Fewer free-tier guarantees; cookie/CORS setup | Alternative |
-| Fly.io all-in-one | Great control | More ops knowledge required in 72 h | Rejected |
-| AWS (ECS/RDS/S3) | Production-realistic | Too much setup for the window | Rejected |
+| Topology                                                | Pros                                                    | Cons                                             | Verdict         |
+| ------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------ | --------------- |
+| Single Docker container: Express serves API + built SPA | One origin, one deploy, cookies trivial                 | Less "modern split"; static caching needs config | Strong fallback |
+| Vercel SPA + Render API + Neon DB                       | Modern, free tiers, CI/CD friendly, same-origin rewrite | Two services; rewrite/cookie must be verified    | **Chosen**      |
+| Netlify SPA + Railway API + Railway DB                  | Simple                                                  | Fewer free-tier guarantees; cookie/CORS setup    | Alternative     |
+| Fly.io all-in-one                                       | Great control                                           | More ops knowledge required in 72 h              | Rejected        |
+| AWS (ECS/RDS/S3)                                        | Production-realistic                                    | Too much setup for the window                    | Rejected        |
 
 Production checks:
 
@@ -301,22 +301,22 @@ Production checks:
 
 ## 9. Rejected alternatives (summary)
 
-| Alternative | Why rejected |
-|---|---|
-| NestJS | Ceremony slows the TDD loop for this scope |
-| Fastify | Less familiar to reviewers; Express is sufficient |
-| Python/FastAPI | Strong TDD story, but loses end-to-end TypeScript |
-| Rails | Fast CRUD, but weaker fit with React and TypeScript |
-| SQLite | Weak concurrency story; less production-like |
-| MongoDB | Relational invariants are central to this domain |
-| Drizzle | Excellent, but Prisma's schema/migrations are more reviewer-friendly here |
-| Prisma 8 RC | Not stable; unacceptable risk in a 72-hour window |
-| TypeScript 7 | Prisma 7 recommends 5.9.x; avoid toolchain surprises |
-| Redux Toolkit | TanStack Query + local state is enough |
-| Next.js | SSR is unnecessary for an authenticated SPA; adds deployment complexity |
-| localStorage JWT | XSS exposure; contradicts a security-conscious narrative |
-| Jest | Vitest is faster, ESM-native, and shares Vite config |
-| Mocked DB integration tests | Would not prove constraints, transactions, or concurrency |
+| Alternative                 | Why rejected                                                              |
+| --------------------------- | ------------------------------------------------------------------------- |
+| NestJS                      | Ceremony slows the TDD loop for this scope                                |
+| Fastify                     | Less familiar to reviewers; Express is sufficient                         |
+| Python/FastAPI              | Strong TDD story, but loses end-to-end TypeScript                         |
+| Rails                       | Fast CRUD, but weaker fit with React and TypeScript                       |
+| SQLite                      | Weak concurrency story; less production-like                              |
+| MongoDB                     | Relational invariants are central to this domain                          |
+| Drizzle                     | Excellent, but Prisma's schema/migrations are more reviewer-friendly here |
+| Prisma 8 RC                 | Not stable; unacceptable risk in a 72-hour window                         |
+| TypeScript 7                | Prisma 7 recommends 5.9.x; avoid toolchain surprises                      |
+| Redux Toolkit               | TanStack Query + local state is enough                                    |
+| Next.js                     | SSR is unnecessary for an authenticated SPA; adds deployment complexity   |
+| localStorage JWT            | XSS exposure; contradicts a security-conscious narrative                  |
+| Jest                        | Vitest is faster, ESM-native, and shares Vite config                      |
+| Mocked DB integration tests | Would not prove constraints, transactions, or concurrency                 |
 
 ---
 

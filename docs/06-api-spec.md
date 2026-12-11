@@ -56,35 +56,35 @@ The brief does not prescribe JSON field names. The canonical names below are use
 in responses and documentation; request bodies also accept common aliases, which
 are normalised in the Zod schema:
 
-| Canonical | Accepted aliases |
-|---|---|
-| `code` | `eventCode` |
-| `name` | `title` |
-| `venue` | `location` |
-| `startsAt` | `dateTime` |
-| `price` | `ticketPrice` |
-| `seatsAvailable` | `seats` |
-| `from` / `to` | `startDate` / `endDate` |
+| Canonical        | Accepted aliases        |
+| ---------------- | ----------------------- |
+| `code`           | `eventCode`             |
+| `name`           | `title`                 |
+| `venue`          | `location`              |
+| `startsAt`       | `dateTime`              |
+| `price`          | `ticketPrice`           |
+| `seatsAvailable` | `seats`                 |
+| `from` / `to`    | `startDate` / `endDate` |
 
 If both a canonical field and its alias are supplied, the canonical field wins.
 Aliases are an intentional compatibility layer, not separate behaviours.
 
 ### 1.5 Status codes
 
-| Code | Meaning |
-|---|---|
-| `200` | Success (read/update/cancel/add-seats) |
-| `201` | Created (register, create event, book) |
-| `204` | No content (logout, delete) |
-| `400` | Validation error / malformed request |
-| `401` | Missing, invalid, or expired authentication |
-| `403` | Authenticated but forbidden (role/ownership/CSRF origin) |
-| `404` | Resource not found |
+| Code  | Meaning                                                             |
+| ----- | ------------------------------------------------------------------- |
+| `200` | Success (read/update/cancel/add-seats)                              |
+| `201` | Created (register, create event, book)                              |
+| `204` | No content (logout, delete)                                         |
+| `400` | Validation error / malformed request                                |
+| `401` | Missing, invalid, or expired authentication                         |
+| `403` | Authenticated but forbidden (role/ownership/CSRF origin)            |
+| `404` | Resource not found                                                  |
 | `409` | Business conflict (duplicate, sold out, started, already cancelled) |
-| `413` | Payload too large |
-| `429` | Rate limited |
-| `500` | Unexpected server error |
-| `503` | Dependency unavailable (e.g., database) |
+| `413` | Payload too large                                                   |
+| `429` | Rate limited                                                        |
+| `500` | Unexpected server error                                             |
+| `503` | Dependency unavailable (e.g., database)                             |
 
 ---
 
@@ -106,12 +106,12 @@ Creates an attendee. Always assigns `USER`, regardless of any `role` in the body
 
 **Validation**
 
-| Field | Rules |
-|---|---|
-| `name` | string, 1–120 chars after trim |
-| `email` | valid email, ≤ 254 chars, normalised lowercase, unique |
+| Field      | Rules                                                  |
+| ---------- | ------------------------------------------------------ |
+| `name`     | string, 1–120 chars after trim                         |
+| `email`    | valid email, ≤ 254 chars, normalised lowercase, unique |
 | `password` | string, 8–72 bytes; no composition rules beyond length |
-| `role` | ignored if supplied |
+| `role`     | ignored if supplied                                    |
 
 **Response `201`**
 
@@ -203,12 +203,12 @@ Soft-deleted events are never returned.
 
 Public. Returns **upcoming, non-deleted** events ordered by `startsAt` ascending.
 
-| Query | Type | Default | Rules |
-|---|---|---|---|
-| `page` | integer | `1` | ≥ 1 |
-| `limit` | integer | `20` | 1–100 |
-| `sort` | enum | `startsAt` | `startsAt`, `price`, `name` |
-| `order` | enum | `asc` | `asc`, `desc` |
+| Query   | Type    | Default    | Rules                       |
+| ------- | ------- | ---------- | --------------------------- |
+| `page`  | integer | `1`        | ≥ 1                         |
+| `limit` | integer | `20`       | 1–100                       |
+| `sort`  | enum    | `startsAt` | `startsAt`, `price`, `name` |
+| `order` | enum    | `asc`      | `asc`, `desc`               |
 
 **Response `200`** — array of Event; headers `X-Total-Count`, `X-Page`, `X-Limit`.
 
@@ -235,20 +235,20 @@ Public. Returns **upcoming, non-deleted** events ordered by `startsAt` ascending
 
 Public. Upcoming, non-deleted events matching **all** supplied filters.
 
-| Query | Type | Semantics |
-|---|---|---|
-| `q` | string | case-insensitive substring across name, venue, or category (OR) |
-| `name` | string | case-insensitive substring on name |
-| `venue` | string | case-insensitive substring on venue |
-| `category` | string | case-insensitive exact match |
-| `from` | date-time | `startsAt >= from` |
-| `to` | date-time | `startsAt <= to` |
-| `startDate` | date-time | alias for `from` |
-| `endDate` | date-time | alias for `to` |
-| `minPrice` | integer | `price >= minPrice`, ≥ 0 |
-| `maxPrice` | integer | `price <= maxPrice`, ≥ 0 |
-| `page` / `limit` | integer | as above |
-| `sort` / `order` | enum | as above |
+| Query            | Type      | Semantics                                                       |
+| ---------------- | --------- | --------------------------------------------------------------- |
+| `q`              | string    | case-insensitive substring across name, venue, or category (OR) |
+| `name`           | string    | case-insensitive substring on name                              |
+| `venue`          | string    | case-insensitive substring on venue                             |
+| `category`       | string    | case-insensitive exact match                                    |
+| `from`           | date-time | `startsAt >= from`                                              |
+| `to`             | date-time | `startsAt <= to`                                                |
+| `startDate`      | date-time | alias for `from`                                                |
+| `endDate`        | date-time | alias for `to`                                                  |
+| `minPrice`       | integer   | `price >= minPrice`, ≥ 0                                        |
+| `maxPrice`       | integer   | `price <= maxPrice`, ≥ 0                                        |
+| `page` / `limit` | integer   | as above                                                        |
+| `sort` / `order` | enum      | as above                                                        |
 
 **Validation:** if both `from` and `to` are present, `from <= to`; if both
 `minPrice` and `maxPrice` are present, `minPrice <= maxPrice`; otherwise `400
@@ -297,15 +297,15 @@ Requires **ADMIN**.
 
 **Validation**
 
-| Field | Rules |
-|---|---|
-| `code` | 1–50 chars after trim; uppercased; `[A-Z0-9_-]`; unique |
-| `name` | 1–160 chars |
-| `venue` | 1–160 chars |
-| `category` | 1–50 chars |
-| `startsAt` | valid ISO-8601 date-time; past dates allowed (booking will be blocked) |
-| `price` | integer 0–10,000,000 |
-| `seatsAvailable` | integer 0–1,000,000 |
+| Field            | Rules                                                                  |
+| ---------------- | ---------------------------------------------------------------------- |
+| `code`           | 1–50 chars after trim; uppercased; `[A-Z0-9_-]`; unique                |
+| `name`           | 1–160 chars                                                            |
+| `venue`          | 1–160 chars                                                            |
+| `category`       | 1–50 chars                                                             |
+| `startsAt`       | valid ISO-8601 date-time; past dates allowed (booking will be blocked) |
+| `price`          | integer 0–10,000,000                                                   |
+| `seatsAvailable` | integer 0–1,000,000                                                    |
 
 **Response `201`** — Event.
 
@@ -402,16 +402,16 @@ Requires authentication.
 
 **Errors**
 
-| Status | Code | When |
-|---|---|---|
-| `400` | `VALIDATION_ERROR` / `INVALID_TICKETS` | non-integer / < 1 |
-| `401` | `UNAUTHENTICATED` | no auth |
-| `404` | `EVENT_NOT_FOUND` | unknown or deleted |
-| `409` | `EVENT_STARTED` | start time passed |
-| `409` | `SOLD_OUT` | 0 seats |
-| `400` | `INVALID_RANGE` | `unitPrice × tickets` exceeds the supported integer range |
-| `409` | `TICKETS_EXCEED_AVAILABILITY` | requested > available |
-| `503` | `SERVICE_UNAVAILABLE` | transaction contention/timeout after bounded retries |
+| Status | Code                                   | When                                                      |
+| ------ | -------------------------------------- | --------------------------------------------------------- |
+| `400`  | `VALIDATION_ERROR` / `INVALID_TICKETS` | non-integer / < 1                                         |
+| `401`  | `UNAUTHENTICATED`                      | no auth                                                   |
+| `404`  | `EVENT_NOT_FOUND`                      | unknown or deleted                                        |
+| `409`  | `EVENT_STARTED`                        | start time passed                                         |
+| `409`  | `SOLD_OUT`                             | 0 seats                                                   |
+| `400`  | `INVALID_RANGE`                        | `unitPrice × tickets` exceeds the supported integer range |
+| `409`  | `TICKETS_EXCEED_AVAILABILITY`          | requested > available                                     |
+| `503`  | `SERVICE_UNAVAILABLE`                  | transaction contention/timeout after bounded retries      |
 
 On every error, `seatsAvailable` is unchanged and no booking is created.
 
@@ -521,52 +521,52 @@ constructed without a database dependency (for example isolated unit tests).
 
 ## 6. Validation summary
 
-| Input | Rule | Error |
-|---|---|---|
-| `name` (user) | 1–120 chars | `VALIDATION_ERROR` |
-| `email` | valid, ≤ 254, lowercase | `VALIDATION_ERROR` |
-| `password` | 8–72 bytes | `VALIDATION_ERROR` |
-| `tickets` | integer 1–1,000,000 and ≤ seatsAvailable | `INVALID_TICKETS` / `TICKETS_EXCEED_AVAILABILITY` / `VALIDATION_ERROR` |
-| `seats` (add) | integer 1–1,000,000 | `INVALID_SEATS` (< 1) / `VALIDATION_ERROR` (> max or non-integer) |
-| event `code` | 1–50, `[A-Z0-9_-]`, unique | `VALIDATION_ERROR` / `EVENT_CODE_TAKEN` |
-| event `name` / `venue` | 1–160 chars | `VALIDATION_ERROR` |
-| `category` | 1–50 chars | `VALIDATION_ERROR` |
-| `startsAt` | ISO-8601, valid | `VALIDATION_ERROR` |
-| `price` | integer 0–10,000,000 | `VALIDATION_ERROR` |
-| `seatsAvailable` | integer 0–1,000,000 | `VALIDATION_ERROR` |
-| `page` | integer ≥ 1 | `VALIDATION_ERROR` |
-| `limit` | integer 1–100 | `VALIDATION_ERROR` |
-| `from`/`to` | valid range, `from <= to` | `INVALID_RANGE` |
-| `minPrice`/`maxPrice` | integers ≥ 0, `min <= max` | `INVALID_RANGE` |
-| body size | ≤ 100 kb | `PAYLOAD_TOO_LARGE` |
-| rate limit | auth: 10/15 min/IP; global: 100/min/IP | `RATE_LIMITED` |
+| Input                  | Rule                                     | Error                                                                  |
+| ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------- |
+| `name` (user)          | 1–120 chars                              | `VALIDATION_ERROR`                                                     |
+| `email`                | valid, ≤ 254, lowercase                  | `VALIDATION_ERROR`                                                     |
+| `password`             | 8–72 bytes                               | `VALIDATION_ERROR`                                                     |
+| `tickets`              | integer 1–1,000,000 and ≤ seatsAvailable | `INVALID_TICKETS` / `TICKETS_EXCEED_AVAILABILITY` / `VALIDATION_ERROR` |
+| `seats` (add)          | integer 1–1,000,000                      | `INVALID_SEATS` (< 1) / `VALIDATION_ERROR` (> max or non-integer)      |
+| event `code`           | 1–50, `[A-Z0-9_-]`, unique               | `VALIDATION_ERROR` / `EVENT_CODE_TAKEN`                                |
+| event `name` / `venue` | 1–160 chars                              | `VALIDATION_ERROR`                                                     |
+| `category`             | 1–50 chars                               | `VALIDATION_ERROR`                                                     |
+| `startsAt`             | ISO-8601, valid                          | `VALIDATION_ERROR`                                                     |
+| `price`                | integer 0–10,000,000                     | `VALIDATION_ERROR`                                                     |
+| `seatsAvailable`       | integer 0–1,000,000                      | `VALIDATION_ERROR`                                                     |
+| `page`                 | integer ≥ 1                              | `VALIDATION_ERROR`                                                     |
+| `limit`                | integer 1–100                            | `VALIDATION_ERROR`                                                     |
+| `from`/`to`            | valid range, `from <= to`                | `INVALID_RANGE`                                                        |
+| `minPrice`/`maxPrice`  | integers ≥ 0, `min <= max`               | `INVALID_RANGE`                                                        |
+| body size              | ≤ 100 kb                                 | `PAYLOAD_TOO_LARGE`                                                    |
+| rate limit             | auth: 10/15 min/IP; global: 100/min/IP   | `RATE_LIMITED`                                                         |
 
 ---
 
 ## 7. Error code catalogue
 
-| Code | Status | Meaning |
-|---|---|---|
-| `VALIDATION_ERROR` | 400 | Request failed schema validation |
-| `INVALID_RANGE` | 400 | Inverted date/price range, or a booking total outside the supported integer range |
-| `INVALID_TICKETS` | 400 | Ticket count is not an integer ≥ 1 |
-| `INVALID_SEATS` | 400 | Seat increment is not an integer ≥ 1 |
-| `UNAUTHENTICATED` | 401 | No token/cookie |
-| `INVALID_TOKEN` | 401 | Bad signature, malformed, or expired |
-| `INVALID_CREDENTIALS` | 401 | Email/password mismatch (generic) |
-| `FORBIDDEN` | 403 | Role, ownership, or CSRF origin failure |
-| `EVENT_NOT_FOUND` | 404 | Unknown/deleted event |
-| `BOOKING_NOT_FOUND` | 404 | Unknown booking |
-| `EVENT_CODE_TAKEN` | 409 | Duplicate event code |
-| `EMAIL_TAKEN` | 409 | Duplicate registration |
-| `EVENT_STARTED` | 409 | Event already started |
-| `SOLD_OUT` | 409 | No seats available |
-| `TICKETS_EXCEED_AVAILABILITY` | 409 | Requested more than available |
-| `BOOKING_ALREADY_CANCELLED` | 409 | Double cancellation |
-| `PAYLOAD_TOO_LARGE` | 413 | Body exceeded 100 kb |
-| `RATE_LIMITED` | 429 | Too many requests |
-| `INTERNAL_ERROR` | 500 | Unexpected failure (generic message) |
-| `SERVICE_UNAVAILABLE` | 503 | Database/transaction timeout |
+| Code                          | Status | Meaning                                                                           |
+| ----------------------------- | ------ | --------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`            | 400    | Request failed schema validation                                                  |
+| `INVALID_RANGE`               | 400    | Inverted date/price range, or a booking total outside the supported integer range |
+| `INVALID_TICKETS`             | 400    | Ticket count is not an integer ≥ 1                                                |
+| `INVALID_SEATS`               | 400    | Seat increment is not an integer ≥ 1                                              |
+| `UNAUTHENTICATED`             | 401    | No token/cookie                                                                   |
+| `INVALID_TOKEN`               | 401    | Bad signature, malformed, or expired                                              |
+| `INVALID_CREDENTIALS`         | 401    | Email/password mismatch (generic)                                                 |
+| `FORBIDDEN`                   | 403    | Role, ownership, or CSRF origin failure                                           |
+| `EVENT_NOT_FOUND`             | 404    | Unknown/deleted event                                                             |
+| `BOOKING_NOT_FOUND`           | 404    | Unknown booking                                                                   |
+| `EVENT_CODE_TAKEN`            | 409    | Duplicate event code                                                              |
+| `EMAIL_TAKEN`                 | 409    | Duplicate registration                                                            |
+| `EVENT_STARTED`               | 409    | Event already started                                                             |
+| `SOLD_OUT`                    | 409    | No seats available                                                                |
+| `TICKETS_EXCEED_AVAILABILITY` | 409    | Requested more than available                                                     |
+| `BOOKING_ALREADY_CANCELLED`   | 409    | Double cancellation                                                               |
+| `PAYLOAD_TOO_LARGE`           | 413    | Body exceeded 100 kb                                                              |
+| `RATE_LIMITED`                | 429    | Too many requests                                                                 |
+| `INTERNAL_ERROR`              | 500    | Unexpected failure (generic message)                                              |
+| `SERVICE_UNAVAILABLE`         | 503    | Database/transaction timeout                                                      |
 
 ---
 

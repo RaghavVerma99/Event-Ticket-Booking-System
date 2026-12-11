@@ -39,11 +39,11 @@ Soft-delete events by setting `deletedAt = now()`.
 
 ## Alternatives considered
 
-| Alternative | Why not |
-|---|---|
-| Hard delete + cascade bookings | Destroys history; poor audit story |
-| Hard delete + `RESTRICT` | Admin cannot delete an event with bookings |
-| Archive table | More complex; two sources of truth |
+| Alternative                        | Why not                                    |
+| ---------------------------------- | ------------------------------------------ |
+| Hard delete + cascade bookings     | Destroys history; poor audit story         |
+| Hard delete + `RESTRICT`           | Admin cannot delete an event with bookings |
+| Archive table                      | More complex; two sources of truth         |
 | Status enum instead of `deletedAt` | Similar, but timestamp is more informative |
 
 ## References
