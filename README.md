@@ -309,14 +309,69 @@ Quality gates in CI today:
 - Coverage reports generated and uploaded as CI artifacts
 - Production builds succeed
 
-Coverage thresholds, the Playwright critical-path suite, and the populated test
-report are tracked as remaining M6/M7 work. The test matrix maps every business
-rule to at least one automated test. See
-[`docs/07-testing-strategy.md`](docs/07-testing-strategy.md).
+Coverage thresholds and the Playwright critical-path suite are enforced/configured.
+The test matrix maps every business rule to at least one automated test. See
+[`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) and
+[`docs/test-report.md`](docs/test-report.md).
 
 ---
 
-## 8. Documentation index
+## 8. Deployment (recommended: Render + Vercel)
+
+### A. PostgreSQL (managed)
+
+1. Create a Postgres database (Render Postgres or Neon).
+2. Copy connection string(s). Use pooled/runtime URL for `DATABASE_URL` and direct URL for `DIRECT_DATABASE_URL` when available (otherwise use the same URL for both).
+
+### B. Backend API (Render Web Service)
+
+1. Push repo to GitHub (`origin/main`).
+2. Render → **New +** → **Web Service** → connect repo.
+3. **Root Directory:** `backend`
+4. **Build Command:**
+   ```bash
+   npm ci && npm run db:generate && npm run build
+   ```
+5. **Start Command:**
+   ```bash
+   npm run db:deploy && npm run start
+   ```
+6. **Environment variables:**
+   - `NODE_ENV=production`
+   - `PORT=3000` (or Render-provided port)
+   - `DATABASE_URL=<managed postgres url>`
+   - `DIRECT_DATABASE_URL=<direct postgres url>`
+   - `JWT_SECRET=<strong random secret, >=32 chars>`
+   - `JWT_EXPIRES_IN=60m`
+   - `CORS_ORIGIN=https://<your-vercel-app>.vercel.app`
+   - `BCRYPT_ROUNDS=12`
+   - `SEED_DEMO_DATA=false` (recommended in prod)
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` (for one-time seed)
+7. One-time seed (Render Shell): `npm run db:seed`
+8. Verify: `GET https://<render-service>.onrender.com/api/health` returns `status: "ok"`.
+
+### C. Frontend (Vercel)
+
+1. Vercel → **Add New Project** → import same GitHub repo.
+2. **Root Directory:** `frontend` (Framework: Vite).
+3. **Build Command:** `npm run build` (default) | **Output:** `dist`
+4. **Environment variable:**
+   - `VITE_API_URL=https://<render-service>.onrender.com` (API origin only, no `/api`)
+5. Deploy. Then set Render `CORS_ORIGIN` to the exact Vercel URL and redeploy API.
+
+### D. Post-deploy smoke test
+
+- Frontend loads events.
+- Register/login/logout works.
+- Booking/cancel works.
+- Admin login + CRUD/add-seats works.
+- Browser network shows CORS/auth requests succeeding (HTTPS).
+
+> Notes: Cookie auth is `Secure` + `SameSite=Lax` in production. Use HTTPS origins only. For same-origin cookie deployments, put SPA and API behind one domain/proxy.
+
+---
+
+## 9. Documentation index
 
 | Document                                                     | Purpose                                                             |
 | ------------------------------------------------------------ | ------------------------------------------------------------------- |
