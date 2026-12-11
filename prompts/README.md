@@ -98,8 +98,8 @@ python3 -m json.tool prompts/2026-12-10-planning-and-architecture.json > /dev/nu
 Checklist:
 
 - [x] The planning session is exported.
-- [ ] Every later AI session used on the assessment is exported before submission.
+- [ ] Export any future AI sessions used before submission.
 - [x] Exported files are non-empty and parse.
-- [ ] The index matches the final file set.
+- [x] The index matches the current file set.
 - [ ] No secrets or personal data remain.
 - [x] No summaries or edits in exported transcripts.
