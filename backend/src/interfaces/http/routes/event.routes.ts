@@ -3,7 +3,13 @@ import type { EventService } from "../../../application/event.service.js";
 import type { BookingService } from "../../../application/booking.service.js";
 import { asyncHandler } from "../middleware/async-handler.js";
 import { validate } from "../middleware/validate.js";
-import { createEventSchema, eventIdSchema, listEventsSchema, searchEventsSchema, updateEventSchema } from "../schemas/event.schema.js";
+import {
+  createEventSchema,
+  eventIdSchema,
+  listEventsSchema,
+  searchEventsSchema,
+  updateEventSchema,
+} from "../schemas/event.schema.js";
 import { addSeatsSchema, bookSchema } from "../schemas/booking.schema.js";
 import { createEventController } from "../controllers/event.controller.js";
 import { createBookingController } from "../controllers/booking.controller.js";
@@ -24,14 +30,43 @@ export function createEventRouter(
   router.get("/:id", validate(eventIdSchema), asyncHandler(controller.getById));
 
   // Admin writes
-  router.post("/", authenticate, requireAdmin, validate(createEventSchema), asyncHandler(controller.create));
-  router.put("/:id", authenticate, requireAdmin, validate(updateEventSchema), asyncHandler(controller.update));
-  router.delete("/:id", authenticate, requireAdmin, validate(eventIdSchema), asyncHandler(controller.remove));
+  router.post(
+    "/",
+    authenticate,
+    requireAdmin,
+    validate(createEventSchema),
+    asyncHandler(controller.create),
+  );
+  router.put(
+    "/:id",
+    authenticate,
+    requireAdmin,
+    validate(updateEventSchema),
+    asyncHandler(controller.update),
+  );
+  router.delete(
+    "/:id",
+    authenticate,
+    requireAdmin,
+    validate(eventIdSchema),
+    asyncHandler(controller.remove),
+  );
 
   if (bookings) {
     const bookingController = createBookingController(bookings);
-    router.post("/:id/book", authenticate, validate(bookSchema), asyncHandler(bookingController.book));
-    router.post("/:id/add-seats", authenticate, requireAdmin, validate(addSeatsSchema), asyncHandler(bookingController.addSeats));
+    router.post(
+      "/:id/book",
+      authenticate,
+      validate(bookSchema),
+      asyncHandler(bookingController.book),
+    );
+    router.post(
+      "/:id/add-seats",
+      authenticate,
+      requireAdmin,
+      validate(addSeatsSchema),
+      asyncHandler(bookingController.addSeats),
+    );
   }
 
   return router;

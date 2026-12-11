@@ -11,27 +11,29 @@ update. The brief also requires clear errors and unchanged seats on failure.
 
 ## Decision
 
-Use a **pessimistic row lock inside a single transaction**:
+Use a **single database transaction with an atomic conditional seat decrement**
+(Prisma ORM `updateMany`), not raw SQL row locks:
 
 ```text
 BEGIN
-SELECT * FROM events WHERE id = $1 FOR UPDATE
-  → not found/deleted     → 404 EVENT_NOT_FOUND
-  → startsAt <= clock.now → 409 EVENT_STARTED
-  → seats < tickets       → 409 TICKETS_EXCEED_AVAILABILITY
-UPDATE events SET seatsAvailable = seatsAvailable - $tickets
+UPDATE events
+  SET seatsAvailable = seatsAvailable - tickets
+  WHERE id = $event
+    AND deletedAt IS NULL
+    AND startsAt > now
+    AND seatsAvailable >= tickets
+→ if count == 0: read event to return a precise 404/409 error
 INSERT booking (unitPrice snapshot, totalPrice, CONFIRMED)
 COMMIT
 ```
 
-Cancellation uses the same pattern with a fixed lock order:
+Cancellation uses a transaction with guarded status transition:
 
 ```text
 BEGIN
-SELECT booking FOR UPDATE
-  → not found / not owner / cancelled / started → typed error
-SELECT event FOR UPDATE
-UPDATE booking SET status = CANCELLED, cancelledAt = now()
+SELECT booking; verify owner + CONFIRMED + event not started
+UPDATE booking SET status=CANCELLED WHERE id=$b AND status=CONFIRMED
+  → if count == 0: 409 BOOKING_ALREADY_CANCELLED
 UPDATE event SET seatsAvailable = seatsAvailable + tickets
 COMMIT
 ```
@@ -39,9 +41,9 @@ COMMIT
 Rules:
 
 - Keep transactions short; no network calls, hashing, or I/O inside.
-- Lock order is always booking → event (cancel) or event only (book/add-seats).
-- Map transaction timeouts to a retryable `503 SERVICE_UNAVAILABLE`.
-- Prove correctness with a 20-request integration test against real PostgreSQL.
+- Use the conditional `WHERE seatsAvailable >= tickets` guard as the concurrency invariant.
+- Retry transient transaction conflicts (`P2034`/`P2028`) a small bounded number of times.
+- Prove correctness with a concurrent integration test against real PostgreSQL.
 
 ## Consequences
 
@@ -53,16 +55,16 @@ Rules:
 
 **Negative**
 
-- A long transaction can hold a lock; keep it minimal.
-- Throughput for a single very hot event is bounded by lock duration.
-- Requires raw SQL/`$transaction` rather than a single Prisma call.
+- Error diagnosis after a zero-count update needs a follow-up read.
+- Transaction conflicts under heavy contention need bounded retries.
+- A single very hot event still serialises at the row level in PostgreSQL.
 
 ## Alternatives considered
 
 | Alternative | Why not |
 |---|---|
 | Read → check → write | Loses updates; oversells |
-| Atomic `UPDATE ... WHERE seats >= n` | Correct, but coarse error diagnosis |
+| Atomic `UPDATE ... WHERE seats >= n` (no follow-up read) | Coarse error diagnosis |
 | Optimistic version + retry | Adds retry loops and user-visible complexity |
 | `SERIALIZABLE` isolation | Correct but requires retry handling; overkill here |
 | Queue/worker per event | Strong at scale, too much for 72 hours |

@@ -33,21 +33,53 @@ export function RegisterPage() {
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         <label className="block">
           <span className="mb-1 block text-sm font-medium">Name</span>
-          <input className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3" value={name} onChange={(e) => setName(e.target.value)} required />
+          <input
+            className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
         </label>
         <label className="block">
           <span className="mb-1 block text-sm font-medium">Email</span>
-          <input className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </label>
         <label className="block">
           <span className="mb-1 block text-sm font-medium">Password</span>
-          <input className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
-          <span className="mt-1 block text-xs text-[#6a747d]">At least 8 chars, with upper/lower/number/symbol.</span>
+          <input
+            className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={8}
+          />
+          <span className="mt-1 block text-xs text-[#6a747d]">
+            At least 8 chars, with upper/lower/number/symbol.
+          </span>
         </label>
-        {error && <p className="rounded-xl bg-[#fdebea] px-4 py-3 text-sm text-[#9b2c2c]">{error}</p>}
-        <button disabled={busy} className="w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-medium text-white disabled:opacity-60">{busy ? "Creating account..." : "Create account"}</button>
+        {error && (
+          <p className="rounded-xl bg-[#fdebea] px-4 py-3 text-sm text-[#9b2c2c]">{error}</p>
+        )}
+        <button
+          disabled={busy}
+          className="w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-medium text-white disabled:opacity-60"
+        >
+          {busy ? "Creating account..." : "Create account"}
+        </button>
       </form>
-      <p className="mt-4 text-sm text-[#5a6570]">Already have an account? <Link className="text-[var(--accent)] underline" to="/login">Log in</Link></p>
+      <p className="mt-4 text-sm text-[#5a6570]">
+        Already have an account?{" "}
+        <Link className="text-[var(--accent)] underline" to="/login">
+          Log in
+        </Link>
+      </p>
     </div>
   );
 }

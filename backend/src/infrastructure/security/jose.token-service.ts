@@ -18,7 +18,11 @@ export class JoseTokenService implements TokenService {
   private readonly secret: Uint8Array;
   private readonly expiresInSeconds: number;
 
-  constructor(secret: string, expiresIn: string, private readonly issuer = "event-ticket-booking") {
+  constructor(
+    secret: string,
+    expiresIn: string,
+    private readonly issuer = "event-ticket-booking",
+  ) {
     this.secret = new TextEncoder().encode(secret);
     this.expiresInSeconds = parseDurationToSeconds(expiresIn);
   }
@@ -38,7 +42,11 @@ export class JoseTokenService implements TokenService {
     const sub = payload.sub;
     const role = payload.role;
     const email = payload.email;
-    if (typeof sub !== "string" || (role !== "USER" && role !== "ADMIN") || typeof email !== "string") {
+    if (
+      typeof sub !== "string" ||
+      (role !== "USER" && role !== "ADMIN") ||
+      typeof email !== "string"
+    ) {
       throw new Error("Invalid token payload");
     }
     return { sub, role, email };

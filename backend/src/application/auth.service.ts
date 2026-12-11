@@ -1,5 +1,11 @@
 import { ConflictError, UnauthorizedError } from "../domain/errors.js";
-import type { PasswordHasher, PublicUser, TokenService, UserRecord, UserRepository } from "./ports.js";
+import type {
+  PasswordHasher,
+  PublicUser,
+  TokenService,
+  UserRecord,
+  UserRepository,
+} from "./ports.js";
 
 type RegisterInput = { name: string; email: string; password: string };
 type LoginInput = { email: string; password: string };

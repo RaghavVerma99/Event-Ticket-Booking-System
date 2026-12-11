@@ -1,5 +1,8 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
+
+// Match the API/Prisma CLI: root .env first, then backend-local overrides.
+dotenv.config({ path: ["../.env", ".env"], quiet: true });
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client.js";
 
@@ -50,9 +53,33 @@ async function main() {
 
     const now = Date.now();
     const events = [
-      { code: "CONF-2027", name: "Product Summit 2027", venue: "Grand Hyatt, Mumbai", category: "conference", startsAt: new Date(now + 1000 * 60 * 60 * 24 * 30), price: 1500, seatsAvailable: 120 },
-      { code: "MUSIC-101", name: "Indie Nights", venue: "Phoenix Arena, Bengaluru", category: "concert", startsAt: new Date(now + 1000 * 60 * 60 * 24 * 10), price: 999, seatsAvailable: 0 },
-      { code: "SPORT-9", name: "City Marathon Expo", venue: "Jawaharlal Stadium, Delhi", category: "sports", startsAt: new Date(now - 1000 * 60 * 60 * 24 * 2), price: 250, seatsAvailable: 50 },
+      {
+        code: "CONF-2027",
+        name: "Product Summit 2027",
+        venue: "Grand Hyatt, Mumbai",
+        category: "conference",
+        startsAt: new Date(now + 1000 * 60 * 60 * 24 * 30),
+        price: 1500,
+        seatsAvailable: 120,
+      },
+      {
+        code: "MUSIC-101",
+        name: "Indie Nights",
+        venue: "Phoenix Arena, Bengaluru",
+        category: "concert",
+        startsAt: new Date(now + 1000 * 60 * 60 * 24 * 10),
+        price: 999,
+        seatsAvailable: 0,
+      },
+      {
+        code: "SPORT-9",
+        name: "City Marathon Expo",
+        venue: "Jawaharlal Stadium, Delhi",
+        category: "sports",
+        startsAt: new Date(now - 1000 * 60 * 60 * 24 * 2),
+        price: 250,
+        seatsAvailable: 50,
+      },
     ];
 
     for (const event of events) {

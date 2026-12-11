@@ -1,0 +1,44 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:4173";
+const apiURL = process.env.E2E_API_URL ?? "http://127.0.0.1:3100";
+const dbURL =
+  process.env.E2E_DATABASE_URL ??
+  process.env.DATABASE_URL ??
+  "postgresql://postgres@127.0.0.1:55432/event_booking_e2e";
+const directDbURL = process.env.E2E_DIRECT_DATABASE_URL ?? process.env.DIRECT_DATABASE_URL ?? dbURL;
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: false,
+  workers: 1,
+  retries: process.env.CI ? 1 : 0,
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL,
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
+  },
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", use: { ...devices["Pixel 5"] }, testMatch: /.*mobile\.spec\.ts/ },
+  ],
+  webServer: [
+    {
+      command: `sh -lc 'cd ../backend && DATABASE_URL="${dbURL}" DIRECT_DATABASE_URL="${directDbURL}" TEST_DATABASE_URL="${dbURL}" JWT_SECRET="${process.env.JWT_SECRET ?? "test-secret-at-least-32-characters-long"}" CORS_ORIGIN="${baseURL}" NODE_ENV=test PORT=3100 npm run db:deploy && DATABASE_URL="${dbURL}" DIRECT_DATABASE_URL="${directDbURL}" JWT_SECRET="${process.env.JWT_SECRET ?? "test-secret-at-least-32-characters-long"}" CORS_ORIGIN="${baseURL}" NODE_ENV=test PORT=3100 npm run db:seed && DATABASE_URL="${dbURL}" DIRECT_DATABASE_URL="${directDbURL}" JWT_SECRET="${process.env.JWT_SECRET ?? "test-secret-at-least-32-characters-long"}" CORS_ORIGIN="${baseURL}" NODE_ENV=test PORT=3100 npm run dev'`,
+      url: `${apiURL}/api/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: `npm run dev -- --host 127.0.0.1 --port 4173`,
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: {
+        VITE_API_URL: apiURL,
+      },
+    },
+  ],
+});

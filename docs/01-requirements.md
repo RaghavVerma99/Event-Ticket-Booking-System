@@ -388,14 +388,14 @@ Feature: SPA experience
 |---|---|---|
 | BR-01 | Event code unique, case-insensitive, normalised uppercase | Zod normaliser + service check + DB unique |
 | BR-02 | Tickets must be an integer ≥ 1 | Zod (coerce-free integer) + domain |
-| BR-03 | Tickets ≤ seatsAvailable | Domain + row-locked transaction + DB check |
+| BR-03 | Tickets ≤ seatsAvailable | Domain + atomic conditional update + DB check |
 | BR-04 | Cannot book when `startsAt <= now()` | Domain + transaction condition |
 | BR-05 | Booking stores user, event, tickets, unit price, total, bookedAt, status | Schema + domain |
 | BR-06 | Total = unit price at booking time × tickets | Domain + DB check |
 | BR-07 | Only the booking owner can cancel | Service ownership check + 403 |
 | BR-08 | Only before event start | Domain + transaction |
 | BR-09 | Cancellation returns seats | Transaction |
-| BR-10 | A booking cannot be cancelled twice | Status check + row lock |
+| BR-10 | A booking cannot be cancelled twice | Status check + guarded status transition |
 | BR-11 | Add-seats is a positive integer, admin-only | Zod + RBAC |
 | BR-12 | Registration always creates `USER` | Service ignores client role |
 | BR-13 | Event mutations and add-seats are admin-only | RBAC middleware |
@@ -405,7 +405,7 @@ Feature: SPA experience
 | BR-17 | Price is a non-negative integer | Zod + DB check |
 | BR-18 | seatsAvailable is a non-negative integer | DB check + transaction |
 | BR-19 | Required event fields cannot be blank | Zod |
-| BR-20 | Seat decrement + booking insert are atomic | Transaction + row lock |
+| BR-20 | Seat decrement + booking insert are atomic | Transaction + atomic conditional update |
 | BR-21 | Public registration cannot create an admin | Service allow-list |
 | BR-22 | A booking's price snapshot is immutable | No update path for bookings |
 

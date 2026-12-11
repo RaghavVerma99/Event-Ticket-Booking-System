@@ -2,20 +2,27 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import { pinoHttp } from "pino-http";
 import { randomUUID } from "node:crypto";
 import { env } from "./config/env.js";
 import { AppError } from "./domain/errors.js";
 import { AuthService } from "./application/auth.service.js";
 import { EventService } from "./application/event.service.js";
 import { BookingService } from "./application/booking.service.js";
-import type { BookingRepository, EventRepository, PasswordHasher, TokenService, UserRepository } from "./application/ports.js";
+import type {
+  BookingRepository,
+  EventRepository,
+  PasswordHasher,
+  TokenService,
+  UserRepository,
+} from "./application/ports.js";
 import { createAuthenticate } from "./interfaces/http/middleware/authenticate.js";
 import { requireRole } from "./interfaces/http/middleware/require-role.js";
 import { createAuthRouter } from "./interfaces/http/routes/auth.routes.js";
 import { createEventRouter } from "./interfaces/http/routes/event.routes.js";
 import { createBookingRouter } from "./interfaces/http/routes/booking.routes.js";
-import { createRateLimit } from "./interfaces/http/middleware/rate-limit.js";
 import { requireTrustedOrigin } from "./interfaces/http/middleware/require-origin.js";
+import { globalRateLimit } from "./interfaces/http/middleware/rate-limit.js";
 
 export type AppDependencies = {
   dbPing?: () => Promise<void>;
@@ -33,24 +40,38 @@ export function createApp(deps: AppDependencies = {}) {
   if (env.NODE_ENV === "production") {
     app.set("trust proxy", 1);
   }
-  app.use((_req, res, next) => {
-    res.locals.requestId = randomUUID();
-    res.setHeader("x-request-id", res.locals.requestId);
+  app.use((req, res, next) => {
+    const requestId = randomUUID();
+    res.locals.requestId = requestId;
+    (req as express.Request & { id: string }).id = requestId;
+    res.setHeader("x-request-id", requestId);
     next();
   });
+  if (env.NODE_ENV !== "test") {
+    app.use(
+      pinoHttp({
+        level: env.LOG_LEVEL,
+        genReqId: (req) => (req as express.Request & { id: string }).id,
+        redact: {
+          paths: ["req.headers.authorization", "req.headers.cookie", "res.headers.set-cookie"],
+          censor: "[redacted]",
+        },
+      }),
+    );
+  }
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean),
+      origin: env.CORS_ORIGIN.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
       credentials: true,
     }),
   );
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
+  app.use(globalRateLimit);
   app.use(requireTrustedOrigin);
-  if (env.NODE_ENV !== "test") {
-    app.use(createRateLimit({ windowMs: 60_000, max: 100, keyPrefix: "global" }));
-  }
 
   app.get("/api/health", async (_req, res) => {
     let db: "up" | "down" | "skipped" = "skipped";
@@ -75,17 +96,26 @@ export function createApp(deps: AppDependencies = {}) {
   });
 
   if (deps.userRepository && deps.passwordHasher && deps.tokenService) {
-    const authService = new AuthService(deps.userRepository, deps.passwordHasher, deps.tokenService);
+    const authService = new AuthService(
+      deps.userRepository,
+      deps.passwordHasher,
+      deps.tokenService,
+    );
     const authenticate = createAuthenticate(deps.tokenService, deps.userRepository);
     const adminOnly = requireRole("ADMIN");
 
     app.use("/api/auth", createAuthRouter(authService, authenticate));
 
-    const bookingService = deps.bookingRepository ? new BookingService(deps.bookingRepository) : undefined;
+    const bookingService = deps.bookingRepository
+      ? new BookingService(deps.bookingRepository)
+      : undefined;
 
     if (deps.eventRepository) {
       const eventService = new EventService(deps.eventRepository);
-      app.use("/api/events", createEventRouter(eventService, authenticate, adminOnly, bookingService));
+      app.use(
+        "/api/events",
+        createEventRouter(eventService, authenticate, adminOnly, bookingService),
+      );
     }
 
     if (bookingService) {
@@ -99,36 +129,64 @@ export function createApp(deps: AppDependencies = {}) {
     });
   });
 
-  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const requestId = res.locals.requestId as string | undefined;
-    if (err instanceof AppError) {
-      res.status(err.status).json({
+  app.use(
+    (err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+      const requestId = res.locals.requestId as string | undefined;
+      if (err instanceof AppError) {
+        if (err.code === "RATE_LIMITED") {
+          const details = err.details as { retryAfterSeconds?: unknown } | undefined;
+          if (typeof details?.retryAfterSeconds === "number") {
+            res.setHeader("Retry-After", String(details.retryAfterSeconds));
+          }
+        }
+        res.status(err.status).json({
+          error: {
+            code: err.code,
+            message: err.message,
+            ...(err.details !== undefined ? { details: err.details } : {}),
+            requestId,
+          },
+        });
+        return;
+      }
+
+      // Malformed JSON body / oversized payload
+      if (typeof err === "object" && err !== null && "type" in err) {
+        const type = (err as { type?: unknown }).type;
+        if (type === "entity.parse.failed") {
+          res.status(400).json({
+            error: { code: "VALIDATION_ERROR", message: "Malformed JSON body.", requestId },
+          });
+          return;
+        }
+        if (type === "entity.too.large") {
+          res.status(413).json({
+            error: {
+              code: "PAYLOAD_TOO_LARGE",
+              message: "Request body is too large.",
+              requestId,
+            },
+          });
+          return;
+        }
+      }
+
+      const log = (
+        req as express.Request & { log?: { error: (obj: unknown, msg: string) => void } }
+      ).log;
+      log?.error({ err, requestId }, "Unhandled request error");
+
+      const message = err instanceof Error ? err.message : "Unexpected error";
+      const isProd = env.NODE_ENV === "production";
+      res.status(500).json({
         error: {
-          code: err.code,
-          message: err.message,
-          ...(err.details !== undefined ? { details: err.details } : {}),
+          code: "INTERNAL_ERROR",
+          message: isProd ? "Internal server error." : message,
           requestId,
         },
       });
-      return;
-    }
-
-    // Malformed JSON body
-    if (typeof err === "object" && err !== null && "type" in err && (err as { type?: unknown }).type === "entity.parse.failed") {
-      res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Malformed JSON body.", requestId } });
-      return;
-    }
-
-    const message = err instanceof Error ? err.message : "Unexpected error";
-    const isProd = env.NODE_ENV === "production";
-    res.status(500).json({
-      error: {
-        code: "INTERNAL_ERROR",
-        message: isProd ? "Internal server error." : message,
-        requestId,
-      },
-    });
-  });
+    },
+  );
 
   return app;
 }

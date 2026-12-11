@@ -43,33 +43,34 @@ file in `prompts/` and name the tool. Do not summarise.
 | Research | Compared stacks, checked registry versions, surfaced gotchas | Verified official docs; pinned versions |
 | Architecture | Drafted layers, diagrams, transactions, error model | Challenged trade-offs; chose the final design |
 | Backend | Test skeletons, boilerplate, error mappers, debugging | Wrote/ran failing tests first; reviewed every line |
-| Frontend | Component scaffolding, form patterns, accessibility hints | Adjusted UX; tested with RTL and Playwright |
+| Frontend | Component scaffolding, form patterns, accessibility hints | Adjusted UX; RTL smoke tests; Playwright suite pending |
 | Testing | Generated test matrices and edge cases | Ensured tests fail for the right reason; removed tautologies |
-| Documentation | Drafted docs, README, ADRs | Corrected claims; added real evidence |
-| Deployment | CI YAML, Dockerfile, runbook | Verified against the platforms; fixed environment issues |
+| Documentation | Drafted docs, README, ADRs | Corrected claims that exceeded the implemented state |
+| Deployment | CI YAML, Dockerfiles, runbook | CI verified locally; live deployment pending |
 
 **Principle:** AI accelerates drafting and exploration; the human owns the
 requirements, the test-first discipline, the design decisions, and the final code.
 
 ---
 
-## 4. Concrete usage examples (replace with real ones)
+## 4. Concrete usage examples
 
 - "Decompose this assessment PDF into user stories, business rules, and acceptance
-  criteria, and flag ambiguities." → used to seed the requirements document.
+  criteria, and flag ambiguities." → seeded `docs/01-requirements.md`.
 - "Given these verified package versions, compare Express, NestJS, and Fastify for
   a 72-hour TDD build." → informed ADR-0001.
 - "Write the failing integration test for overbooking, but do not implement the
-  fix." → red step.
+  fix." → red step before the booking transaction.
 - "Review this transaction for race conditions and explain the lock ordering." →
-  caught a missing event lock in cancellation.
-- "Generate RTL tests for the booking dialog's disabled states." → reviewed and
-  trimmed to meaningful cases.
+  exposed the raw-SQL row-lock approach that was later replaced with Prisma's
+  atomic conditional update.
+- "Write a real-PostgreSQL test for Express 5 query coercion and search filters."
+  → caught the `req.query` getter mutation bug and later the `%`/`_` wildcard bug.
 - "Draft the deployment runbook for Vercel + Render + Neon, including the cookie
-  rewrite." → verified in a real browser.
+  rewrite." → runbook written; live deployment still pending.
 
-Do **not** claim AI did work it did not do. The reflection should be honest about
-where it helped and where it was wrong.
+Do **not** claim AI did work it did not do. The reflection below is deliberately
+specific about mistakes and rework.
 
 ---
 
@@ -83,7 +84,7 @@ co-author trailer.
 ```bash
 git commit \
   -m "feat(bookings): implement transactional ticket booking" \
-  -m "Locks the event row, checks availability, snapshots the price, and inserts the booking atomically." \
+  -m "Uses an atomic conditional seat decrement, snapshots the price, and inserts the booking transactionally." \
   --trailer "Co-authored-by: OpenCode <opencode@users.noreply.github.com>"
 ```
 
@@ -92,8 +93,8 @@ Result:
 ```text
 feat(bookings): implement transactional ticket booking
 
-Locks the event row, checks availability, snapshots the price, and inserts
-the booking atomically.
+Uses an atomic conditional seat decrement, snapshots the price, and inserts
+the booking transactionally.
 
 Co-authored-by: OpenCode <opencode@users.noreply.github.com>
 ```
@@ -204,30 +205,35 @@ the index is metadata, not a replacement for the transcripts.
 
 ---
 
-## 7. Reflection template (complete at the end)
+## 7. Reflection
 
-Answer honestly in 4–6 short paragraphs:
+I used OpenCode/DeepSeek as a design and drafting partner, not an oracle. It was
+fastest at turning the brief into a traceable requirement list, proposing a layered
+structure, and generating test skeletons and documentation drafts. It was much
+less reliable on framework-specific details: the first booking implementation took
+a raw-SQL row-lock route that failed at runtime and contradicted the ORM-only
+decision, Express 5's `req.query` getter defeated a naive mutation, and Prisma's
+`contains` treated `%` and `_` as SQL wildcards until the repository escaped them.
+A documentation pass also produced claims (Playwright green, coverage thresholds
+enforced) that were ahead of the actual assets; I corrected those rather than
+leaving the blueprint to overstate the build.
 
-1. **What did AI accelerate?** Be specific (scaffolding, test matrices, debugging,
-   docs).
-2. **Where was it wrong?** Give at least one real example (a bad API assumption, a
-   race condition, an outdated package, a test that passed for the wrong reason).
-3. **How did TDD change your AI usage?** Did tests make AI output safer to accept?
-4. **What did you verify manually?** Security, concurrency, deployment, UX.
-5. **What would you change next time?** Prompting strategy, session hygiene,
-   smaller prompts, more sub-agents, earlier exports.
-6. **What does "AI-augmented craft" mean to you now?** Tie it to the job
-   description's point that syntax is no longer the hard part; judgment is.
+Writing the test first made the AI output reviewable. The concurrency test forced
+the no-oversell invariant into the design, the real-PostgreSQL event test caught
+the query-coercion bug, and the wildcard regression test made the `LIKE` escaping
+fix verifiable. I treated a passing happy path as insufficient and asked for the
+failure mode explicitly.
 
-**Draft (replace):**
+I verified the result manually with typecheck, lint, formatting, production builds,
+and the full real-PostgreSQL suite, and I checked the OpenAPI document for broken
+references and duplicate operation IDs. Live deployment and the Playwright suite
+remain open; the README and test report say so.
 
-> I used OpenCode/DeepSeek as a design and drafting partner, not an oracle. It was
-> fastest at turning the brief into a traceable requirement list and at generating
-> test skeletons. It was unreliable on version-specific setup and initially missed
-> the cancellation lock ordering; the concurrency test caught that. Writing the
-> test first made the AI output reviewable: I could reject a patch that passed the
-> happy path but violated an invariant. The biggest workflow change was treating
-> prompts and commits as part of the deliverable, not an afterthought.
+Next time I would export prompt history at the end of each work session, add E2E
+coverage earlier, and keep a short "implemented vs planned" status table so docs
+cannot drift ahead of the code. AI-augmented craft, to me, means the syntax is
+cheap and the judgment is not: requirements, invariants, review, and evidence are
+still the engineer's job.
 
 ---
 

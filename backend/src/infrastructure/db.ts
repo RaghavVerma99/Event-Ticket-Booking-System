@@ -12,5 +12,7 @@ export const prisma = connectionString
 
 export async function pingDb() {
   if (!connectionString) return;
-  await (prisma as unknown as { $queryRawUnsafe: (q: string) => Promise<unknown> }).$queryRawUnsafe("SELECT 1");
+  await (prisma as unknown as { $queryRawUnsafe: (q: string) => Promise<unknown> }).$queryRawUnsafe(
+    "SELECT 1",
+  );
 }

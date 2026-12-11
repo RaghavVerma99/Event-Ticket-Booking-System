@@ -23,9 +23,31 @@ export function App() {
         <Route path="/" element={<EventsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/bookings" element={<Protected><BookingsPage /></Protected>} />
-        <Route path="/admin" element={<Protected role="ADMIN"><AdminPage /></Protected>} />
-        <Route path="*" element={<div className="rounded-2xl border border-[var(--line)] bg-white/70 p-8"><h2 className="text-2xl font-semibold">Page not found</h2><p className="mt-2 text-[#5a6570]">The page you requested does not exist.</p></div>} />
+        <Route
+          path="/bookings"
+          element={
+            <Protected>
+              <BookingsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Protected role="ADMIN">
+              <AdminPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-8">
+              <h2 className="text-2xl font-semibold">Page not found</h2>
+              <p className="mt-2 text-[#5a6570]">The page you requested does not exist.</p>
+            </div>
+          }
+        />
       </Routes>
     </Layout>
   );

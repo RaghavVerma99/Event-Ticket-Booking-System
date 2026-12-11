@@ -1,5 +1,11 @@
-import { ConflictError, NotFoundError } from "../domain/errors.js";
-import type { EventCreateInput, EventRecord, EventRepository, EventSearchInput, EventUpdateInput } from "./ports.js";
+import { AppError, ConflictError, NotFoundError } from "../domain/errors.js";
+import type {
+  EventCreateInput,
+  EventRecord,
+  EventRepository,
+  EventSearchInput,
+  EventUpdateInput,
+} from "./ports.js";
 
 function normalizeCode(code: string) {
   return code.trim().toUpperCase();
@@ -47,14 +53,37 @@ export class EventService {
     return event;
   }
 
-  async list(page: number, limit: number) {
-    return this.events.listUpcoming(page, limit);
+  async list(input: {
+    page: number;
+    limit: number;
+    sort?: EventSearchInput["sort"];
+    order?: EventSearchInput["order"];
+  }) {
+    return this.events.listUpcoming(input);
   }
 
   async search(input: EventSearchInput) {
+    if (input.from && input.to && input.from.getTime() > input.to.getTime()) {
+      throw new AppError("INVALID_RANGE", "from must be <= to", 400, {
+        from: input.from,
+        to: input.to,
+      });
+    }
+    if (
+      input.minPrice !== undefined &&
+      input.maxPrice !== undefined &&
+      input.minPrice > input.maxPrice
+    ) {
+      throw new AppError("INVALID_RANGE", "minPrice must be <= maxPrice", 400, {
+        minPrice: input.minPrice,
+        maxPrice: input.maxPrice,
+      });
+    }
+
     const normalized: EventSearchInput = {
       ...input,
       q: input.q?.trim() || undefined,
+      name: input.name?.trim() || undefined,
       venue: input.venue?.trim() || undefined,
       category: input.category?.trim() || undefined,
     };

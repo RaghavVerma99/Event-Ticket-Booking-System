@@ -59,6 +59,8 @@ are normalised in the Zod schema:
 | Canonical | Accepted aliases |
 |---|---|
 | `code` | `eventCode` |
+| `name` | `title` |
+| `venue` | `location` |
 | `startsAt` | `dateTime` |
 | `price` | `ticketPrice` |
 | `seatsAvailable` | `seats` |
@@ -250,7 +252,8 @@ Public. Upcoming, non-deleted events matching **all** supplied filters.
 
 **Validation:** if both `from` and `to` are present, `from <= to`; if both
 `minPrice` and `maxPrice` are present, `minPrice <= maxPrice`; otherwise `400
-INVALID_RANGE`.
+INVALID_RANGE`. Substring filters treat `%`, `_`, and `\` as literal characters,
+not SQL `LIKE` wildcards.
 
 **Response `200`** — array of Event + pagination headers.
 
@@ -390,9 +393,9 @@ Requires authentication.
 2. Event exists, is not soft-deleted.
 3. `startsAt > now()`.
 4. `tickets <= seatsAvailable`.
-5. Seats are decremented and the booking inserted in one transaction under a row
-   lock (no oversell).
-6. `unitPrice` snapshots the current event price; `totalPrice = unitPrice × tickets`.
+5. Seats are decremented with an atomic conditional update and the booking is
+   inserted in the same transaction (no oversell).
+6. `unitPrice` snapshots the current event price; `totalPrice = unitPrice × tickets` and must fit a signed 32-bit integer; otherwise `400 INVALID_RANGE` with seats unchanged.
 7. Status is `CONFIRMED`; `bookedAt` is server time.
 
 **Response `201`** — Booking.
@@ -406,7 +409,9 @@ Requires authentication.
 | `404` | `EVENT_NOT_FOUND` | unknown or deleted |
 | `409` | `EVENT_STARTED` | start time passed |
 | `409` | `SOLD_OUT` | 0 seats |
+| `400` | `INVALID_RANGE` | `unitPrice × tickets` exceeds the supported integer range |
 | `409` | `TICKETS_EXCEED_AVAILABILITY` | requested > available |
+| `503` | `SERVICE_UNAVAILABLE` | transaction contention/timeout after bounded retries |
 
 On every error, `seatsAvailable` is unchanged and no booking is created.
 
@@ -426,7 +431,7 @@ Requires **ADMIN**.
 
 **Response `200`** — updated Event.
 
-**Errors:** `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN`, `404 EVENT_NOT_FOUND`.
+**Errors:** `400 VALIDATION_ERROR / INVALID_SEATS`, `401`, `403 FORBIDDEN`, `404 EVENT_NOT_FOUND`.
 
 ---
 
@@ -469,12 +474,12 @@ Requires authentication and **ownership**.
 3. Status is `CONFIRMED` → otherwise `409 BOOKING_ALREADY_CANCELLED`.
 4. Event has not started → otherwise `409 EVENT_STARTED`.
 5. Mark `CANCELLED`, set `cancelledAt`, increment the event's seats by `tickets`,
-   in one transaction under a row lock.
+   in one transaction with a guarded status transition.
 
 **Response `200`** — the cancelled Booking.
 
 **Errors:** `400`, `401`, `403 FORBIDDEN`, `404 BOOKING_NOT_FOUND`,
-`409 BOOKING_ALREADY_CANCELLED`, `409 EVENT_STARTED`.
+`409 BOOKING_ALREADY_CANCELLED`, `409 EVENT_STARTED`, `503 SERVICE_UNAVAILABLE`.
 
 > Cancelling a booking for a soft-deleted event is allowed before its start time;
 > it returns seats to a hidden event and preserves the contract.
@@ -486,6 +491,9 @@ Requires authentication and **ownership**.
 ### `GET /api/health`
 
 Public. No auth.
+
+`db` is `up`/`down` when a database probe is wired, or `skipped` when the app is
+constructed without a database dependency (for example isolated unit tests).
 
 **Response `200`**
 
@@ -518,8 +526,8 @@ Public. No auth.
 | `name` (user) | 1–120 chars | `VALIDATION_ERROR` |
 | `email` | valid, ≤ 254, lowercase | `VALIDATION_ERROR` |
 | `password` | 8–72 bytes | `VALIDATION_ERROR` |
-| `tickets` | integer 1..seatsAvailable | `INVALID_TICKETS` / `TICKETS_EXCEED_AVAILABILITY` |
-| `seats` (add) | integer 1–1,000,000 | `VALIDATION_ERROR` |
+| `tickets` | integer 1–1,000,000 and ≤ seatsAvailable | `INVALID_TICKETS` / `TICKETS_EXCEED_AVAILABILITY` / `VALIDATION_ERROR` |
+| `seats` (add) | integer 1–1,000,000 | `INVALID_SEATS` (< 1) / `VALIDATION_ERROR` (> max or non-integer) |
 | event `code` | 1–50, `[A-Z0-9_-]`, unique | `VALIDATION_ERROR` / `EVENT_CODE_TAKEN` |
 | event `name` / `venue` | 1–160 chars | `VALIDATION_ERROR` |
 | `category` | 1–50 chars | `VALIDATION_ERROR` |
@@ -540,8 +548,9 @@ Public. No auth.
 | Code | Status | Meaning |
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | Request failed schema validation |
-| `INVALID_RANGE` | 400 | Inverted date or price range |
+| `INVALID_RANGE` | 400 | Inverted date/price range, or a booking total outside the supported integer range |
 | `INVALID_TICKETS` | 400 | Ticket count is not an integer ≥ 1 |
+| `INVALID_SEATS` | 400 | Seat increment is not an integer ≥ 1 |
 | `UNAUTHENTICATED` | 401 | No token/cookie |
 | `INVALID_TOKEN` | 401 | Bad signature, malformed, or expired |
 | `INVALID_CREDENTIALS` | 401 | Email/password mismatch (generic) |
@@ -580,5 +589,6 @@ Public. No auth.
   the browser. Direct API clients may be allowed via `CORS_ORIGIN`.
 - Cookie attributes: `HttpOnly`, `SameSite=Lax`, `Secure` in production, `Path=/`.
 - Cookie-authenticated `POST`/`PUT`/`DELETE` requests validate `Origin` against the
-  allow-list; mismatches return `403 FORBIDDEN`.
+  allow-list; mismatches return `403 FORBIDDEN`. A cookie-authenticated unsafe
+  request with no `Origin` header is also rejected.
 - Bearer-authenticated requests are not CSRF-prone and skip the origin check.

@@ -11,7 +11,12 @@ export function createBookingRouter(bookings: BookingService, authenticate: Requ
   const controller = createBookingController(bookings);
 
   router.get("/me", authenticate, asyncHandler(controller.mine));
-  router.post("/:id/cancel", authenticate, validate(bookingIdSchema), asyncHandler(controller.cancel));
+  router.post(
+    "/:id/cancel",
+    authenticate,
+    validate(bookingIdSchema),
+    asyncHandler(controller.cancel),
+  );
 
   return router;
 }

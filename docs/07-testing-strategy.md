@@ -3,6 +3,11 @@
 **Philosophy:** tests are the executable specification. Coverage is a floor, not
 the goal. Every business rule must be provable without reading the implementation.
 
+> **Current status (2026-12-11):** backend unit and real-PostgreSQL integration
+> suites plus a frontend RTL smoke test are implemented. The test counts, coverage
+> thresholds, and Playwright journeys in this document are targets; E2E coverage
+> and enforced thresholds remain M6/M7 work.
+
 ---
 
 ## 1. Test pyramid
@@ -134,8 +139,8 @@ export const systemClock: Clock = { now: () => new Date() };
 
 Integration tests inject a fixed clock, so "past event" and "cancellation window"
 tests need no sleeps and cannot flake at midnight. Business checks compare
-`event.startsAt` to `clock.now()` in the service; the row lock only serialises
-concurrent writes.
+`event.startsAt` to `clock.now()` in the service; the atomic conditional update
+only serialises concurrent writes.
 
 ### Password hashing in tests
 
@@ -349,7 +354,7 @@ Setup:
 
 ## 10. Coverage and quality gates
 
-| Gate | Threshold |
+| Gate | Target threshold |
 |---|---|
 | Backend lines | ≥ 80% |
 | Backend branches | ≥ 75% |
@@ -364,7 +369,8 @@ Exclude from coverage: `src/generated/prisma/**`, config, type-only files,
 `main.tsx`, and test helpers.
 
 Coverage is reviewed for **untested rules**, not just the percentage. A file with
-100% coverage and no failure-mode tests is not done.
+100% coverage and no failure-mode tests is not done. CI currently generates and
+uploads coverage reports; the thresholds above are not yet enforced by Vitest.
 
 ---
 

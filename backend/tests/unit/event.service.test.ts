@@ -1,20 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { EventService } from "../../src/application/event.service.js";
 import { ConflictError, NotFoundError } from "../../src/domain/errors.js";
-import type { EventCreateInput, EventRecord, EventRepository, EventSearchInput, EventUpdateInput } from "../../src/application/ports.js";
+import type {
+  EventCreateInput,
+  EventRecord,
+  EventRepository,
+  EventSearchInput,
+  EventUpdateInput,
+} from "../../src/application/ports.js";
 
 class InMemoryEventRepo implements EventRepository {
   items: EventRecord[] = [];
   async create(input: EventCreateInput): Promise<EventRecord> {
     const now = new Date("2026-12-11T00:00:00.000Z");
-    const event: EventRecord = { id: `evt-${this.items.length + 1}`, deletedAt: null, createdAt: now, updatedAt: now, ...input };
+    const event: EventRecord = {
+      id: `evt-${this.items.length + 1}`,
+      deletedAt: null,
+      createdAt: now,
+      updatedAt: now,
+      ...input,
+    };
     this.items.push(event);
     return event;
   }
   async update(id: string, input: EventUpdateInput): Promise<EventRecord | null> {
     const idx = this.items.findIndex((e) => e.id === id && !e.deletedAt);
     if (idx < 0) return null;
-    this.items[idx] = { ...this.items[idx], ...input, updatedAt: new Date("2026-12-11T01:00:00.000Z") };
+    this.items[idx] = {
+      ...this.items[idx],
+      ...input,
+      updatedAt: new Date("2026-12-11T01:00:00.000Z"),
+    };
     return this.items[idx];
   }
   async softDelete(id: string): Promise<boolean> {
@@ -29,7 +45,12 @@ class InMemoryEventRepo implements EventRepository {
   async findByCode(code: string): Promise<EventRecord | null> {
     return this.items.find((e) => e.code === code) ?? null;
   }
-  async listUpcoming(_page: number, _limit: number) {
+  async listUpcoming(_input: {
+    page: number;
+    limit: number;
+    sort?: "startsAt" | "price" | "name";
+    order?: "asc" | "desc";
+  }) {
     const now = Date.now();
     const items = this.items.filter((e) => !e.deletedAt && e.startsAt.getTime() > now);
     return { items, total: items.length };
@@ -37,9 +58,19 @@ class InMemoryEventRepo implements EventRepository {
   async search(input: EventSearchInput) {
     const now = Date.now();
     let items = this.items.filter((e) => !e.deletedAt && e.startsAt.getTime() > now);
-    if (input.q) { const q = input.q.toLowerCase(); items = items.filter((e) => e.name.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q) || e.category.toLowerCase().includes(q)); }
-    if (input.category) items = items.filter((e) => e.category.toLowerCase() === input.category!.toLowerCase());
-    if (input.venue) items = items.filter((e) => e.venue.toLowerCase().includes(input.venue!.toLowerCase()));
+    if (input.q) {
+      const q = input.q.toLowerCase();
+      items = items.filter(
+        (e) =>
+          e.name.toLowerCase().includes(q) ||
+          e.venue.toLowerCase().includes(q) ||
+          e.category.toLowerCase().includes(q),
+      );
+    }
+    if (input.category)
+      items = items.filter((e) => e.category.toLowerCase() === input.category!.toLowerCase());
+    if (input.venue)
+      items = items.filter((e) => e.venue.toLowerCase().includes(input.venue!.toLowerCase()));
     if (input.minPrice !== undefined) items = items.filter((e) => e.price >= input.minPrice!);
     if (input.maxPrice !== undefined) items = items.filter((e) => e.price <= input.maxPrice!);
     if (input.from) items = items.filter((e) => e.startsAt >= input.from!);
@@ -48,7 +79,14 @@ class InMemoryEventRepo implements EventRepository {
   }
 }
 
-const base = { name: "Summit", venue: "Hall A", category: "conference", startsAt: new Date("2027-01-01T10:00:00.000Z"), price: 1000, seatsAvailable: 50 };
+const base = {
+  name: "Summit",
+  venue: "Hall A",
+  category: "conference",
+  startsAt: new Date("2027-01-01T10:00:00.000Z"),
+  price: 1000,
+  seatsAvailable: 50,
+};
 
 describe("EventService", () => {
   it("creates event and normalizes code", async () => {
@@ -61,7 +99,9 @@ describe("EventService", () => {
     const repo = new InMemoryEventRepo();
     const svc = new EventService(repo);
     await svc.create({ ...base, code: "SUMMIT-2027" });
-    await expect(svc.create({ ...base, code: "summit-2027" })).rejects.toBeInstanceOf(ConflictError);
+    await expect(svc.create({ ...base, code: "summit-2027" })).rejects.toBeInstanceOf(
+      ConflictError,
+    );
   });
 
   it("allows updating an event while keeping its own code", async () => {
@@ -92,10 +132,47 @@ describe("EventService", () => {
   it("searches with filters", async () => {
     const repo = new InMemoryEventRepo();
     const svc = new EventService(repo);
-    await svc.create({ ...base, code: "A", name: "JS Conf", category: "conference", venue: "Mumbai", price: 500 });
-    await svc.create({ ...base, code: "B", name: "Rock Show", category: "concert", venue: "Delhi", price: 2000 });
-    const res = await svc.search({ q: "js", category: "conference", minPrice: 100, maxPrice: 1000, page: 1, limit: 20 });
+    await svc.create({
+      ...base,
+      code: "A",
+      name: "JS Conf",
+      category: "conference",
+      venue: "Mumbai",
+      price: 500,
+    });
+    await svc.create({
+      ...base,
+      code: "B",
+      name: "Rock Show",
+      category: "concert",
+      venue: "Delhi",
+      price: 2000,
+    });
+    const res = await svc.search({
+      q: "js",
+      category: "conference",
+      minPrice: 100,
+      maxPrice: 1000,
+      page: 1,
+      limit: 20,
+    });
     expect(res.items).toHaveLength(1);
     expect(res.items[0].code).toBe("A");
+  });
+
+  it("rejects inverted date and price ranges with INVALID_RANGE", async () => {
+    const svc = new EventService(new InMemoryEventRepo());
+    await expect(
+      svc.search({
+        from: new Date("2027-01-01T00:00:00Z"),
+        to: new Date("2020-01-01T00:00:00Z"),
+        page: 1,
+        limit: 20,
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_RANGE", status: 400 });
+
+    await expect(
+      svc.search({ minPrice: 500, maxPrice: 100, page: 1, limit: 20 }),
+    ).rejects.toMatchObject({ code: "INVALID_RANGE", status: 400 });
   });
 });

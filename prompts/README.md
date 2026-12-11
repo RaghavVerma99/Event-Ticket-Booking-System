@@ -13,8 +13,8 @@ the assessment. It is a mandatory deliverable.
 
 | Tool | Model / mode | Dates used | Export file(s) |
 |---|---|---|---|
-| OpenCode | DeepSeek V4.1 Flash | 2026-12-10 → 2026-12-13 | `<files>` |
-| `<tool>` | `<model>` | `<dates>` | `<file or share link>` |
+| OpenCode | DeepSeek V4.1 Flash | 2026-12-10 → present | `2026-12-10-planning-and-architecture.json`; later sessions pending export |
+| _Add tool_ | _model_ | _dates_ | _file or share link_ |
 
 ---
 
@@ -64,8 +64,8 @@ Use a date and a short topic. One file per top-level session.
 
 | # | File | Tool | Date | Topic | Redactions |
 |---|---|---|---|---|---|
-| 1 | `2026-12-10-planning-and-architecture.json` | OpenCode | 2026-12-10 | Audit, research, architecture, docs | `<none / paths>` |
-| 2 | `<file>` | `<tool>` | `<date>` | `<topic>` | `<...>` |
+| 1 | `2026-12-10-planning-and-architecture.json` | OpenCode | 2026-12-10 | Audit, research, architecture, docs | None recorded |
+| 2 | _pending_ | OpenCode | 2026-12-11 → | Auth, events, bookings, frontend, verification | _to record_ |
 
 ---
 
@@ -97,9 +97,9 @@ python3 -m json.tool prompts/2026-12-10-planning-and-architecture.json > /dev/nu
 
 Checklist:
 
-- [ ] Every AI session used on the assessment is present.
-- [ ] Files are non-empty and parse.
-- [ ] The index matches the files.
+- [x] The planning session is exported.
+- [ ] Every later AI session used on the assessment is exported before submission.
+- [x] Exported files are non-empty and parse.
+- [ ] The index matches the final file set.
 - [ ] No secrets or personal data remain.
-- [ ] No summaries or edits.
-- [ ] The planning session (this one) is exported before submission.
+- [x] No summaries or edits in exported transcripts.

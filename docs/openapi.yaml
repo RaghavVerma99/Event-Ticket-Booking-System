@@ -58,6 +58,8 @@ paths:
                 $ref: '#/components/schemas/AuthResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '409':
           $ref: '#/components/responses/Conflict'
         '429':
@@ -91,6 +93,8 @@ paths:
                 $ref: '#/components/schemas/AuthResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -191,6 +195,8 @@ paths:
                 $ref: '#/components/schemas/Event'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -283,6 +289,8 @@ paths:
                 $ref: '#/components/schemas/Event'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -335,6 +343,8 @@ paths:
                 $ref: '#/components/schemas/Booking'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -369,6 +379,8 @@ paths:
                 $ref: '#/components/schemas/Event'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -543,7 +555,7 @@ components:
       description: Case-insensitive substring on the venue.
       schema:
         type: string
-        maxLength: 100
+        maxLength: 160
     Category:
       name: category
       in: query
@@ -966,6 +978,7 @@ components:
         tickets:
           type: integer
           minimum: 1
+          maximum: 1000000
 
     AddSeatsRequest:
       type: object
@@ -985,7 +998,8 @@ components:
           enum: [ok, degraded]
         db:
           type: string
-          enum: [up, down]
+          enum: [up, down, skipped]
+          description: `skipped` when the process has no database dependency wired (for example an app factory used without a DB).
         uptime:
           type: number
         version:

@@ -32,7 +32,7 @@
 | M0 | Foundation | 3 h | — | Repo, Node pin, Docker Postgres, env validation, Express app factory, `/api/health`, lint/typecheck/test scripts, CI skeleton, first deploy smoke test |
 | M1 | Auth slice | 4 h | M0 | Register, login, logout, me, JWT cookie + Bearer, RBAC middleware, admin seed, integration tests |
 | M2 | Events slice | 5 h | M1 | Create/update/soft-delete, upcoming list, detail, multi-filter search, duplicate-code handling, tests |
-| M3 | Booking slice | 5 h | M2 | Book, my bookings, cancel, add seats, price snapshot, row-lock transaction, no-oversell concurrency test |
+| M3 | Booking slice | 5 h | M2 | Book, my bookings, cancel, add seats, price snapshot, atomic transaction, no-oversell concurrency test |
 | M4 | Attendee SPA | 7 h | M3 | Register/login, event dashboard, search/filter, booking dialog, my bookings, states, responsive shell |
 | M5 | Admin SPA | 3 h | M4 | Admin route guard, event table, create/edit/delete forms, add-seats action |
 | M6 | Quality pass | 3 h | M5 | Playwright critical paths, a11y pass, empty/error polish, mobile check, performance sanity |
@@ -230,7 +230,7 @@ sequence:
 51. `test: forbid cancelling another user's booking`
 52. `test: reject double cancellation`
 53. `test: concurrent bookings never oversell`
-54. `refactor: extract row-lock helper`
+54. `refactor: extract booking transaction helper`
 55. `test: admin adds seats and attendees cannot`
 56. `feat: implement add-seats with rbac`
 

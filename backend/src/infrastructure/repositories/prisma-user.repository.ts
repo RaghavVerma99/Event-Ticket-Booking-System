@@ -2,12 +2,25 @@ import type { PrismaClient } from "../../generated/prisma/client.js";
 import type { Role, UserRecord, UserRepository } from "../../application/ports.js";
 import { ConflictError } from "../../domain/errors.js";
 
-function mapUser(u: { id: string; name: string; email: string; passwordHash: string; role: "USER" | "ADMIN"; createdAt: Date; updatedAt: Date }): UserRecord {
+function mapUser(u: {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  role: "USER" | "ADMIN";
+  createdAt: Date;
+  updatedAt: Date;
+}): UserRecord {
   return { ...u, role: u.role as Role };
 }
 
 function isPrismaUniqueError(err: unknown): boolean {
-  return typeof err === "object" && err !== null && "code" in err && (err as { code?: unknown }).code === "P2002";
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    (err as { code?: unknown }).code === "P2002"
+  );
 }
 
 export class PrismaUserRepository implements UserRepository {

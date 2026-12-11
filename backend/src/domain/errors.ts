@@ -17,6 +17,7 @@ export type ErrorCode =
   | "TICKETS_EXCEED_AVAILABILITY"
   | "BOOKING_ALREADY_CANCELLED"
   | "RATE_LIMITED"
+  | "PAYLOAD_TOO_LARGE"
   | "INTERNAL_ERROR"
   | "SERVICE_UNAVAILABLE";
 
@@ -39,7 +40,13 @@ export class ValidationError extends AppError {
 }
 
 export class UnauthorizedError extends AppError {
-  constructor(code: Extract<ErrorCode, "UNAUTHENTICATED" | "INVALID_TOKEN" | "INVALID_CREDENTIALS"> = "UNAUTHENTICATED", message = "Authentication is required.") {
+  constructor(
+    code: Extract<
+      ErrorCode,
+      "UNAUTHENTICATED" | "INVALID_TOKEN" | "INVALID_CREDENTIALS"
+    > = "UNAUTHENTICATED",
+    message = "Authentication is required.",
+  ) {
     super(code, message, 401);
   }
 }
@@ -51,7 +58,10 @@ export class ForbiddenError extends AppError {
 }
 
 export class NotFoundError extends AppError {
-  constructor(code: Extract<ErrorCode, "NOT_FOUND" | "EVENT_NOT_FOUND" | "BOOKING_NOT_FOUND">, message: string) {
+  constructor(
+    code: Extract<ErrorCode, "NOT_FOUND" | "EVENT_NOT_FOUND" | "BOOKING_NOT_FOUND">,
+    message: string,
+  ) {
     super(code, message, 404);
   }
 }

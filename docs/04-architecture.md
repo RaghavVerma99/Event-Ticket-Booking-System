@@ -9,7 +9,7 @@
 
 | Goal | How the architecture supports it |
 |---|---|
-| Correct booking under concurrency | Explicit transaction boundary + row lock in the booking service |
+| Correct booking under concurrency | Atomic conditional seat decrement in a transaction |
 | Business rules independent of frameworks | Domain/application layers import no Express, Prisma, or React |
 | Fast TDD loop | App factory separated from `listen`; repositories replaceable; pure domain functions |
 | Clear failure modes | Typed `AppError` hierarchy mapped to one HTTP error envelope |
@@ -301,18 +301,12 @@ sequenceDiagram
   R->>R: authenticate + Zod (integer >= 1)
   R->>S: book(userId, eventId, tickets)
   S->>DB: BEGIN
-  S->>DB: SELECT * FROM events WHERE id=$1 FOR UPDATE
-  alt not found / deleted
-    S-->>R: NotFound(EVENT_NOT_FOUND)
-    R-->>C: 404
-  else startsAt <= now()
-    S-->>R: Conflict(EVENT_STARTED)
-    R-->>C: 409
-  else seatsAvailable < tickets
-    S-->>R: Conflict(TICKETS_EXCEED_AVAILABILITY, details)
-    R-->>C: 409
+  S->>DB: UPDATE events SET seatsAvailable=seatsAvailable-$tickets WHERE id=$1 AND deletedAt IS NULL AND startsAt>now AND seatsAvailable>=$tickets
+  alt update count == 0
+    S->>DB: SELECT event by id
+    S-->>R: 404/409 (EVENT_NOT_FOUND / EVENT_STARTED / SOLD_OUT / TICKETS_EXCEED_AVAILABILITY)
+    R-->>C: mapped error
   else valid
-    S->>DB: UPDATE events SET seatsAvailable = seatsAvailable - $tickets
     S->>DB: INSERT booking (unitPrice snapshot, totalPrice, CONFIRMED)
     S->>DB: COMMIT
     S-->>R: booking
@@ -320,20 +314,20 @@ sequenceDiagram
   end
 ```
 
-**Why the row lock:** two concurrent requests for the last seat both read
-`seatsAvailable = 1` under a naive read-then-write. The second write then
-overwrites the first, overselling. `FOR UPDATE` serialises the check-and-decrement
-per event. The conditional update is an equivalent alternative; the explicit lock
-was chosen because it allows clear, differentiated errors.
+**Why the atomic conditional update:** two concurrent requests for the last seat
+must not both succeed. The single conditional `UPDATE ... WHERE seatsAvailable >= tickets`
+makes the check-and-decrement atomic in PostgreSQL. A zero update count means the
+request lost the race or the event is invalid; the service then reads the row to
+return a precise error.
 
 **Transaction rules**
 
 - Keep the transaction short: no hashing, no network calls, no logging I/O.
 - Never call `listen` or the HTTP layer from inside a transaction.
-- Use one consistent lock order (booking → event for cancellation; event only for
-  booking/add-seats) to avoid deadlocks.
-- Set a transaction timeout (e.g. 5 s) and map timeouts to `503`/`409` with a
-  retryable message.
+- Use guarded transitions (`UPDATE ... WHERE status=CONFIRMED` /
+  `WHERE seatsAvailable >= tickets`) as the concurrency invariant.
+- Retry transient transaction conflicts (`P2034`/`P2028`) a small bounded number
+  of times; map exhausted retries to a retryable error.
 
 ### Cancellation transaction
 
@@ -345,7 +339,7 @@ sequenceDiagram
   participant DB as PostgreSQL
   C->>S: POST /api/bookings/:id/cancel
   S->>DB: BEGIN
-  S->>DB: SELECT booking FOR UPDATE
+  S->>DB: SELECT booking by id
   alt not found
     S-->>C: 404 BOOKING_NOT_FOUND
   else owner mismatch
@@ -355,11 +349,14 @@ sequenceDiagram
   else event already started
     S-->>C: 409 EVENT_STARTED
   else valid
-    S->>DB: SELECT event FOR UPDATE
-    S->>DB: UPDATE booking SET status=CANCELLED, cancelledAt=now()
-    S->>DB: UPDATE event SET seatsAvailable = seatsAvailable + tickets
-    S->>DB: COMMIT
-    S-->>C: 200 cancelled booking
+    S->>DB: UPDATE booking SET status=CANCELLED, cancelledAt=now() WHERE id=$1 AND status=CONFIRMED
+    alt update count == 0
+      S-->>C: 409 BOOKING_ALREADY_CANCELLED
+    else
+      S->>DB: UPDATE event SET seatsAvailable = seatsAvailable + tickets
+      S->>DB: COMMIT
+      S-->>C: 200 cancelled booking
+    end
   end
 ```
 
@@ -425,10 +422,11 @@ One envelope, one mapper:
 | Body too large | 413 | `PAYLOAD_TOO_LARGE` |
 | Rate limited | 429 | `RATE_LIMITED` |
 | Unexpected | 500 | `INTERNAL_ERROR` (message never leaks internals) |
+| Transaction contention | 503 | `SERVICE_UNAVAILABLE` after bounded retries |
 
-Prisma mapping: `P2002` → conflict (field-specific), `P2025` → not found,
-`P2003` → conflict, timeout → 503. Unknown errors are logged with the request ID
-and returned as a generic 500.
+Prisma mapping: `P2002` → 409 (`EMAIL_TAKEN` / `EVENT_CODE_TAKEN`);
+`P2034`/`P2028` are retried and then mapped to 503. Unknown errors are logged with
+the request ID and returned as a generic 500.
 
 ---
 

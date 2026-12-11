@@ -1,5 +1,8 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { defineConfig } from "prisma/config";
+
+// Support both a repository-root .env and a backend-local .env. Later files win.
+dotenv.config({ path: ["../.env", ".env"], quiet: true });
 
 const url =
   process.env.DIRECT_DATABASE_URL ??

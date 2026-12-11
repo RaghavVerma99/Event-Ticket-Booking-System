@@ -10,14 +10,18 @@ export function requireTrustedOrigin(req: Request, _res: Response, next: NextFun
     return;
   }
 
-  const hasBearer = typeof req.headers.authorization === "string" && req.headers.authorization.startsWith("Bearer ");
+  const hasBearer =
+    typeof req.headers.authorization === "string" &&
+    req.headers.authorization.startsWith("Bearer ");
   if (hasBearer) {
     next();
     return;
   }
 
   const origin = req.headers.origin;
-  const allowed = env.CORS_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean);
+  const allowed = env.CORS_ORIGIN.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (origin) {
     if (allowed.includes(origin)) {
       next();

@@ -24,12 +24,23 @@ describe("App", () => {
   });
 
   it("renders events page and empty state", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input);
-      if (url.includes("/api/auth/me")) return new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "no" } }), { status: 401, headers: { "Content-Type": "application/json" } });
-      if (url.includes("/api/events/search")) return new Response(JSON.stringify([]), { status: 200, headers: { "Content-Type": "application/json" } });
-      return new Response("not found", { status: 404 });
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/auth/me"))
+          return new Response(
+            JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "no" } }),
+            { status: 401, headers: { "Content-Type": "application/json" } },
+          );
+        if (url.includes("/api/events/search"))
+          return new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        return new Response("not found", { status: 404 });
+      }),
+    );
 
     renderApp("/");
     expect(await screen.findByText("Upcoming events")).toBeInTheDocument();
@@ -37,12 +48,23 @@ describe("App", () => {
   });
 
   it("renders login page", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input);
-      if (url.includes("/api/auth/me")) return new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "no" } }), { status: 401, headers: { "Content-Type": "application/json" } });
-      if (url.includes("/api/events/search")) return new Response(JSON.stringify([]), { status: 200, headers: { "Content-Type": "application/json" } });
-      return new Response("not found", { status: 404 });
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/auth/me"))
+          return new Response(
+            JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "no" } }),
+            { status: 401, headers: { "Content-Type": "application/json" } },
+          );
+        if (url.includes("/api/events/search"))
+          return new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        return new Response("not found", { status: 404 });
+      }),
+    );
 
     renderApp("/login");
     expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();

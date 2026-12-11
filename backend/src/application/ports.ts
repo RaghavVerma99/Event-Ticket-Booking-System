@@ -60,8 +60,12 @@ export type EventCreateInput = {
 
 export type EventUpdateInput = Partial<EventCreateInput>;
 
+export type EventSortField = "startsAt" | "price" | "name";
+export type SortOrder = "asc" | "desc";
+
 export type EventSearchInput = {
   q?: string;
+  name?: string;
   venue?: string;
   category?: string;
   from?: Date;
@@ -70,6 +74,8 @@ export type EventSearchInput = {
   maxPrice?: number;
   page: number;
   limit: number;
+  sort?: EventSortField;
+  order?: SortOrder;
 };
 
 export interface EventRepository {
@@ -78,7 +84,12 @@ export interface EventRepository {
   softDelete(id: string): Promise<boolean>;
   findById(id: string, opts?: { includeDeleted?: boolean }): Promise<EventRecord | null>;
   findByCode(code: string): Promise<EventRecord | null>;
-  listUpcoming(page: number, limit: number): Promise<{ items: EventRecord[]; total: number }>;
+  listUpcoming(input: {
+    page: number;
+    limit: number;
+    sort?: EventSortField;
+    order?: SortOrder;
+  }): Promise<{ items: EventRecord[]; total: number }>;
   search(input: EventSearchInput): Promise<{ items: EventRecord[]; total: number }>;
 }
 
@@ -106,7 +117,12 @@ export type BookingRecord = {
 };
 
 export interface BookingRepository {
-  book(input: { eventId: string; userId: string; tickets: number; now: Date }): Promise<BookingRecord>;
+  book(input: {
+    eventId: string;
+    userId: string;
+    tickets: number;
+    now: Date;
+  }): Promise<BookingRecord>;
   cancel(input: { bookingId: string; userId: string; now: Date }): Promise<BookingRecord>;
   listByUser(userId: string): Promise<BookingRecord[]>;
   addSeats(input: { eventId: string; seats: number }): Promise<EventRecord>;

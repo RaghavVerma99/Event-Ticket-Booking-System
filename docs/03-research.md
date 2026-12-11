@@ -198,20 +198,19 @@ Three approaches were considered:
 |---|---|---|---|
 | Read seats → check → write | Fails under concurrency (lost update) | Low | Rejected |
 | Atomic conditional `UPDATE ... WHERE seatsAvailable >= n` | Correct | Low–medium | Good, but error diagnosis is coarse |
-| `SELECT ... FOR UPDATE` row lock + checks + update in one transaction | Correct, clear errors, serialises per event | Medium | **Chosen** |
+| Atomic conditional `UPDATE ... WHERE seatsAvailable >= n` in a transaction | Correct, ORM-only, clear invariant | Low–medium | **Chosen** |
+| `SELECT ... FOR UPDATE` row lock + checks + update in one transaction | Correct, clear errors, serialises per event | Medium | Viable alternative |
 | Optimistic version column + retry | Correct | Medium–high | Rejected for MVP; unnecessary retry loop |
 
 The chosen transaction:
 
 1. `BEGIN`
-2. `SELECT event FOR UPDATE`
-3. Check deleted, start time, availability.
-4. `UPDATE seatsAvailable = seatsAvailable - tickets`
-5. `INSERT booking` with price snapshot.
-6. `COMMIT`
+2. Atomically decrement seats: `UPDATE events SET seatsAvailable = seatsAvailable - tickets WHERE id=? AND deletedAt IS NULL AND startsAt > now AND seatsAvailable >= tickets`
+3. If no row changed, read the event and return a precise 404/409 reason.
+4. `INSERT booking` with price snapshot.
+5. `COMMIT`
 
-Cancellation follows the same pattern: lock booking (and event), verify owner and
-status and start time, mark cancelled, increment seats, commit.
+Cancellation follows the same guarded-transaction pattern: verify ownership/status/start time, conditionally mark cancelled, increment seats, commit.
 
 A concurrency test fires N parallel booking requests and asserts:
 

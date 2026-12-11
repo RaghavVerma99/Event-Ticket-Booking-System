@@ -9,7 +9,7 @@ function cookieOptions() {
     sameSite: "lax" as const,
     secure: env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 1000,
+    maxAge: env.JWT_EXPIRES_MS,
   };
 }
 

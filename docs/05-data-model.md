@@ -299,13 +299,14 @@ to show awareness of the query plan.
 | Create event | Single insert + unique constraint | None |
 | Update event | Read + update; unique constraint handles races | None |
 | Add seats | Atomic `UPDATE ... SET seatsAvailable = seatsAvailable + n` | Row update lock |
-| Book | `BEGIN; SELECT event FOR UPDATE; check; UPDATE seats; INSERT booking; COMMIT` | Event row lock |
-| Cancel | `BEGIN; SELECT booking FOR UPDATE; check; SELECT event FOR UPDATE; UPDATE booking; UPDATE event; COMMIT` | Booking then event |
-| Delete event | Atomic `UPDATE ... SET deletedAt = now()` | Row update lock |
+| Book | `BEGIN; conditional UPDATE event WHERE seatsAvailable>=tickets AND startsAt>now; INSERT booking; COMMIT` | Atomic conditional update |
+| Cancel | `BEGIN; verify booking; conditional UPDATE booking CONFIRMED->CANCELLED; UPDATE event seats+; COMMIT` | Guarded status transition |
+| Delete event | Atomic `UPDATE ... SET deletedAt = now() WHERE deletedAt IS NULL` | Row update lock |
 
-**Isolation:** default `READ COMMITTED` plus explicit row locks is sufficient.
-The lock serialises the read-check-write sequence; no `SERIALIZABLE` retries are
-needed. Lock ordering is fixed to prevent deadlocks.
+**Isolation:** default `READ COMMITTED` with atomic conditional updates is sufficient.
+The conditional decrement is the no-oversell invariant; the service reads the event
+after a zero-count update to return a precise 404/409 error. Transient transaction
+conflicts (`P2034`/`P2028`) are retried a small bounded number of times.
 
 **Idempotency:** cancellation is **not** idempotent by design — a second attempt
 returns `409 BOOKING_ALREADY_CANCELLED`, proving the rule (BR-10). Booking is not
@@ -394,7 +395,7 @@ Seed data is for local/demo only. Production should run with
 
 - Demo scale: thousands of events, tens of thousands of bookings — PostgreSQL
   handles this comfortably with the indexes above.
-- The booking row lock is per event, so contention is naturally partitioned.
+- Booking contention is naturally partitioned per event row.
 - Hot events with thousands of concurrent buyers would need a queue or
   atomic counter with retry/backoff; documented, not built.
 - Offset pagination degrades at high page numbers; keyset pagination is the

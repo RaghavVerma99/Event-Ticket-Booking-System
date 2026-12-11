@@ -24,26 +24,65 @@ describe.runIf(canRun)("Bookings DB integration", () => {
     tokenService: tokens,
   });
 
-  beforeAll(async () => { await prisma.$connect(); });
+  beforeAll(async () => {
+    await prisma.$connect();
+  });
   beforeEach(async () => {
     await prisma.booking.deleteMany();
     await prisma.event.deleteMany();
     await prisma.user.deleteMany();
   });
-  afterAll(async () => { await prisma.$disconnect(); });
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
 
   it("never oversells under concurrent bookings", async () => {
-    const admin = await prisma.user.create({ data: { name: "Admin", email: "admin@example.com", passwordHash: await hasher.hash("Password123!"), role: "ADMIN" } });
-    const event = await prisma.event.create({ data: { code: "CONF-1", name: "Conf", venue: "Hall", category: "conf", startsAt: new Date("2027-01-01T00:00:00Z"), price: 100, seatsAvailable: 5 } });
+    await prisma.user.create({
+      data: {
+        name: "Admin",
+        email: "admin@example.com",
+        passwordHash: await hasher.hash("Password123!"),
+        role: "ADMIN",
+      },
+    });
+    const event = await prisma.event.create({
+      data: {
+        code: "CONF-1",
+        name: "Conf",
+        venue: "Hall",
+        category: "conf",
+        startsAt: new Date("2027-01-01T00:00:00Z"),
+        price: 100,
+        seatsAvailable: 5,
+      },
+    });
 
-    const users = await Promise.all(Array.from({ length: 12 }, async (_, i) =>
-      prisma.user.create({ data: { name: `U${i}`, email: `u${i}@example.com`, passwordHash: await hasher.hash("Password123!"), role: "USER" } })
-    ));
-    const userTokens = await Promise.all(users.map((u: { id: string; email: string }) => tokens.sign({ sub: u.id, role: "USER", email: u.email })));
+    const users = await Promise.all(
+      Array.from({ length: 12 }, async (_, i) =>
+        prisma.user.create({
+          data: {
+            name: `U${i}`,
+            email: `u${i}@example.com`,
+            passwordHash: await hasher.hash("Password123!"),
+            role: "USER",
+          },
+        }),
+      ),
+    );
+    const userTokens = await Promise.all(
+      users.map((u: { id: string; email: string }) =>
+        tokens.sign({ sub: u.id, role: "USER", email: u.email }),
+      ),
+    );
 
-    const results = await Promise.all(userTokens.map((t: string) =>
-      request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${t}`).send({ tickets: 1 })
-    ));
+    const results = await Promise.all(
+      userTokens.map((t: string) =>
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set("Authorization", `Bearer ${t}`)
+          .send({ tickets: 1 }),
+      ),
+    );
 
     const success = results.filter((r: { status: number }) => r.status === 201).length;
     const conflicts = results.filter((r: { status: number }) => r.status === 409).length;

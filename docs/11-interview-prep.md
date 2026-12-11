@@ -1,5 +1,9 @@
 # 11 — Interview Preparation
 
+> **Status:** Draft script. At demo time, only claim what is actually live. The
+> Playwright suite, enforced coverage thresholds, and public deployment are still
+> pending; the wording below assumes they are complete.
+
 The interview is tailored to your resume, projects, and basics. This document
 turns the build into a clear narrative and prepares answers for the questions a
 craft-focused interviewer is likely to ask.
@@ -89,8 +93,8 @@ craft-focused interviewer is likely to ask.
 
 **Why PostgreSQL and not SQLite?**
 > The domain is relational and concurrency-sensitive. PostgreSQL gives me real
-> constraints, `timestamptz`, and row locks, so I can prove no-oversell rather than
-> hope for it. SQLite would weaken that story.
+> constraints, `timestamptz`, and transactional conditional updates, so I can prove
+> no-oversell rather than hope for it. SQLite would weaken that story.
 
 **Why soft delete?**
 > Deleting an event with bookings would either orphan or destroy history. Soft
@@ -101,28 +105,36 @@ craft-focused interviewer is likely to ask.
 
 **Walk me through a booking request.**
 > Auth middleware resolves the user, Zod validates `tickets` as an integer ≥ 1,
-> the service opens a transaction, selects the event `FOR UPDATE`, checks deleted/
-> started/availability, decrements seats, inserts the booking with a price
-> snapshot, and commits. Errors roll back with no partial writes.
+> the service opens a transaction and runs one conditional `UPDATE` that decrements
+> seats only when the event is not deleted, has not started, and has enough seats.
+> If zero rows change, it reads the event to return a precise 404/409. Otherwise it
+> inserts the booking with a price snapshot and commits. Errors roll back with no
+> partial writes.
 
 **How do you prevent overselling?**
-> The row lock serialises the check-and-decrement per event. A naive read-then-write
-> loses updates. I also have a DB check `seatsAvailable >= 0` as a backstop and a
-> 20-request integration test that asserts successes × tickets + remaining seats =
-> initial seats.
+> A single conditional `UPDATE ... WHERE seatsAvailable >= tickets` makes the
+> check-and-decrement atomic per event. A naive read-then-write loses updates. I
+> also have a DB check `seatsAvailable >= 0` as a backstop and a 20-request
+> integration test that asserts successes × tickets + remaining seats = initial
+> seats.
 
-**Why not an atomic conditional UPDATE?**
-> It is correct and simpler, but it collapses "not found", "started", and "sold
-> out" into "zero rows updated". The explicit lock lets me return precise errors.
-> I would switch if contention became the bottleneck.
+**How do you return precise errors with a conditional UPDATE?**
+> A zero-row update means the guard failed; I then read the event and distinguish
+> "not found/deleted", "started", "sold out", and "not enough seats". That keeps
+> the concurrency invariant in one statement and still returns specific errors. If
+> the transaction conflicts, Prisma raises `P2034`, which I retry a bounded number
+> of times.
 
 **How do you avoid deadlocks?**
-> Fixed lock order: booking locks only the event; cancellation locks the booking
-> then the event. No path takes them in the opposite order.
+> Mutations use guarded single-row updates rather than long read-then-write
+> sequences. Cancellation touches the booking and then the event, always in that
+> order, and transient `P2034`/`P2028` conflicts are retried a bounded number of
+> times.
 
 **What about two simultaneous cancellations?**
-> The booking row lock plus the `CONFIRMED` check means exactly one wins; the other
-> sees `CANCELLED` and gets `409`. Seats are returned once.
+> The guarded transition `UPDATE booking ... WHERE status = 'CONFIRMED'` means
+> exactly one request changes the row; the other sees zero rows and gets `409`.
+> Seats are returned once, in the same transaction.
 
 **Why snapshot the price?**
 > The booking is a financial record. If an admin changes the event price, past
@@ -177,7 +189,7 @@ craft-focused interviewer is likely to ask.
 ### Testing
 
 **Why real PostgreSQL in integration tests?**
-> The contract includes constraints, transactions, and row locks. Mocking the DB
+> The contract includes constraints, transactions, and atomic conditional updates. Mocking the DB
 > would hide exactly the bugs that matter. I run migrations and truncate between
 > tests.
 
@@ -237,8 +249,8 @@ craft-focused interviewer is likely to ask.
 
 **How would you scale to 1M users?**
 > Keyset pagination, trigram indexes, read replicas for search, a queue for hot
-> events, and possibly an atomic counter with retries. The current row lock is
-> per-event, so contention is partitioned. I would measure before adding
+> events, and possibly a queue or sharded counter. The current conditional update
+> is per-event row, so contention is partitioned. I would measure before adding
 > infrastructure.
 
 ### Process and AI

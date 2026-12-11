@@ -10,7 +10,9 @@ export type AuthenticatedRequest = Request & {
 export function createAuthenticate(tokens: TokenService, users: UserRepository) {
   return async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
-    const bearer = header?.startsWith("Bearer ") ? header.slice("Bearer ".length).trim() : undefined;
+    const bearer = header?.startsWith("Bearer ")
+      ? header.slice("Bearer ".length).trim()
+      : undefined;
     const cookieToken = (req.cookies as Record<string, unknown> | undefined)?.[env.COOKIE_NAME];
     const token = bearer || (typeof cookieToken === "string" ? cookieToken : undefined);
 
@@ -26,7 +28,13 @@ export function createAuthenticate(tokens: TokenService, users: UserRepository) 
         next(new UnauthorizedError("INVALID_TOKEN", "Invalid authentication token."));
         return;
       }
-      req.user = { id: user.id, role: user.role, email: user.email, name: user.name, createdAt: user.createdAt };
+      req.user = {
+        id: user.id,
+        role: user.role,
+        email: user.email,
+        name: user.name,
+        createdAt: user.createdAt,
+      };
       next();
     } catch {
       next(new UnauthorizedError("INVALID_TOKEN", "Invalid or expired authentication token."));

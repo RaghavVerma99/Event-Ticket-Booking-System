@@ -2,16 +2,17 @@
 
 > Full-stack TDD kata built for the **Incubyte Software Craftsperson Apprenticeship** assessment.
 
-**Status:** Architecture and delivery blueprint complete; application implementation is the next step.
+**Status:** Full-stack implementation complete and verified locally. Playwright E2E,
+live deployment, screenshots, and the final submission test report are still pending.
 See [`BLUEPRINT.md`](BLUEPRINT.md) for the one-page master plan and [`docs/`](docs/) for the full set.
 
 | | |
 |---|---|
 | **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed) |
 | **Stack** | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18 |
-| **Frontend** | React 19 + Vite 8 + Tailwind CSS 4 + React Router 8 + TanStack Query 5 |
-| **Testing** | Vitest 5 + Supertest 7 + React Testing Library + MSW 3 + Playwright 1.65 |
-| **Delivery** | GitHub Actions CI → Vercel (SPA) + Render (API) + Neon (Postgres) |
+| **Frontend** | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5 |
+| **Testing** | Vitest 3 + Supertest 7 + React Testing Library + MSW 2 + Playwright 1.56 |
+| **Delivery** | GitHub Actions CI; Vercel + Render + Neon deployment target documented |
 
 > **Live demo:** _to be added after deployment_
 > **Test report:** [`docs/test-report.md`](docs/test-report.md)
@@ -45,8 +46,9 @@ booking, and cancellation.
   database constraints as a final backstop.
 - Booking is transactional and concurrency-safe: two simultaneous requests can
   never oversell an event.
-- Every AI-assisted commit carries a co-author trailer, and every AI session is
-  preserved verbatim in [`prompts/`](prompts/).
+- Every AI-assisted commit carries a co-author trailer. Session exports are kept
+  verbatim in [`prompts/`](prompts/); the planning session is exported and the
+  remaining sessions are exported before submission.
 
 ---
 
@@ -77,7 +79,7 @@ Detailed diagrams, request flows, and component boundaries are in
 
 ---
 
-## 3. Target repository layout
+## 3. Repository layout
 
 ```text
 .
@@ -127,7 +129,7 @@ Detailed diagrams, request flows, and component boundaries are in
 
 ---
 
-## 4. Quick start (target state)
+## 4. Quick start
 
 ### Prerequisites
 
@@ -144,6 +146,10 @@ cd event-ticket-booking
 cp .env.example .env
 # edit .env: generate JWT_SECRET, set admin credentials
 ```
+
+Both the API scripts and Vite read this repository-root `.env` (only `VITE_*`
+values are exposed to the browser). A `backend/.env` overrides the root file for
+the API if you prefer app-local configuration.
 
 Generate a strong local secret:
 
@@ -210,7 +216,7 @@ The seed script reads these from `.env`:
 | frontend | `npm run dev` / `build` / `preview` | Vite dev server / static build / preview |
 | frontend | `npm run lint` / `format:check` / `typecheck` | Quality gates |
 | frontend | `npm run test` / `test:coverage` | Vitest + RTL |
-| frontend | `npm run test:e2e` | Playwright journeys |
+| frontend | `npm run test:e2e` | Playwright journeys (suite pending M6) |
 
 ## 5. Environment variables
 
@@ -230,8 +236,8 @@ The seed script reads these from `.env`:
 | `DEMO_USER_EMAIL` | seed | `user@example.com` | Demo attendee (local only) |
 | `DEMO_USER_PASSWORD` | seed | `Password123!` | Demo attendee (local only) |
 | `SEED_DEMO_DATA` | no | `true` | Set `false` in production |
-| `RATE_LIMIT_AUTH_MAX` | no | `10` | Auth attempts per 15 min per IP |
-| `LOG_LEVEL` | no | `info` | pino level |
+| `LOG_LEVEL` | no | `info` | pino level; access/error logs are disabled in tests |
+| `VITE_API_URL` | no | empty | API origin without `/api`; empty uses same-origin |
 
 Secrets live in `.env` locally and in the platform secret store in production.
 `.env` is git-ignored; `.env.example` contains placeholders only.
@@ -289,21 +295,22 @@ cd frontend
 npm run test               # Vitest + RTL + MSW
 npm run test:coverage
 
-# End-to-end
-npm run test:e2e           # Playwright
+# End-to-end (Playwright suite pending M6)
+npm run test:e2e
 ```
 
-Quality gates in CI:
+Quality gates in CI today:
 
 - ESLint + Prettier clean
 - `tsc --noEmit` clean in both apps
-- Backend coverage ≥ 80% lines/branches (domain ≥ 90%)
-- Frontend coverage ≥ 70%
-- All integration tests green against PostgreSQL 18
-- Playwright critical-path suite green
+- Backend unit and integration tests green against PostgreSQL 18
+- Frontend Vitest tests green
+- Coverage reports generated and uploaded as CI artifacts
 - Production builds succeed
 
-The test matrix maps every business rule to at least one automated test. See
+Coverage thresholds, the Playwright critical-path suite, and the populated test
+report are tracked as remaining M6/M7 work. The test matrix maps every business
+rule to at least one automated test. See
 [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md).
 
 ---
@@ -352,8 +359,16 @@ used, with exact product names._
 reviewed; no code was copied from other repositories; secrets and personal data
 were never sent to a model; AI co-authorship is recorded in commit trailers.
 
-**Reflection:** _to be written at the end of the build — what AI accelerated, where
-it was wrong, and how the workflow would change next time._
+**Reflection:** AI was fastest at decomposing the brief, drafting structure and
+docs, and generating test skeletons. It was wrong on framework-specific details:
+the first booking implementation used raw-SQL row locks and failed at runtime,
+Express 5's `req.query` getter broke a naive mutation, and Prisma's `contains`
+treated `%`/`_` as wildcards until the repository escaped them. A docs pass also
+claimed E2E and coverage gates before those assets existed. Test-first work made
+those mistakes visible: the concurrency, query-coercion, and wildcard regressions
+each have a failing test behind the fix. Next time I would export prompts daily,
+add E2E earlier, and keep implemented-versus-planned claims explicit. The full
+reflection is in [`docs/10-ai-usage.md`](docs/10-ai-usage.md).
 
 Full, unedited session exports live in [`prompts/`](prompts/). They are not
 summarised or rewritten, as required by the assessment.

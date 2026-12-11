@@ -1,7 +1,10 @@
 # Test Report
 
-> **Template.** Replace every `<...>` with real output after a full run. Do not
-> submit invented numbers. Link the CI run and attach the coverage artifacts.
+> **Status: local verification run, not a CI artifact.** The numbers below were
+> produced on 2026-12-11 from the working tree (HEAD `7fe8855` plus the Phase A
+> fixes). E2E is not implemented yet, so it is reported as pending rather than
+> assumed passing. Re-run the commands in §4 and update this file after the
+> Phase A commit and any CI run.
 
 ---
 
@@ -9,15 +12,15 @@
 
 | Field | Value |
 |---|---|
-| Date | `<YYYY-MM-DD HH:MM TZ>` |
-| Commit | `<sha>` |
+| Date | `2026-12-11 14:00 IST` |
+| Commit | `7fe8855` + uncommitted Phase A changes (working tree) |
 | Branch | `main` |
-| Environment | `<local Docker / GitHub Actions>` |
-| Node.js | `24.24.0` |
+| Environment | Local PostgreSQL 18.7 at `127.0.0.1:55432` (`/tmp/opencode/pgdata`) |
+| Node.js | `v22.22.1` |
 | PostgreSQL | `18.7` |
-| npm | `11.x` |
-| OS | `<Ubuntu 24.04 / ...>` |
-| CI run | `<URL>` |
+| npm | `9.2.0` |
+| OS | `Ubuntu 26.04.1 LTS` (x86_64) |
+| CI run | Not yet run for these changes |
 
 ---
 
@@ -25,28 +28,38 @@
 
 | Suite | Total | Passed | Failed | Skipped | Duration |
 |---|---:|---:|---:|---:|---:|
-| Backend unit | `<n>` | `<n>` | `<n>` | `<n>` | `<s>` |
-| Backend integration | `<n>` | `<n>` | `<n>` | `<n>` | `<s>` |
-| Frontend (RTL + MSW) | `<n>` | `<n>` | `<n>` | `<n>` | `<s>` |
-| E2E (Playwright) | `<n>` | `<n>` | `<n>` | `<n>` | `<s>` |
-| **Total** | `<n>` | `<n>` | `<n>` | `<n>` | `<s>` |
+| Backend unit | 20 | 20 | 0 | 0 | 0.05 s |
+| Backend integration (real PostgreSQL) | 25 | 25 | 0 | 0 | 2.12 s |
+| Frontend (Vitest + RTL) | 2 | 2 | 0 | 0 | 0.63 s |
+| E2E (Playwright) | 0 | 0 | 0 | — | not implemented |
+| **Total implemented** | **47** | **47** | **0** | **0** | **~2.8 s** |
 
-**Result:** `<PASS / FAIL>` — `<one-line note>`
+**Result:** PASS for the implemented suites — backend unit, real-PostgreSQL
+integration, and the frontend smoke test. The combined backend run (`npm test`)
+reports 11 files / 45 tests passing.
 
 ---
 
 ## 3. Coverage
 
-| Scope | Lines | Branches | Functions | Threshold | Status |
+Backend coverage was generated with `npm run test:coverage`; frontend coverage
+with `npm run test:coverage`.
+
+| Scope | Lines | Branches | Functions | Target | Status |
 |---|---:|---:|---:|---:|---|
-| Backend overall | `<%>` | `<%>` | `<%>` | 80 / 75 / 80 | `<pass/fail>` |
-| Backend domain | `<%>` | `<%>` | `<%>` | 90 | `<pass/fail>` |
-| Frontend overall | `<%>` | `<%>` | `<%>` | 70 | `<pass/fail>` |
+| Backend overall | 80.61% | 77.03% | 87.50% | 80 / 75 / 80 | Meets target, not enforced |
+| Backend domain (`src/domain`) | 100% | 100% | 100% | 90 | Meets target, not enforced |
+| Frontend overall | 37.13% | 51.92% | 33.33% | 70 | Below target |
 
-Coverage artifacts: `<link or path>`.
+Coverage artifacts (local, git-ignored):
 
-> Reminder: coverage is a floor. List any rule that is covered but lacks a
-> failure-mode test.
+- `backend/coverage/lcov-report/index.html`
+- `frontend/coverage/lcov-report/index.html`
+
+> The Vitest configs generate coverage reports but do not yet enforce thresholds.
+> The frontend figure reflects only the current smoke test; page-level tests are
+> still M6 work. Coverage is a floor, not proof: every failure-mode test above
+> exists to pin behaviour, not to raise the percentage.
 
 ---
 
@@ -58,24 +71,31 @@ cd backend
 npm ci
 npm run db:generate
 npm run db:deploy
+npm run typecheck
+npm run lint
+npm run format:check
 npm run test:unit
 npm run test:integration
 npm run test:coverage
+npm run build
 
 # Frontend
 cd frontend
 npm ci
+npm run typecheck
+npm run lint
+npm run format:check
+npm run test
 npm run test:coverage
+npm run build
 
-# E2E
+# E2E — not runnable yet (no playwright.config.ts or specs)
 npm run test:e2e
 ```
 
-Attach or link the raw output:
-
-- `backend/coverage/lcov-report/index.html`
-- `frontend/coverage/lcov-report/index.html`
-- `frontend/playwright-report/index.html`
+The integration suites require a disposable PostgreSQL database and the
+environment variables documented in `README.md` §Testing. They run sequentially
+(`fileParallelism: false`) because they share one test database.
 
 ---
 
@@ -83,43 +103,54 @@ Attach or link the raw output:
 
 | Rule | Test(s) | Status |
 |---|---|---|
-| BR-01 unique event code | `<file::test>` | `<pass>` |
-| BR-02 tickets integer ≥ 1 | `<file::test>` | `<pass>` |
-| BR-03 tickets ≤ available | `<file::test>` | `<pass>` |
-| BR-04 no past booking | `<file::test>` | `<pass>` |
-| BR-05 booking record | `<file::test>` | `<pass>` |
-| BR-06 price snapshot | `<file::test>` | `<pass>` |
-| BR-07 owner-only cancel | `<file::test>` | `<pass>` |
-| BR-08 pre-start cancel | `<file::test>` | `<pass>` |
-| BR-09 seat return | `<file::test>` | `<pass>` |
-| BR-10 no double cancel | `<file::test>` | `<pass>` |
-| BR-11 add seats | `<file::test>` | `<pass>` |
-| BR-12 role safety | `<file::test>` | `<pass>` |
-| BR-13 admin-only mutations | `<file::test>` | `<pass>` |
-| BR-14 auth required | `<file::test>` | `<pass>` |
-| BR-15 deleted events hidden | `<file::test>` | `<pass>` |
-| BR-16 update self-code | `<file::test>` | `<pass>` |
-| BR-17 price non-negative | `<file::test>` | `<pass>` |
-| BR-18 seats non-negative | `<file::test>` | `<pass>` |
-| BR-19 required fields | `<file::test>` | `<pass>` |
-| BR-20 atomic booking | `<concurrency test>` | `<pass>` |
-| BR-21 no public admin | `<file::test>` | `<pass>` |
-| BR-22 immutable snapshot | `<file::test>` | `<pass>` |
+| BR-01 unique event code | `unit/event.service.test.ts` › rejects duplicate code case-insensitively; `integration/events.http.test.ts` › rejects duplicate code and allows update/delete | pass |
+| BR-02 tickets integer ≥ 1 | `unit/booking.service.test.ts` › rejects invalid ticket counts | pass |
+| BR-03 tickets ≤ available | `unit/booking.service.test.ts` › rejects overbooking and past events | pass |
+| BR-04 no past booking | `unit/booking.service.test.ts` › rejects overbooking and past events | pass |
+| BR-05 booking record | `unit/booking.service.test.ts` › books tickets and snapshots price | pass |
+| BR-06 price snapshot | `unit/booking.service.test.ts` › books tickets and snapshots price | pass |
+| BR-07 owner-only cancel | `unit/booking.service.test.ts` › rejects cancel by non-owner or twice; `integration/bookings.http.test.ts` › prevents non-owner cancel and double cancel | pass |
+| BR-08 pre-start cancel | `unit/booking.service.test.ts` › cancels own booking before start and returns seats | pass |
+| BR-09 seat return | `unit/booking.service.test.ts` › cancels own booking before start and returns seats; `integration/bookings.http.test.ts` › lists my bookings and cancels own booking | pass |
+| BR-10 no double cancel | `integration/bookings.http.test.ts` › prevents non-owner cancel and double cancel | pass |
+| BR-11 add seats | `unit/booking.service.test.ts` › adds seats for admin flow; `integration/bookings.http.test.ts` › allows admin to add seats and blocks non-admin | pass |
+| BR-12 role safety | `integration/auth.http.test.ts` › rejects invalid registration payload and ignores role escalation | pass |
+| BR-13 admin-only mutations | `integration/events.http.test.ts` › rejects non-admin create and invalid payload; `integration/bookings.http.test.ts` › allows admin to add seats and blocks non-admin | pass |
+| BR-14 auth required | `integration/auth.http.test.ts` › requires auth for me | pass |
+| BR-15 deleted events hidden | `unit/event.service.test.ts` › soft-deletes and hides event | pass |
+| BR-16 update self-code | `unit/event.service.test.ts` › allows updating an event while keeping its own code | pass |
+| BR-17 price non-negative | `integration/events.http.test.ts` › rejects non-admin create and invalid payload | pass |
+| BR-18 seats non-negative | `integration/events.http.test.ts` › rejects non-admin create and invalid payload | pass |
+| BR-19 required fields | `integration/events.http.test.ts` › rejects non-admin create and invalid payload | pass |
+| BR-20 atomic booking | `integration/bookings.db.test.ts` › never oversells under concurrent bookings | pass |
+| BR-21 no public admin | `integration/auth.http.test.ts` › rejects invalid registration payload and ignores role escalation | pass |
+| BR-22 immutable snapshot | `unit/booking.service.test.ts` › books tickets and snapshots price | pass |
+
+Additional regression coverage added during verification:
+
+- `integration/events.db.test.ts` › lists and searches upcoming events with coerced pagination/sort — Express 5 query coercion, sorting, and filtering against PostgreSQL.
+- `integration/events.db.test.ts` › treats LIKE wildcards in search input as literal text — `%` and `_` escaping.
+- `integration/events.db.test.ts` › rejects oversized/invalid booking input with proper status codes — `400` vs `413`.
+- `integration/auth.http.test.ts` › rejects a password longer than bcrypt's 72-byte limit.
+- `unit/env.test.ts` › production requires an explicit JWT secret and `DATABASE_URL`.
 
 ---
 
 ## 6. E2E results
 
+Not run. `frontend/e2e/` contains only a README; there is no
+`playwright.config.ts` and no spec files. The `test:e2e` script and
+`@playwright/test` dependency exist, but E2E is not part of CI and is not claimed
+as passing.
+
 | Journey | Browser | Status | Notes |
 |---|---|---|---|
-| E2E-01 register → search → book → cancel | Chromium | `<pass>` | `<...>` |
-| E2E-02 sold-out disabled | Chromium | `<pass>` | `<...>` |
-| E2E-03 admin create/edit/add seats/delete | Chromium | `<pass>` | `<...>` |
-| E2E-04 attendee blocked from admin | Chromium | `<pass>` | `<...>` |
-| E2E-05 validation/server errors | Chromium | `<pass>` | `<...>` |
-| E2E-06 mobile smoke | Chromium (375 px) | `<pass>` | `<...>` |
-
-Optional cross-browser run: `<Firefox/WebKit results>`.
+| E2E-01 register → search → book → cancel | Chromium | pending | spec not written |
+| E2E-02 sold-out disabled | Chromium | pending | spec not written |
+| E2E-03 admin create/edit/add seats/delete | Chromium | pending | spec not written |
+| E2E-04 attendee blocked from admin | Chromium | pending | spec not written |
+| E2E-05 validation/server errors | Chromium | pending | spec not written |
+| E2E-06 mobile smoke | Chromium (375 px) | pending | spec not written |
 
 ---
 
@@ -127,14 +158,15 @@ Optional cross-browser run: `<Firefox/WebKit results>`.
 
 | Gate | Status |
 |---|---|
-| Format check | `<pass>` |
-| ESLint | `<pass>` |
-| TypeScript (`tsc --noEmit`) | `<pass>` |
-| Backend build | `<pass>` |
-| Frontend build | `<pass>` |
-| Docker build (if used) | `<pass>` |
-| Security checks (authZ/IDOR/CSRF/XSS) | `<pass>` |
-| Accessibility smoke (axe) | `<pass>` |
+| Format check (backend + frontend) | pass |
+| ESLint (backend + frontend) | pass (0 errors, 0 warnings) |
+| TypeScript (`tsc --noEmit`, both apps) | pass |
+| Backend build (`tsc -p tsconfig.build.json`) | pass |
+| Frontend build (`vite build`) | pass |
+| Docker build | not run — Docker unavailable locally; Dockerfiles added but unverified |
+| Coverage thresholds enforced in CI | not yet |
+| Security checks (authZ/IDOR/CSRF/XSS) | partial — covered by auth/role/ownership tests plus origin checks; no dedicated scanner |
+| Accessibility smoke (axe) | not run |
 
 ---
 
@@ -142,15 +174,25 @@ Optional cross-browser run: `<Firefox/WebKit results>`.
 
 | Gap | Why | Impact | Follow-up |
 |---|---|---|---|
-| `<e.g., no cross-browser E2E>` | `<time>` | `<low>` | `<run locally>` |
-| `<e.g., no load test>` | `<out of scope>` | `<low>` | `<k6 later>` |
-| `<e.g., rate limiter disabled in tests>` | `<isolation>` | `<none>` | `<unit-tested config>` |
+| No Playwright suite | M6 not started | Core journeys are only proven at the integration layer | Add `playwright.config.ts` + six critical-path specs |
+| Frontend coverage 37% | Only a smoke test exists | Page logic (booking, admin, errors) is largely untested | Add RTL + MSW tests for the pages and forms |
+| Coverage thresholds not enforced | Config generates reports only | Regressions can slip under the target | Add `thresholds` to both Vitest configs |
+| Docker images unbuilt | Docker not available locally | Container path may hide build/runtime issues | Build both images in CI or locally |
+| No live deployment | Not completed | Assessment asks for deployment evidence | Deploy API + SPA + Postgres and link it in README |
+| Rate limiter disabled in tests | Test isolation | Not exercised under the test env | Assert config in unit tests; smoke-test in staging |
+| Cross-browser E2E | No E2E yet | Mobile/WebKit behaviour unverified | Run Chromium first, then Firefox/WebKit |
 
 ---
 
 ## 9. Conclusion
 
-`<2–4 sentences: what passed, what is proven (especially concurrency and
-business rules), what remains, and the CI link.>`
+All 47 implemented tests pass: 20 backend unit, 25 real-PostgreSQL integration,
+and 2 frontend RTL tests. The suite pins every business rule in `docs/01`,
+including the no-oversell invariant under concurrent bookings, and the added
+regressions cover Express 5 query coercion, LIKE wildcard escaping, payload-size
+handling, and production env validation. Backend coverage meets its targets
+(80.61% lines / 77.03% branches) but is not enforced; frontend coverage (37.13%)
+and the Playwright journeys remain M6/M7 work, as does a live deployment and a CI
+run for this commit.
 
-**Signed off by:** `<name>` · **Date:** `<date>`
+**Signed off by:** _pending human review_ · **Date:** `2026-12-11`

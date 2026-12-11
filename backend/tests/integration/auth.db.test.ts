@@ -57,13 +57,19 @@ describe.runIf(canRun)("Auth DB integration", () => {
   });
 
   it("enforces unique email and generic invalid credentials", async () => {
-    await request(app).post("/api/auth/register").send({ name: "Asha", email: "asha@example.com", password: "Password123!" });
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha", email: "asha@example.com", password: "Password123!" });
 
-    const dup = await request(app).post("/api/auth/register").send({ name: "Asha2", email: "ASHA@example.com", password: "Password123!" });
+    const dup = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha2", email: "ASHA@example.com", password: "Password123!" });
     expect(dup.status).toBe(409);
     expect(dup.body.error.code).toBe("EMAIL_TAKEN");
 
-    const bad = await request(app).post("/api/auth/login").send({ email: "asha@example.com", password: "wrong-password" });
+    const bad = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "asha@example.com", password: "wrong-password" });
     expect(bad.status).toBe(401);
     expect(bad.body.error.code).toBe("INVALID_CREDENTIALS");
   });

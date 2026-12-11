@@ -207,8 +207,8 @@ accidents. Each is reversible.
    on day 1, fallback is Drizzle or raw SQL.
 4. **Cookie/CORS deployment.** Cross-site cookies fail. Mitigation: same-origin
    `/api` rewrite on Vercel; Bearer support for tests.
-5. **Concurrency bugs.** Naive read-then-write oversells. Mitigation: row lock
-   transaction and a parallel-request integration test.
+5. **Concurrency bugs.** Naive read-then-write oversells. Mitigation: atomic conditional
+   update in a transaction and a parallel-request integration test.
 6. **Scope creep.** Payments, emails, seat maps. Mitigation: explicit Won't-have list.
 
 ---

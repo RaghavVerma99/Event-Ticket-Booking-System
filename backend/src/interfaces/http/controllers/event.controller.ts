@@ -9,8 +9,13 @@ function toPublicEvent<T extends { deletedAt?: unknown }>(event: T) {
 export function createEventController(events: EventService) {
   return {
     list: async (req: Request, res: Response) => {
-      const { page, limit } = req.query as unknown as { page: number; limit: number };
-      const result = await events.list(page, limit);
+      const { page, limit, sort, order } = req.query as unknown as {
+        page: number;
+        limit: number;
+        sort?: "startsAt" | "price" | "name";
+        order?: "asc" | "desc";
+      };
+      const result = await events.list({ page, limit, sort, order });
       res.setHeader("X-Total-Count", String(result.total));
       res.setHeader("X-Page", String(page));
       res.setHeader("X-Limit", String(limit));
@@ -19,12 +24,24 @@ export function createEventController(events: EventService) {
 
     search: async (req: Request, res: Response) => {
       const q = req.query as unknown as {
-        q?: string; name?: string; venue?: string; category?: string;
-        from?: Date; to?: Date; startDate?: Date; endDate?: Date;
-        minPrice?: number; maxPrice?: number; page: number; limit: number;
+        q?: string;
+        name?: string;
+        venue?: string;
+        category?: string;
+        from?: Date;
+        to?: Date;
+        startDate?: Date;
+        endDate?: Date;
+        minPrice?: number;
+        maxPrice?: number;
+        page: number;
+        limit: number;
+        sort?: "startsAt" | "price" | "name";
+        order?: "asc" | "desc";
       };
       const result = await events.search({
-        q: q.q ?? q.name,
+        q: q.q,
+        name: q.name,
         venue: q.venue,
         category: q.category,
         from: q.from ?? q.startDate,
@@ -33,6 +50,8 @@ export function createEventController(events: EventService) {
         maxPrice: q.maxPrice,
         page: q.page,
         limit: q.limit,
+        sort: q.sort,
+        order: q.order,
       });
       res.setHeader("X-Total-Count", String(result.total));
       res.setHeader("X-Page", String(q.page));

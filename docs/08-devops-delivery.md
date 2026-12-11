@@ -150,8 +150,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  api:
-    name: API — lint, typecheck, test, build
+  backend:
+    name: Backend
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -186,7 +186,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run db:generate
-      - run: npm run db:deploy
+      - run: npx prisma migrate deploy
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
@@ -200,8 +200,8 @@ jobs:
           name: api-coverage
           path: backend/coverage
 
-  web:
-    name: Web — lint, typecheck, test, build
+  frontend:
+    name: Frontend
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -217,6 +217,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test
       - run: npm run test:coverage
       - run: npm run build
       - uses: actions/upload-artifact@v4
@@ -224,51 +225,6 @@ jobs:
         with:
           name: web-coverage
           path: frontend/coverage
-
-  e2e:
-    name: E2E — Playwright
-    runs-on: ubuntu-latest
-    needs: [api, web]
-    services:
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: event_booking_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      NODE_ENV: test
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_booking_test
-      DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_booking_test
-      JWT_SECRET: ci-only-secret-at-least-48-characters-long-000000
-      BCRYPT_ROUNDS: 4
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci
-        working-directory: backend
-      - run: npm run db:generate && npm run db:deploy && npm run db:seed
-        working-directory: backend
-      - run: npm ci
-        working-directory: frontend
-      - run: npx playwright install --with-deps chromium
-        working-directory: frontend
-      - run: npm run test:e2e
-        working-directory: frontend
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playwright-report
-          path: frontend/playwright-report
 ```
 
 > Pin action majors and review them periodically. The YAML above is a working
@@ -280,8 +236,11 @@ jobs:
 - The Prisma client is generated before typecheck/build.
 - Migrations are applied before tests, so migration drift fails CI.
 - Coverage artifacts are retained for the test report.
-- E2E runs only after both build jobs pass.
 - Concurrency cancels superseded runs to save minutes.
+
+An E2E job is planned for the Playwright suite (M6) and is intentionally absent
+until the specs exist; the workflow above is the source of truth for what runs
+today.
 
 ---
 
@@ -447,7 +406,7 @@ Future: OpenTelemetry traces, Prometheus metrics, Sentry. Out of scope for 72 h.
 |---|---|---|
 | `P1001` cannot reach DB | Docker not up / wrong URL | `docker compose up -d db`; check `DATABASE_URL` |
 | Prisma client import fails | Not generated / wrong output path | `npx prisma generate`; import from `src/generated/prisma/client.js` |
-| `prisma migrate` ignores `.env` | Prisma 7 no longer auto-loads | `import "dotenv/config"` in `prisma.config.ts` |
+| `prisma migrate` ignores `.env` | Prisma 7 no longer auto-loads | `prisma.config.ts` explicitly loads `../.env` then `.env` with dotenv |
 | Cookie missing in production | Cross-site cookie blocked | Use the same-origin rewrite; verify `Set-Cookie` |
 | CORS error locally | Missing credentials/origin | Allow `http://localhost:5173`, `credentials: true` |
 | 401 after login | Cookie not sent / token expired | Check `credentials: "include"`, clock, `JWT_EXPIRES_IN` |

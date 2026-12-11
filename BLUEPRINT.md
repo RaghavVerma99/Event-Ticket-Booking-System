@@ -39,7 +39,7 @@ The plan is a **thin-slice, test-first build**:
 
 ### Should have
 
-- Concurrency-safe booking (row locking) with a test proving no oversell.
+- Concurrency-safe booking (atomic conditional updates) with a test proving no oversell.
 - Same-origin production deployment so the JWT cookie is first-party.
 - Admin seed script, demo data, health endpoint, structured logs.
 - Responsive, accessible UI with loading/empty/error states.
@@ -141,7 +141,7 @@ Key invariants:
 - `totalPrice = unitPrice × tickets`, snapshot at booking time.
 - A booking is `CONFIRMED` or `CANCELLED`; cancellation is owner-only, pre-start,
   and idempotency is rejected (second cancel → `409`).
-- Seat mutation and booking insertion happen in one transaction under a row lock.
+- Seat mutation and booking insertion happen in one transaction with atomic conditional updates.
 
 Full schema and constraints: [`docs/05-data-model.md`](docs/05-data-model.md).
 
