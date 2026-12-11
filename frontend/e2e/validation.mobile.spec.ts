@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ensureUser, login, user } from "./helpers";
+import { ensureUser, user } from "./helpers";
 
 test("validation and server-error UX (mobile smoke)", async ({ page, request }) => {
   await ensureUser(request);
