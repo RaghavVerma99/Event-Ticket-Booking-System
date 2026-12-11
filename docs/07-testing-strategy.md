@@ -332,8 +332,8 @@ Setup:
 - Seed deterministic data through the API or a test-only seed script.
 - Use `storageState` for authenticated journeys after one real login.
 - `trace: "on-first-retry"`, screenshots on failure, video retained on failure.
-- Run Chromium in CI; run all three browsers locally before submission if time
-  allows.
+- Run Chromium in CI; mobile smoke runs locally/CI as configured. Run all three
+  browsers locally before submission if time allows.
 
 ---
 
@@ -377,8 +377,8 @@ Exclude from coverage: `src/generated/prisma/**`, config, type-only files,
 `main.tsx`, and test helpers.
 
 Coverage is reviewed for **untested rules**, not just the percentage. A file with
-100% coverage and no failure-mode tests is not done. CI currently generates and
-uploads coverage reports; the thresholds above are not yet enforced by Vitest.
+100% coverage and no failure-mode tests is not done. Vitest enforces coverage
+thresholds locally and in CI; CI also uploads coverage reports.
 
 ---
 

@@ -1,10 +1,9 @@
 # Test Report
 
-> **Status: local verification run, not a CI artifact.** The numbers below were
-> produced on 2026-12-11 from the working tree (HEAD `7fe8855` plus the Phase A
-> fixes). E2E is not implemented yet, so it is reported as pending rather than
-> assumed passing. Re-run the commands in §4 and update this file after the
-> Phase A commit and any CI run.
+> **Status: local verification run, not a CI artifact.** Numbers below were
+> produced on 2026-12-11 from local runs (real PostgreSQL) on this branch.
+> Re-run the commands in §4 and update this file with the CI run URL/artifacts
+> before submission.
 
 ---
 
@@ -89,8 +88,12 @@ npm run test
 npm run test:coverage
 npm run build
 
-# E2E — not runnable yet (no playwright.config.ts or specs)
-npm run test:e2e
+# E2E (Playwright)
+cd frontend
+npx playwright install chromium
+E2E_DATABASE_URL=postgresql://postgres@127.0.0.1:55432/event_booking_e2e \
+E2E_DIRECT_DATABASE_URL=postgresql://postgres@127.0.0.1:55432/event_booking_e2e \
+npm run test:e2e -- --project=chromium
 ```
 
 The integration suites require a disposable PostgreSQL database and the
@@ -186,13 +189,12 @@ as passing.
 
 ## 9. Conclusion
 
-All 47 implemented tests pass: 20 backend unit, 25 real-PostgreSQL integration,
-and 2 frontend RTL tests. The suite pins every business rule in `docs/01`,
-including the no-oversell invariant under concurrent bookings, and the added
-regressions cover Express 5 query coercion, LIKE wildcard escaping, payload-size
-handling, and production env validation. Backend coverage meets its targets
-(80.61% lines / 77.03% branches) but is not enforced; frontend coverage (37.13%)
-and the Playwright journeys remain M6/M7 work, as does a live deployment and a CI
-run for this commit.
+All 58 tests pass locally: 20 backend unit, 25 real-PostgreSQL integration, 9
+frontend RTL tests, and 4 Playwright E2E tests. The suite covers the key business
+rules (including no-oversell concurrency) and the verification regressions
+(Express 5 query coercion, LIKE wildcard escaping, payload/range validation, auth
+byte-length/env hardening). Coverage thresholds are enforced. Remaining work is
+operational/submission evidence: remote CI run URL, deployment/screenshots, full
+prompt export, and optional Docker/axe hardening.
 
 **Signed off by:** _pending human review_ · **Date:** `2026-12-11`

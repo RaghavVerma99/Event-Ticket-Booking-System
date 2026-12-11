@@ -2,8 +2,9 @@
 
 > Full-stack TDD kata built for the **Incubyte Software Craftsperson Apprenticeship** assessment.
 
-**Status:** Full-stack implementation complete and verified locally. Playwright E2E,
-live deployment, screenshots, and the final submission test report are still pending.
+**Status:** Full-stack implementation complete and verified locally (unit +
+real-PostgreSQL integration + frontend RTL + Playwright E2E). Remote CI proof,
+live deployment, screenshots, and final submission packaging remain pending.
 See [`BLUEPRINT.md`](BLUEPRINT.md) for the one-page master plan and [`docs/`](docs/) for the full set.
 
 |                       |                                                                          |

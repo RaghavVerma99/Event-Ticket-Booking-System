@@ -6,6 +6,10 @@
 
 ---
 
+> **Status update (2026-12-11):** The original audit described an empty workspace.
+> The repo now contains the implemented full-stack app, tests (unit/integration/RTL/E2E),
+> CI workflow, and docs. See `README.md` and `docs/test-report.md` for current status.
+
 ## 1. Method
 
 1. Inventoried every file in the workspace.
