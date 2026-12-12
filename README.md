@@ -2,22 +2,22 @@
 
 > Full-stack TDD kata built for the **Incubyte Software Craftsperson Apprenticeship** assessment.
 
-**Status:** Full-stack implementation is complete and verified locally (backend
-unit + real-PostgreSQL integration, frontend RTL, Playwright E2E, coverage
-thresholds). The latest pushed commit (`d36d33d`) is green on GitHub Actions.
-This workspace also contains local hardening/docs fixes that should be committed
-and pushed before submission. Live deployment, screenshots, and final prompt
-export packaging remain pending. See [`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
+**Status:** Full-stack implementation is complete and verified locally: 46 backend
+tests (20 unit + 26 real-PostgreSQL integration), 10 frontend RTL tests, 5 Playwright
+Chromium journeys, coverage thresholds, and production builds. The latest pushed
+commit (`d25fcd8`) is green on GitHub Actions. The live demo is at
+<https://event-ticket-booking-system-nu.vercel.app/>; the final named screenshot
+set remains pending. See [`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
 
-|                       |                                                                               |
-| --------------------- | ----------------------------------------------------------------------------- |
-| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                                |
-| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18            |
-| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5        |
-| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + MSW 2 + Playwright 1.56      |
-| **Delivery**          | GitHub Actions CI (green on pushed commit); Vercel + Render + Neon documented |
+|                       |                                                                           |
+| --------------------- | ------------------------------------------------------------------------- |
+| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                            |
+| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18        |
+| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5    |
+| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + MSW 2 + Playwright 1.56  |
+| **Delivery**          | GitHub Actions CI (green on `d25fcd8`); Vercel + Render + Neon documented |
 
-> **Live demo:** _to be added after deployment_
+> **Live demo:** <https://event-ticket-booking-system-nu.vercel.app/>
 > **Test report:** [`docs/test-report.md`](docs/test-report.md)
 > **AI usage disclosure:** [`docs/10-ai-usage.md`](docs/10-ai-usage.md)
 
@@ -40,7 +40,8 @@ booking, and cancellation.
 
 - Create, update, and delete events.
 - Add seats to an event.
-- Manage the event catalogue from a dedicated admin area.
+- Review the full catalogue, including past events (`includePast=true` is
+  admin-only), from a dedicated admin area.
 
 **The engineering story**
 
@@ -50,8 +51,8 @@ booking, and cancellation.
 - Booking is transactional and concurrency-safe: two simultaneous requests can
   never oversell an event.
 - Every AI-assisted commit carries a co-author trailer. Session exports are kept
-  in [`prompts/`](prompts/) (verbatim JSON exports); export the latest session
-  before submission and record any redactions.
+  in [`prompts/`](prompts/) (verbatim JSON exports), and the index records each
+  session and any redactions.
 
 ---
 
@@ -242,23 +243,27 @@ Secrets live in `.env` locally and in the platform secret store in production.
 Full contract: [`docs/06-api-spec.md`](docs/06-api-spec.md) and
 [`docs/openapi.yaml`](docs/openapi.yaml).
 
-| Method   | Path                        | Auth   | Purpose                                  |
-| -------- | --------------------------- | ------ | ---------------------------------------- |
-| `POST`   | `/api/auth/register`        | public | Create an attendee account               |
-| `POST`   | `/api/auth/login`           | public | Authenticate; sets JWT cookie            |
-| `POST`   | `/api/auth/logout`          | user   | Clear the auth cookie                    |
-| `GET`    | `/api/auth/me`              | user   | Current profile                          |
-| `GET`    | `/api/events`               | public | Upcoming events (paginated)              |
-| `GET`    | `/api/events/search`        | public | Filter by name/venue/category/date/price |
-| `GET`    | `/api/events/:id`           | public | Event detail                             |
-| `POST`   | `/api/events`               | admin  | Create event                             |
-| `PUT`    | `/api/events/:id`           | admin  | Update event                             |
-| `DELETE` | `/api/events/:id`           | admin  | Soft-delete event                        |
-| `POST`   | `/api/events/:id/book`      | user   | Book tickets                             |
-| `POST`   | `/api/events/:id/add-seats` | admin  | Increase availability                    |
-| `GET`    | `/api/bookings/me`          | user   | Current user's bookings                  |
-| `POST`   | `/api/bookings/:id/cancel`  | owner  | Cancel eligible booking                  |
-| `GET`    | `/api/health`               | public | Liveness/readiness                       |
+| Method   | Path                        | Auth   | Purpose                                          |
+| -------- | --------------------------- | ------ | ------------------------------------------------ |
+| `POST`   | `/api/auth/register`        | public | Create an attendee account                       |
+| `POST`   | `/api/auth/login`           | public | Authenticate; sets JWT cookie                    |
+| `POST`   | `/api/auth/logout`          | user   | Clear the auth cookie                            |
+| `GET`    | `/api/auth/me`              | user   | Current profile                                  |
+| `GET`    | `/api/events`               | public | Upcoming events (paginated; admin `includePast`) |
+| `GET`    | `/api/events/search`        | public | Filter by name/venue/category/date/price         |
+| `GET`    | `/api/events/:id`           | public | Event detail                                     |
+| `POST`   | `/api/events`               | admin  | Create event                                     |
+| `PUT`    | `/api/events/:id`           | admin  | Update event                                     |
+| `DELETE` | `/api/events/:id`           | admin  | Soft-delete event                                |
+| `POST`   | `/api/events/:id/book`      | user   | Book tickets                                     |
+| `POST`   | `/api/events/:id/add-seats` | admin  | Increase availability                            |
+| `GET`    | `/api/bookings/me`          | user   | Current user's bookings                          |
+| `POST`   | `/api/bookings/:id/cancel`  | owner  | Cancel eligible booking                          |
+| `GET`    | `/api/health`               | public | Liveness/readiness                               |
+
+`includePast=true` is honoured on both event-list endpoints only for an
+authenticated **ADMIN**; it is ignored for anonymous and non-admin callers.
+Public responses always exclude past and soft-deleted events.
 
 Errors use one envelope:
 
@@ -302,6 +307,19 @@ Quality gates enforced in CI (and locally):
 - Production builds
 - Playwright E2E (Chromium project in CI; Firefox/mobile also runnable locally)
 
+Latest verified run (2026-12-12):
+
+| Suite              | Result                                            | Coverage (lines / branches / functions / statements) |
+| ------------------ | ------------------------------------------------- | ---------------------------------------------------- |
+| Backend (11 files) | 46/46 (20 unit + 26 integration)                  | 80.88 / 76.49 / 87.96 / 80.88                        |
+| Frontend (7 files) | 10/10                                             | 91.56 / 83.33 / 77.10 / 91.56                        |
+| Playwright         | Chromium 5/5; Firefox 5/5 and Pixel 5 1/1 locally | —                                                    |
+| GitHub Actions     | green on `d25fcd8`                                | —                                                    |
+
+> On a fresh database, apply migrations to `TEST_DATABASE_URL` (`npm run db:deploy`)
+> before `test:integration`/`test:coverage`. CI runs this step automatically.
+> WebKit could not run on the local host because `libevent-2.1.so.7` is missing.
+
 See [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) and
 [`docs/test-report.md`](docs/test-report.md) for the test matrix and latest evidence.
 
@@ -312,6 +330,12 @@ See [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) and
 Deployment is documented in [`docs/08-devops-delivery.md`](docs/08-devops-delivery.md)
 (Render + Vercel + managed Postgres runbook, env vars, CORS/cookie notes, and
 post-deploy smoke checks).
+
+The live demo URL is <https://event-ticket-booking-system-nu.vercel.app/>.
+`frontend/vercel.json` is checked in with an SPA fallback and security headers,
+and an `/api/:path*` rewrite. The rewrite target is still the
+`https://YOUR-RENDER-SERVICE.onrender.com` placeholder; replace it with the real
+Render URL before the API is reachable through the demo origin.
 
 ---
 
@@ -340,8 +364,8 @@ post-deploy smoke checks).
 ## 10. My AI Usage
 
 **Tools used:** OpenCode (coding agent). Exported session metadata records the
-OpenCode session model as `opencode/iceman-free`. No other AI tools were used for
-this repository unless explicitly added here.
+OpenCode (DeepSeek V4.1). No other AI
+tools were used for this repository unless explicitly added here.
 
 **How it was used:**
 
@@ -363,13 +387,23 @@ behavior, Prisma `contains` wildcard behavior, and stale documentation claims).
 Those were caught by tests/CI and fixed. The main improvement for next time is
 continuous prompt export and continuous doc/test-report updates.
 
-Session exports: [`prompts/`](prompts/). Details: [`docs/10-ai-usage.md`](docs/10-ai-usage.md).
+Session exports: [`prompts/`](prompts/) (three sessions, 2026-12-10 → 2026-12-12).
+Details: [`docs/10-ai-usage.md`](docs/10-ai-usage.md).
 
 ---
 
 ## 11. Screenshots
 
-_To be captured from the running app and placed in `docs/assets/` before submission._
+Working captures from the running app are stored in [`docs/assets/`](docs/assets/):
+
+| File                                                       | What it shows          |
+| ---------------------------------------------------------- | ---------------------- |
+| [`2026-12-12_15-44.png`](docs/assets/2026-12-12_15-44.png) | Landing page + search  |
+| [`2026-12-12_15-47.png`](docs/assets/2026-12-12_15-47.png) | My bookings            |
+| [`2026-12-12_15-43.png`](docs/assets/2026-12-12_15-43.png) | `/api/health` response |
+
+The final named screenshot set is still pending (see
+[`docs/assets/README.md`](docs/assets/README.md) for the capture checklist):
 
 - [ ] Landing / upcoming events (desktop + mobile)
 - [ ] Search and filters active
@@ -386,17 +420,36 @@ _To be captured from the running app and placed in `docs/assets/` before submiss
 
 - [x] Public Git repository (GitHub remote configured)
 - [x] Fresh repo history for this assessment
-- [x] README with setup and **My AI Usage** (screenshots still pending)
-- [ ] `prompts/` contains every AI session used (latest session export pending)
+- [x] README with setup and **My AI Usage** (working screenshots committed; final set pending)
+- [x] `prompts/` contains every AI session used (three exports, 2026-12-10 → 2026-12-12)
 - [x] AI co-author trailer on commits
 - [x] Test report with commands/counts/coverage and CI link
 - [ ] Live deployment URL (Render + Vercel) and smoke-test evidence
-- [x] CI/CD pipeline green on pushed `main` commit (`d36d33d`)
-- [ ] Screenshots captured and embedded
+- [x] CI/CD pipeline green on pushed `main` commit (`d25fcd8`)
+- [x] Screenshots committed to `docs/assets/` (working set; final named set pending)
 - [ ] No secrets, no copied code, no reused assessment repository (final self-check)
 
 ---
 
-## 13. License
+## 13. Known gaps
+
+- **Live deployment URL:** <https://event-ticket-booking-system-nu.vercel.app/> is
+  deployed, but the `/api` rewrite in `frontend/vercel.json` still points at the
+  `YOUR-RENDER-SERVICE` placeholder, so API calls from that origin currently
+  fail. Replace the placeholder with the real Render URL, redeploy, and smoke
+  test the API through the demo.
+- **WebKit is unverified locally** because `libevent-2.1.so.7` is missing on the
+  host. CI installs and runs Chromium only.
+- **Docker runtime validation is outstanding.** `docker-compose.yml` and the
+  Dockerfiles are documented but were not started in this environment.
+- **Screenshots are a working set**; the final named/embedded set is still pending.
+- **Accessibility is smoke-level**: axe checks serious/critical violations only.
+- **Optional-auth edge case:** a malformed/expired bearer token on a public
+  events endpoint returns `401` rather than being treated as anonymous.
+- **No `LICENSE` file** is included.
+
+---
+
+## 14. License
 
 No `LICENSE` file is currently included. Add one before submission if required.

@@ -16,7 +16,7 @@ the goal. Every business rule must be provable without reading the implementatio
 ```mermaid
 flowchart TB
   E2E["E2E · Playwright · 6–8 journeys"] --> INT
-  INT["Integration · Supertest + real PostgreSQL · ~45 tests"] --> UNIT
+  INT["Integration · Supertest + real PostgreSQL · ~46 tests"] --> UNIT
   UNIT["Unit · Vitest · domain + validators · ~55 tests"]
   FE["Frontend · Vitest + RTL + MSW · ~25 tests"]
 ```

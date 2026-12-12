@@ -39,13 +39,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RegisterRequest'
+              $ref: "#/components/schemas/RegisterRequest"
             example:
               name: Asha Rao
               email: asha@example.com
               password: Password123!
       responses:
-        '201':
+        "201":
           description: Account created and authenticated
           headers:
             Set-Cookie:
@@ -55,15 +55,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/auth/login:
     post:
@@ -75,12 +75,12 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginRequest'
+              $ref: "#/components/schemas/LoginRequest"
             example:
               email: asha@example.com
               password: Password123!
       responses:
-        '200':
+        "200":
           description: Authenticated
           headers:
             Set-Cookie:
@@ -90,15 +90,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/RateLimited'
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/auth/logout:
     post:
@@ -110,14 +110,14 @@ paths:
         - bearerAuth: []
         - cookieAuth: []
       responses:
-        '204':
+        "204":
           description: Cookie cleared
           headers:
             Set-Cookie:
               schema:
                 type: string
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /api/auth/me:
     get:
@@ -128,43 +128,47 @@ paths:
         - bearerAuth: []
         - cookieAuth: []
       responses:
-        '200':
+        "200":
           description: Current user
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /api/events:
     get:
       tags: [Events]
       operationId: listEvents
-      summary: List upcoming events
+      summary: List events
+      description:
+        Upcoming, non-deleted events. Admins may pass `includePast=true`
+        to include past events.
       parameters:
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/Sort'
-        - $ref: '#/components/parameters/Order'
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+        - $ref: "#/components/parameters/Order"
+        - $ref: "#/components/parameters/IncludePast"
       responses:
-        '200':
+        "200":
           description: Upcoming, non-deleted events ordered by start time
           headers:
             X-Total-Count:
-              $ref: '#/components/headers/X-Total-Count'
+              $ref: "#/components/headers/X-Total-Count"
             X-Page:
-              $ref: '#/components/headers/X-Page'
+              $ref: "#/components/headers/X-Page"
             X-Limit:
-              $ref: '#/components/headers/X-Limit'
+              $ref: "#/components/headers/X-Limit"
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                  $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"
     post:
       tags: [Events]
       operationId: createEvent
@@ -177,92 +181,94 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateEventRequest'
+              $ref: "#/components/schemas/CreateEventRequest"
             example:
               code: SUMMIT-2027
               name: Product Summit 2027
               venue: Grand Hyatt, Mumbai
               category: conference
-              startsAt: '2027-03-14T09:00:00+05:30'
+              startsAt: "2027-03-14T09:00:00+05:30"
               price: 1500
               seatsAvailable: 100
       responses:
-        '201':
+        "201":
           description: Event created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
+                $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
 
   /api/events/search:
     get:
       tags: [Events]
       operationId: searchEvents
-      summary: Search upcoming events
+      summary: Search events
       description: All supplied filters combine with AND. Only upcoming,
-        non-deleted events are returned.
+        non-deleted events are returned by default; admins may pass
+        `includePast=true` to include past events.
       parameters:
-        - $ref: '#/components/parameters/Q'
-        - $ref: '#/components/parameters/Name'
-        - $ref: '#/components/parameters/Venue'
-        - $ref: '#/components/parameters/Category'
-        - $ref: '#/components/parameters/From'
-        - $ref: '#/components/parameters/To'
-        - $ref: '#/components/parameters/StartDate'
-        - $ref: '#/components/parameters/EndDate'
-        - $ref: '#/components/parameters/MinPrice'
-        - $ref: '#/components/parameters/MaxPrice'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/Sort'
-        - $ref: '#/components/parameters/Order'
+        - $ref: "#/components/parameters/Q"
+        - $ref: "#/components/parameters/Name"
+        - $ref: "#/components/parameters/Venue"
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/StartDate"
+        - $ref: "#/components/parameters/EndDate"
+        - $ref: "#/components/parameters/MinPrice"
+        - $ref: "#/components/parameters/MaxPrice"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+        - $ref: "#/components/parameters/Order"
+        - $ref: "#/components/parameters/IncludePast"
       responses:
-        '200':
+        "200":
           description: Matching events
           headers:
             X-Total-Count:
-              $ref: '#/components/headers/X-Total-Count'
+              $ref: "#/components/headers/X-Total-Count"
             X-Page:
-              $ref: '#/components/headers/X-Page'
+              $ref: "#/components/headers/X-Page"
             X-Limit:
-              $ref: '#/components/headers/X-Limit'
+              $ref: "#/components/headers/X-Limit"
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                  $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"
 
   /api/events/{id}:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     get:
       tags: [Events]
       operationId: getEvent
       summary: Get an event
       responses:
-        '200':
+        "200":
           description: Event detail
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [Events]
       operationId: updateEvent
@@ -276,29 +282,29 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateEventRequest'
+              $ref: "#/components/schemas/UpdateEventRequest"
             example:
               price: 1800
               seatsAvailable: 120
       responses:
-        '200':
+        "200":
           description: Updated event
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
+                $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
     delete:
       tags: [Events]
       operationId: deleteEvent
@@ -307,18 +313,18 @@ paths:
         - bearerAuth: []
         - cookieAuth: []
       responses:
-        '204':
+        "204":
           description: Event deleted
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /api/events/{id}/book:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     post:
       tags: [Bookings]
       operationId: bookTickets
@@ -331,30 +337,30 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/BookRequest'
+              $ref: "#/components/schemas/BookRequest"
             example:
               tickets: 2
       responses:
-        '201':
+        "201":
           description: Booking confirmed
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Booking'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
 
   /api/events/{id}/add-seats:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     post:
       tags: [Bookings]
       operationId: addSeats
@@ -367,26 +373,26 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AddSeatsRequest'
+              $ref: "#/components/schemas/AddSeatsRequest"
             example:
               seats: 50
       responses:
-        '200':
+        "200":
           description: Event with updated availability
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /api/bookings/me:
     get:
@@ -397,20 +403,20 @@ paths:
         - bearerAuth: []
         - cookieAuth: []
       responses:
-        '200':
+        "200":
           description: Bookings newest first
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Booking'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                  $ref: "#/components/schemas/Booking"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /api/bookings/{id}/cancel:
     parameters:
-      - $ref: '#/components/parameters/BookingId'
+      - $ref: "#/components/parameters/BookingId"
     post:
       tags: [Bookings]
       operationId: cancelBooking
@@ -419,22 +425,22 @@ paths:
         - bearerAuth: []
         - cookieAuth: []
       responses:
-        '200':
+        "200":
           description: Cancelled booking
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Booking'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
+                $ref: "#/components/schemas/Booking"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
 
   /api/health:
     get:
@@ -442,18 +448,18 @@ paths:
       operationId: health
       summary: Health check
       responses:
-        '200':
+        "200":
           description: Service and database healthy
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Health'
-        '503':
+                $ref: "#/components/schemas/Health"
+        "503":
           description: Database unavailable
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Health'
+                $ref: "#/components/schemas/Health"
 
 components:
   securitySchemes:
@@ -518,6 +524,16 @@ components:
         type: string
         enum: [asc, desc]
         default: asc
+    IncludePast:
+      name: includePast
+      in: query
+      required: false
+      description: >-
+        Include past events. Honoured only for authenticated ADMIN callers;
+        ignored for anonymous and non-admin requests.
+      schema:
+        type: boolean
+        default: false
     EventId:
       name: id
       in: path
@@ -617,7 +633,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
           example:
             error:
               code: VALIDATION_ERROR
@@ -630,7 +646,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
           example:
             error:
               code: UNAUTHENTICATED
@@ -641,7 +657,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
           example:
             error:
               code: FORBIDDEN
@@ -652,7 +668,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
           example:
             error:
               code: EVENT_NOT_FOUND
@@ -663,7 +679,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
           example:
             error:
               code: TICKETS_EXCEED_AVAILABILITY
@@ -677,13 +693,13 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
     RateLimited:
       description: Too many requests
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
           example:
             error:
               code: RATE_LIMITED
@@ -694,13 +710,13 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
     ServiceUnavailable:
       description: Dependency unavailable or transaction timeout
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
+            $ref: "#/components/schemas/ErrorEnvelope"
 
   schemas:
     ErrorEnvelope:
@@ -753,7 +769,7 @@ components:
       required: [user, token]
       properties:
         user:
-          $ref: '#/components/schemas/User'
+          $ref: "#/components/schemas/User"
         token:
           type: string
           description: JWT access token (also set as an httpOnly cookie).
@@ -900,7 +916,7 @@ components:
           type: [string, "null"]
           format: date-time
         event:
-          $ref: '#/components/schemas/EventSummary'
+          $ref: "#/components/schemas/EventSummary"
       additionalProperties: false
 
     CreateEventRequest:
@@ -999,7 +1015,7 @@ components:
         db:
           type: string
           enum: [up, down, skipped]
-          description: "'skipped' when the process has no database dependency wired (for example an app factory used without a DB).
+          description: "'skipped' when the process has no database dependency wired (for example an app factory used without a DB)."
         uptime:
           type: number
         version:

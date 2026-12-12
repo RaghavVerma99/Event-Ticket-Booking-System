@@ -27,7 +27,7 @@ compliance procedure for the assessment's AI policy.
 
 | Tool       | Model / mode        | Used for                                                              | Sessions                          |
 | ---------- | ------------------- | --------------------------------------------------------------------- | --------------------------------- |
-| OpenCode   | DeepSeek V4.1 Flash | Planning, architecture, research, scaffolding, tests, debugging, docs | Export all sessions to `prompts/` |
+| OpenCode   | DeepSeek V4.1 | Planning, architecture, research, scaffolding, tests, debugging, docs | Export all sessions to `prompts/` |
 | _Add tool_ | _model_             | _purpose_                                                             | _export/share link_               |
 
 If a tool cannot export history, paste a complete copy of every conversation into a

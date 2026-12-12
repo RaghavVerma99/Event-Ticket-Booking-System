@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiRequestError } from "../api/client";
+import { api, ApiRequestError, apiPage } from "../api/client";
 import type { Event } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 
@@ -27,12 +27,15 @@ export function AdminPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [addSeats, setAddSeats] = useState<Record<string, number>>({});
+  const [page, setPage] = useState(1);
   const [now] = useState(() => Date.now());
 
   const eventsQuery = useQuery({
-    queryKey: ["events", "admin"],
-    queryFn: () =>
-      api<Event[]>("/api/events/search?limit=100&includePast=true&sort=startsAt&order=desc"),
+    queryKey: ["events", "admin", page],
+    queryFn: async () =>
+      apiPage<Event>(
+        `/api/events/search?limit=100&includePast=true&sort=startsAt&order=desc&page=${page}`,
+      ),
   });
 
   const saveMutation = useMutation({
@@ -98,7 +101,12 @@ export function AdminPage() {
     );
   }
 
-  const events = eventsQuery.data ?? [];
+  const pageResult = eventsQuery.data;
+  const events = pageResult?.items ?? [];
+  const total = pageResult?.total ?? events.length;
+  const pageSize = pageResult?.limit ?? events.length;
+  const hasPrev = page > 1;
+  const hasNext = page * pageSize < total;
 
   function startEdit(e: Event) {
     setEditingId(e.id);
@@ -297,6 +305,26 @@ export function AdminPage() {
           {!eventsQuery.isLoading && events.length === 0 && (
             <p className="text-[#5a6570]">No events yet.</p>
           )}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            disabled={!hasPrev}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </button>
+          <span className="text-sm text-[#6b7580]">
+            Page {page} of {Math.max(1, Math.ceil(total / Math.max(1, pageSize)))}
+          </span>
+          <button
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            disabled={!hasNext}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </button>
         </div>
       </section>
     </div>

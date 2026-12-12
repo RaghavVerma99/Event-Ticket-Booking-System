@@ -123,4 +123,43 @@ describe("EventsPage", () => {
     expect(await screen.findByText(/Booked 1 ticket/)).toBeInTheDocument();
     expect(calls.some((c) => c.startsWith("POST") && c.includes("/api/events/e1/book"))).toBe(true);
   });
+
+  it("shows pagination controls when the API reports total > page size", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        calls.push(url);
+        if (url.includes("/api/auth/me"))
+          return new Response(JSON.stringify(me), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        if (url.includes("/api/events/search")) {
+          return new Response(JSON.stringify([events[0]]), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json",
+              "X-Total-Count": "2",
+              "X-Page": "1",
+              "X-Limit": "1",
+            },
+          });
+        }
+        return new Response("not found", { status: 404 });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderAt("/");
+
+    expect(await screen.findByText("React Conf")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("React Conf")).toBeInTheDocument();
+    expect(calls.some((c) => c.includes("page=2"))).toBe(true);
+  });
 });

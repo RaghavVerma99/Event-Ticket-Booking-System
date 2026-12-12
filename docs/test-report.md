@@ -1,8 +1,8 @@
 # Test Report
 
 > **Status:** verified locally on 2026-12-12. Remote CI is green for the latest
-> pushed commit (`d36d33d`). Numbers below reflect the current workspace state
-> (includes local hardening changes not yet pushed at the time of writing).
+> pushed commit (`d25fcd8`). Numbers below reflect the current workspace state
+> after the admin past-events, deployment-hardening, and docs/cleanup work.
 
 ---
 
@@ -12,13 +12,13 @@
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Date                               | 2026-12-12                                                                                            |
 | Branch                             | `main`                                                                                                |
-| Latest pushed commit (CI-verified) | `d36d33d7375cd1283387c049b1c059b974ac7614`                                                            |
-| Local workspace                    | `d36d33d` + local hardening/docs changes (not yet committed)                                          |
+| Latest pushed commit (CI-verified) | `d25fcd821c121f93198790b7b855168eedb13dbd`                                                            |
+| Local workspace                    | `d25fcd8` + README/prompts/cleanup changes (uncommitted at time of writing)                           |
 | Node.js                            | `v22.22.1`                                                                                            |
 | npm                                | `9.2.0`                                                                                               |
 | PostgreSQL (local)                 | `18.7` on `127.0.0.1:55432`                                                                           |
 | OS                                 | Ubuntu 26.04.1 LTS (x86_64)                                                                           |
-| GitHub Actions run                 | https://github.com/RaghavVerma99/Event-Ticket-Booking-System/actions/runs/48945784995 (push, success) |
+| GitHub Actions run                 | https://github.com/RaghavVerma99/Event-Ticket-Booking-System/actions/runs/48965265174 (push, success) |
 | CI jobs                            | Backend ✅, Frontend ✅, E2E (Playwright) ✅                                                          |
 | CI artifacts                       | `api-coverage`, `web-coverage`, `playwright-report`                                                   |
 
@@ -29,9 +29,9 @@
 | Suite                                 |  Total | Passed | Failed | Skipped | Notes                                                                                |
 | ------------------------------------- | -----: | -----: | -----: | ------: | ------------------------------------------------------------------------------------ |
 | Backend unit                          |     20 |     20 |      0 |       0 | Vitest                                                                               |
-| Backend integration (real PostgreSQL) |     25 |     25 |      0 |       0 | Supertest + Prisma + PostgreSQL                                                      |
-| **Backend total**                     | **45** | **45** |  **0** |   **0** | 11 files                                                                             |
-| Frontend (Vitest + RTL)               |      9 |      9 |      0 |       0 | 7 files                                                                              |
+| Backend integration (real PostgreSQL) |     26 |     26 |      0 |       0 | Supertest + Prisma + PostgreSQL                                                      |
+| **Backend total**                     | **46** | **46** |  **0** |   **0** | 11 files                                                                             |
+| Frontend (Vitest + RTL)               |     10 |     10 |      0 |       0 | 7 files                                                                              |
 | E2E Chromium (Playwright)             |      5 |      5 |      0 |       0 | admin, booking, validation/mobile smoke, accessibility                               |
 | E2E Firefox (Playwright)              |      5 |      5 |      0 |       0 | Local run, host deps available                                                       |
 | E2E Mobile (Pixel 5 project)          |      1 |      1 |      0 |       0 | Local run                                                                            |
@@ -47,8 +47,8 @@ Coverage was generated locally with enforced thresholds (`vitest --coverage`).
 
 | Scope            |  Lines | Branches | Functions | Statements | Thresholds        | Status |
 | ---------------- | -----: | -------: | --------: | ---------: | ----------------- | ------ |
-| Backend overall  | 80.67% |   76.47% |    88.46% |     80.67% | 80 / 75 / 80 / 80 | Pass   |
-| Frontend overall | 91.93% |   84.53% |    79.48% |     91.93% | 85 / 75 / 75 / 85 | Pass   |
+| Backend overall  | 80.88% |   76.49% |    87.96% |     80.88% | 80 / 75 / 80 / 80 | Pass   |
+| Frontend overall | 91.56% |   83.33% |    77.10% |     91.56% | 85 / 75 / 75 / 85 | Pass   |
 
 Coverage artifacts (local, git-ignored):
 
@@ -171,7 +171,7 @@ Notes:
 | Playwright Chromium                     | pass                                   |
 | Playwright Firefox / Mobile (local)     | pass                                   |
 | Playwright WebKit (local host)          | blocked by missing system dependency   |
-| GitHub Actions CI (pushed `d36d33d`)    | pass                                   |
+| GitHub Actions CI (pushed `d25fcd8`)    | pass                                   |
 | Docker image/compose runtime validation | not run in this environment            |
 | Live deployment smoke (Render/Vercel)   | not run (no deployment performed here) |
 
@@ -179,19 +179,19 @@ Notes:
 
 ## 8. Known gaps / risks
 
-| Gap                                                              | Impact                                              | Next step                                                                |
-| ---------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| Current local hardening/docs changes not yet pushed              | Remote CI does not yet prove latest workspace state | Commit, push, confirm green Actions run                                  |
-| WebKit not validated locally                                     | Safari/WebKit regressions not locally proven        | Run in an environment with Playwright WebKit deps (CI job or local deps) |
-| Admin list shows all non-deleted events but UI has no pagination | Large datasets may be hard to manage                | Add pagination/load-more in admin UI                                     |
-| Public events list has no pagination UI (backend supports it)    | >20 events not discoverable from UI                 | Add pagination/load-more and use `X-Total-Count`                         |
-| Accessibility is smoke-level (axe serious/critical)              | Non-serious/AT-specific issues may remain           | Add aria-live status regions and manual screen-reader checks             |
-| No live deployment URL / screenshots in repo                     | Submission evidence incomplete                      | Deploy (Render+Vercel), capture screenshots, update README/docs          |
-| Prompt export for this session not yet added                     | AI-history deliverable incomplete for latest work   | Export session JSON to `prompts/` and update index                       |
-| `vercel.json` contains placeholder Render URL                    | Rewrite will not work until replaced                | Set real Render service URL before deploy                                |
+| Gap                                                                | Impact                                               | Next step                                                                           |
+| ------------------------------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| WebKit not validated locally                                       | Safari/WebKit regressions not locally proven         | Run in an environment with Playwright WebKit deps (CI job or local deps)            |
+| Admin list shows all non-deleted events but UI has no pagination   | Large datasets may be hard to manage                 | Add pagination/load-more in admin UI                                                |
+| Public/admin event list had no pagination UI (backend supports it) | >20 events not fully reachable in the UI             | Added Prev/Next pagination on the public list and admin list (uses `X-Total-Count`) |
+| Accessibility is smoke-level (axe serious/critical)                | Non-serious/AT-specific issues may remain            | Add aria-live status regions and manual screen-reader checks                        |
+| No live deployment; screenshots are a working set                  | Submission evidence incomplete                       | Deploy (Render+Vercel), run smoke checks, capture the final named set               |
+| Docker images/compose not runtime-validated                        | Container path unproven in this environment          | Run `docker compose up` + image smoke test on a Docker host                         |
+| Invalid token on a public events read returns 401                  | A malformed/stale token can break anonymous browsing | Decide semantics (ignore invalid optional token) or document the 401                |
+| `vercel.json` contains placeholder Render URL                      | Rewrite will not work until replaced                 | Set real Render service URL before deploy                                           |
 
 ---
 
 ## 9. Conclusion
 
-The implemented system meets the core assessment scope: authenticated event booking with admin management, transactional no-oversell booking/cancel flows, real-DB integration tests, frontend tests, Playwright E2E, and green CI for the pushed commit. The main remaining work is submission/evidence hardening: push the latest local fixes, capture deployment/screenshots, and export the latest AI session.
+The implemented system meets the core assessment scope: authenticated event booking with admin management, transactional no-oversell booking/cancel flows, real-DB integration tests, frontend tests, Playwright E2E, and green CI for the pushed commit. The remaining work is submission/evidence hardening: deploy the documented Render/Vercel stack, run live smoke checks, capture the final named screenshot set, and validate the Docker path.

@@ -10,10 +10,9 @@ Do not summarise, rewrite, reorder, or delete turns in exported session files.
 
 ## 1. Tool inventory
 
-| Tool     | Model / mode                               | Dates used              | Export file(s)                                                                                 |
-| -------- | ------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------- |
-| OpenCode | DeepSeek V4.1 Flash (per session metadata) | 2026-12-10 – 2026-12-11 | `2026-12-10-planning-and-architecture.json`, `2026-12-11-implementation-and-verification.json` |
-| OpenCode | (current session)                          | 2026-12-12              | _export before submission_                                                                     |
+| Tool     | Model / mode  | Dates used              | Export file(s)                                                                                                                                       |
+| -------- | ------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenCode | DeepSeek V4.1 | 2026-12-10 – 2026-12-12 | `2026-12-10-planning-and-architecture.json`, `2026-12-11-implementation-and-verification.json`, `2026-12-12-implementation-hardening-and-audit.json` |
 
 ---
 
@@ -43,18 +42,18 @@ prompts/
 ├── README.md
 ├── 2026-12-10-planning-and-architecture.json
 ├── 2026-12-11-implementation-and-verification.json
-└── YYYY-MM-DD-<topic>.json
+└── 2026-12-12-implementation-hardening-and-audit.json
 ```
 
 ---
 
 ## 4. Session index
 
-| #   | File                                              | Tool     | Date       | Topic                                                                                  | Redactions             |
-| --- | ------------------------------------------------- | -------- | ---------- | -------------------------------------------------------------------------------------- | ---------------------- |
-| 1   | `2026-12-10-planning-and-architecture.json`       | OpenCode | 2026-12-10 | Audit, research, architecture, docs/planning                                           | None recorded          |
-| 2   | `2026-12-11-implementation-and-verification.json` | OpenCode | 2026-12-11 | Implementation, fixes, tests, E2E/CI hardening, verification                           | None recorded          |
-| 3   | _pending export_                                  | OpenCode | 2026-12-12 | Docs/test-report/prompt-index hardening + admin past-events fix + deployment hardening | _record when exported_ |
+| #   | File                                                 | Tool     | Date       | Topic                                                                                      | Redactions                                                            |
+| --- | ---------------------------------------------------- | -------- | ---------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| 1   | `2026-12-10-planning-and-architecture.json`          | OpenCode | 2026-12-10 | Audit, research, architecture, docs/planning                                               | None recorded                                                         |
+| 2   | `2026-12-11-implementation-and-verification.json`    | OpenCode | 2026-12-11 | Implementation, fixes, tests, E2E/CI hardening, verification                               | None recorded                                                         |
+| 3   | `2026-12-12-implementation-hardening-and-audit.json` | OpenCode | 2026-12-12 | Admin past-events fix, deployment hardening, audit cleanup, README/test-report/prompt sync | Sanitized export (`--sanitize`): credentials and local paths redacted |
 
 ---
 
@@ -82,13 +81,14 @@ If sanitization is used, record it in the index.
 ls -lh prompts/
 python3 -m json.tool prompts/2026-12-10-planning-and-architecture.json > /dev/null && echo "valid JSON"
 python3 -m json.tool prompts/2026-12-11-implementation-and-verification.json > /dev/null && echo "valid JSON"
+python3 -m json.tool prompts/2026-12-12-implementation-hardening-and-audit.json > /dev/null && echo "valid JSON"
 ```
 
 Checklist:
 
 - [x] Planning session exported.
 - [x] Implementation/verification session exported.
-- [ ] Export the latest (current) session before submission.
+- [x] Hardening/audit session exported (sanitized).
 - [x] Exported JSON files parse.
 - [x] Index matches existing files.
-- [ ] Confirm no secrets/personal data remain (or record redactions).
+- [x] Latest session contains no unredacted credentials/local paths (sanitized export).

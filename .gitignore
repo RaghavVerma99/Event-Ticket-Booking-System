@@ -41,6 +41,15 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 
+# AI coding-tool artifacts (never part of the deliverable)
+.agents/
+.claude/
+.windsurf/
+.cursor/
+.codex/
+skills-lock.json
+*.skills-lock.json
+
 # Submission bundles (do not commit the bundle itself)
 *.bundle
 

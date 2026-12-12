@@ -7,12 +7,12 @@ repeatable production deployment with migrations and health checks.
 
 ## 1. Environments
 
-| Environment | Purpose             | Database                                       | URL                               |
-| ----------- | ------------------- | ---------------------------------------------- | --------------------------------- |
-| Local       | Development         | Docker PostgreSQL 18                           | `http://localhost:5173` / `:3000` |
-| Test        | Automated tests     | Docker/CI PostgreSQL 18 (`event_booking_test`) | ephemeral                         |
-| Preview     | Optional PR preview | Neon branch                                    | Vercel preview                    |
-| Production  | Demo/live           | Neon PostgreSQL 18                             | Vercel + Render                   |
+| Environment | Purpose             | Database                                       | URL                                                                    |
+| ----------- | ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
+| Local       | Development         | Docker PostgreSQL 18                           | `http://localhost:5173` / `:3000`                                      |
+| Test        | Automated tests     | Docker/CI PostgreSQL 18 (`event_booking_test`) | ephemeral                                                              |
+| Preview     | Optional PR preview | Neon branch                                    | Vercel preview                                                         |
+| Production  | Demo/live           | Neon PostgreSQL 18                             | <https://event-ticket-booking-system-nu.vercel.app/> (Vercel + Render) |
 
 Configuration is 12-factor: everything comes from environment variables. No
 environment-specific code paths except `NODE_ENV` behaviour (logs, cookies,

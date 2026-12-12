@@ -1,7 +1,7 @@
 # 00 — Project Audit
 
 **Audit date:** 2026-12-10
-**Auditor:** AI planning session (OpenCode + DeepSeek V4.1 Flash), for human review
+**Auditor:** AI planning session (OpenCode + DeepSeek V4.1), for human review
 **Scope:** Workspace contents and the three assessment PDFs.
 
 ---

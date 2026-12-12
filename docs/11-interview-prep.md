@@ -1,8 +1,9 @@
 # 11 — Interview Preparation
 
 > **Status:** Draft script. At demo time, only claim what is actually live. The
-> Playwright suite, enforced coverage thresholds, and public deployment are still
-> pending; the wording below assumes they are complete.
+> Playwright suite and enforced coverage thresholds are implemented and green in
+> CI; a public live deployment is still pending. The wording below assumes the
+> deployment steps are complete.
 
 The interview is tailored to your resume, projects, and basics. This document
 turns the build into a clear narrative and prepares answers for the questions a

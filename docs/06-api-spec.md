@@ -202,13 +202,16 @@ Soft-deleted events are never returned.
 ### 3.1 `GET /api/events`
 
 Public. Returns **upcoming, non-deleted** events ordered by `startsAt` ascending.
+Authenticated admins may pass `includePast=true` to include past events; the flag
+is ignored for anonymous and non-admin callers.
 
-| Query   | Type    | Default    | Rules                       |
-| ------- | ------- | ---------- | --------------------------- |
-| `page`  | integer | `1`        | ≥ 1                         |
-| `limit` | integer | `20`       | 1–100                       |
-| `sort`  | enum    | `startsAt` | `startsAt`, `price`, `name` |
-| `order` | enum    | `asc`      | `asc`, `desc`               |
+| Query         | Type    | Default    | Rules                       |
+| ------------- | ------- | ---------- | --------------------------- |
+| `page`        | integer | `1`        | ≥ 1                         |
+| `limit`       | integer | `20`       | 1–100                       |
+| `sort`        | enum    | `startsAt` | `startsAt`, `price`, `name` |
+| `order`       | enum    | `asc`      | `asc`, `desc`               |
+| `includePast` | boolean | `false`    | admin-only; include past    |
 
 **Response `200`** — array of Event; headers `X-Total-Count`, `X-Page`, `X-Limit`.
 
@@ -249,6 +252,7 @@ Public. Upcoming, non-deleted events matching **all** supplied filters.
 | `maxPrice`       | integer   | `price <= maxPrice`, ≥ 0                                        |
 | `page` / `limit` | integer   | as above                                                        |
 | `sort` / `order` | enum      | as above                                                        |
+| `includePast`    | boolean   | `false`; admin-only (ignored for anonymous/non-admin)           |
 
 **Validation:** if both `from` and `to` are present, `from <= to`; if both
 `minPrice` and `maxPrice` are present, `minPrice <= maxPrice`; otherwise `400

@@ -1,7 +1,15 @@
 # Screenshots
 
-Place final PNG screenshots here. Recommended: 1440 px wide desktop, 375 px wide
-mobile, full-page where useful.
+Working captures from the running app:
+
+| File                   | What it shows          |
+| ---------------------- | ---------------------- |
+| `2026-12-12_15-43.png` | `/api/health` response |
+| `2026-12-12_15-44.png` | Landing + search       |
+| `2026-12-12_15-47.png` | My bookings            |
+
+The final named set below is still pending. Recommended: 1440 px wide desktop,
+375 px wide mobile, full-page where useful.
 
 ## Capture checklist
 

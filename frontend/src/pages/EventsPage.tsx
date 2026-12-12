@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { api, ApiRequestError } from "../api/client";
+import { api, ApiRequestError, apiPage } from "../api/client";
 import type { Booking, Event } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 
@@ -25,10 +25,11 @@ export function EventsPage() {
   const qc = useQueryClient();
   const [draft, setDraft] = useState<Filters>(empty);
   const [filters, setFilters] = useState<Filters>(empty);
+  const [page, setPage] = useState(1);
   const [ticketsByEvent, setTicketsByEvent] = useState<Record<string, number>>({});
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  const queryKey = useMemo(() => ["events", filters], [filters]);
+  const queryKey = useMemo(() => ["events", filters, page], [filters, page]);
   const eventsQuery = useQuery({
     queryKey,
     queryFn: async () => {
@@ -39,8 +40,10 @@ export function EventsPage() {
       if (filters.maxPrice) params.set("maxPrice", filters.maxPrice);
       if (filters.from) params.set("from", new Date(filters.from).toISOString());
       if (filters.to) params.set("to", new Date(filters.to).toISOString());
+      params.set("page", String(page));
+      params.set("limit", "20");
       const qs = params.toString();
-      return api<Event[]>(`/api/events/search${qs ? `?${qs}` : ""}`);
+      return apiPage<Event>(`/api/events/search${qs ? `?${qs}` : ""}`);
     },
   });
 
@@ -70,15 +73,22 @@ export function EventsPage() {
     e.preventDefault();
     setMessage(null);
     setFilters(draft);
+    setPage(1);
   }
 
   function clear() {
     setDraft(empty);
     setFilters(empty);
     setMessage(null);
+    setPage(1);
   }
 
-  const events = eventsQuery.data ?? [];
+  const pageResult = eventsQuery.data;
+  const events = pageResult?.items ?? [];
+  const total = pageResult?.total ?? events.length;
+  const pageSize = pageResult?.limit ?? events.length;
+  const hasPrev = page > 1;
+  const hasNext = page * pageSize < total;
 
   return (
     <div className="space-y-8">
@@ -285,6 +295,26 @@ export function EventsPage() {
               </article>
             );
           })}
+        </div>
+
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <button
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            disabled={!hasPrev}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </button>
+          <span className="text-sm text-[#6b7580]">
+            Page {page} of {Math.max(1, Math.ceil(total / Math.max(1, pageSize)))}
+          </span>
+          <button
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            disabled={!hasNext}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </button>
         </div>
       </section>
     </div>
