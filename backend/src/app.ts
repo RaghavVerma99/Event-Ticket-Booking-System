@@ -16,7 +16,10 @@ import type {
   TokenService,
   UserRepository,
 } from "./application/ports.js";
-import { createAuthenticate } from "./interfaces/http/middleware/authenticate.js";
+import {
+  createAuthenticate,
+  createOptionalAuthenticate,
+} from "./interfaces/http/middleware/authenticate.js";
 import { requireRole } from "./interfaces/http/middleware/require-role.js";
 import { createAuthRouter } from "./interfaces/http/routes/auth.routes.js";
 import { createEventRouter } from "./interfaces/http/routes/event.routes.js";
@@ -66,6 +69,7 @@ export function createApp(deps: AppDependencies = {}) {
         .map((s) => s.trim())
         .filter(Boolean),
       credentials: true,
+      exposedHeaders: ["X-Total-Count", "X-Page", "X-Limit", "X-Request-Id"],
     }),
   );
   app.use(express.json({ limit: "100kb" }));
@@ -102,6 +106,7 @@ export function createApp(deps: AppDependencies = {}) {
       deps.tokenService,
     );
     const authenticate = createAuthenticate(deps.tokenService, deps.userRepository);
+    const optionalAuthenticate = createOptionalAuthenticate(deps.tokenService, deps.userRepository);
     const adminOnly = requireRole("ADMIN");
 
     app.use("/api/auth", createAuthRouter(authService, authenticate));
@@ -114,7 +119,13 @@ export function createApp(deps: AppDependencies = {}) {
       const eventService = new EventService(deps.eventRepository);
       app.use(
         "/api/events",
-        createEventRouter(eventService, authenticate, adminOnly, bookingService),
+        createEventRouter(
+          eventService,
+          authenticate,
+          adminOnly,
+          bookingService,
+          optionalAuthenticate,
+        ),
       );
     }
 

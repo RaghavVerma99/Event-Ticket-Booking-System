@@ -96,8 +96,10 @@ export class PrismaEventRepository implements EventRepository {
     limit: number;
     sort?: "startsAt" | "price" | "name";
     order?: "asc" | "desc";
+    includePast?: boolean;
   }): Promise<{ items: EventRecord[]; total: number }> {
-    const where: Prisma.EventWhereInput = { deletedAt: null, startsAt: { gt: new Date() } };
+    const where: Prisma.EventWhereInput = { deletedAt: null };
+    if (!input.includePast) where.startsAt = { gt: new Date() };
     const sort = input.sort ?? "startsAt";
     const order = input.order ?? "asc";
     const [total, items] = await this.prisma.$transaction([
@@ -113,7 +115,8 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async search(input: EventSearchInput): Promise<{ items: EventRecord[]; total: number }> {
-    const and: Prisma.EventWhereInput[] = [{ deletedAt: null, startsAt: { gt: new Date() } }];
+    const and: Prisma.EventWhereInput[] = [{ deletedAt: null }];
+    if (!input.includePast) and.push({ startsAt: { gt: new Date() } });
 
     if (input.q) {
       const q = escapeLike(input.q);

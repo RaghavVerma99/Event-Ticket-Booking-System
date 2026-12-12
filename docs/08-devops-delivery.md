@@ -266,12 +266,19 @@ flowchart LR
 
 ### `vercel.json` (SPA rewrite)
 
+The repo includes `frontend/vercel.json` (for Vercel Root Directory = `frontend`).
+Replace the placeholder Render URL before deploying.
+
 ```json
 {
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://event-booking-api.onrender.com/api/$1"
+      "source": "/api/:path*",
+      "destination": "https://YOUR-RENDER-SERVICE.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

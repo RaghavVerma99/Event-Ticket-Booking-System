@@ -83,18 +83,21 @@ class InMemoryEventRepo implements EventRepository {
   async findByCode(code: string) {
     return this.items.find((e) => e.code === code) ?? null;
   }
-  async listUpcoming(_input?: {
+  async listUpcoming(input?: {
     page: number;
     limit: number;
     sort?: "startsAt" | "price" | "name";
     order?: "asc" | "desc";
+    includePast?: boolean;
   }) {
     const now = Date.now();
-    const items = this.items.filter((e) => !e.deletedAt && e.startsAt.getTime() > now);
+    const items = this.items.filter(
+      (e) => !e.deletedAt && (input?.includePast || e.startsAt.getTime() > now),
+    );
     return { items, total: items.length };
   }
-  async search(_input: EventSearchInput) {
-    return this.listUpcoming({ page: 1, limit: 20 });
+  async search(input: EventSearchInput) {
+    return this.listUpcoming({ page: 1, limit: 20, includePast: input.includePast });
   }
 }
 class InMemoryBookingRepo implements BookingRepository {

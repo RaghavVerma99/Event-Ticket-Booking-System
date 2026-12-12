@@ -1,28 +1,35 @@
 import type { Request, Response } from "express";
 import type { EventService } from "../../../application/event.service.js";
+import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 
 function toPublicEvent<T extends { deletedAt?: unknown }>(event: T) {
   const { deletedAt: _deletedAt, ...rest } = event;
   return rest;
 }
 
+function canIncludePast(req: AuthenticatedRequest) {
+  return req.user?.role === "ADMIN";
+}
+
 export function createEventController(events: EventService) {
   return {
-    list: async (req: Request, res: Response) => {
-      const { page, limit, sort, order } = req.query as unknown as {
+    list: async (req: AuthenticatedRequest, res: Response) => {
+      const { page, limit, sort, order, includePast } = req.query as unknown as {
         page: number;
         limit: number;
         sort?: "startsAt" | "price" | "name";
         order?: "asc" | "desc";
+        includePast?: boolean;
       };
-      const result = await events.list({ page, limit, sort, order });
+      const allowPast = includePast === true && canIncludePast(req);
+      const result = await events.list({ page, limit, sort, order, includePast: allowPast });
       res.setHeader("X-Total-Count", String(result.total));
       res.setHeader("X-Page", String(page));
       res.setHeader("X-Limit", String(limit));
       res.status(200).json(result.items.map(toPublicEvent));
     },
 
-    search: async (req: Request, res: Response) => {
+    search: async (req: AuthenticatedRequest, res: Response) => {
       const q = req.query as unknown as {
         q?: string;
         name?: string;
@@ -38,7 +45,9 @@ export function createEventController(events: EventService) {
         limit: number;
         sort?: "startsAt" | "price" | "name";
         order?: "asc" | "desc";
+        includePast?: boolean;
       };
+      const allowPast = q.includePast === true && canIncludePast(req);
       const result = await events.search({
         q: q.q,
         name: q.name,
@@ -52,6 +61,7 @@ export function createEventController(events: EventService) {
         limit: q.limit,
         sort: q.sort,
         order: q.order,
+        includePast: allowPast,
       });
       res.setHeader("X-Total-Count", String(result.total));
       res.setHeader("X-Page", String(q.page));

@@ -118,12 +118,18 @@ export const eventIdSchema = z.object({
 const sortField = z.enum(["startsAt", "price", "name"]).default("startsAt");
 const orderField = z.enum(["asc", "desc"]).default("asc");
 
+const boolish = z
+  .union([z.boolean(), z.enum(["true", "false", "1", "0"])])
+  .transform((v) => v === true || v === "true" || v === "1")
+  .optional();
+
 export const listEventsSchema = z.object({
   query: z.object({
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
     sort: sortField,
     order: orderField,
+    includePast: boolish,
   }),
 });
 
@@ -143,5 +149,6 @@ export const searchEventsSchema = z.object({
     limit: z.coerce.number().int().min(1).max(100).default(20),
     sort: sortField,
     order: orderField,
+    includePast: boolish,
   }),
 });

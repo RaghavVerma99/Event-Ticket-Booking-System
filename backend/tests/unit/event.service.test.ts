@@ -45,19 +45,24 @@ class InMemoryEventRepo implements EventRepository {
   async findByCode(code: string): Promise<EventRecord | null> {
     return this.items.find((e) => e.code === code) ?? null;
   }
-  async listUpcoming(_input: {
+  async listUpcoming(input: {
     page: number;
     limit: number;
     sort?: "startsAt" | "price" | "name";
     order?: "asc" | "desc";
+    includePast?: boolean;
   }) {
     const now = Date.now();
-    const items = this.items.filter((e) => !e.deletedAt && e.startsAt.getTime() > now);
+    const items = this.items.filter(
+      (e) => !e.deletedAt && (input.includePast || e.startsAt.getTime() > now),
+    );
     return { items, total: items.length };
   }
   async search(input: EventSearchInput) {
     const now = Date.now();
-    let items = this.items.filter((e) => !e.deletedAt && e.startsAt.getTime() > now);
+    let items = this.items.filter(
+      (e) => !e.deletedAt && (input.includePast || e.startsAt.getTime() > now),
+    );
     if (input.q) {
       const q = input.q.toLowerCase();
       items = items.filter(

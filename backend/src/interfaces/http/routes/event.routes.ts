@@ -20,13 +20,15 @@ export function createEventRouter(
   authenticate: RequestHandler,
   requireAdmin: RequestHandler,
   bookings?: BookingService,
+  optionalAuthenticate?: RequestHandler,
 ) {
   const router = Router();
   const controller = createEventController(events);
+  const maybeAuth = optionalAuthenticate ?? ((_req, _res, next) => next());
 
-  // Public reads
-  router.get("/", validate(listEventsSchema), asyncHandler(controller.list));
-  router.get("/search", validate(searchEventsSchema), asyncHandler(controller.search));
+  // Public reads (optional auth so admins can request past events)
+  router.get("/", maybeAuth, validate(listEventsSchema), asyncHandler(controller.list));
+  router.get("/search", maybeAuth, validate(searchEventsSchema), asyncHandler(controller.search));
   router.get("/:id", validate(eventIdSchema), asyncHandler(controller.getById));
 
   // Admin writes

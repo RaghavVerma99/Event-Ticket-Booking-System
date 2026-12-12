@@ -27,10 +27,12 @@ export function AdminPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [addSeats, setAddSeats] = useState<Record<string, number>>({});
+  const [now] = useState(() => Date.now());
 
   const eventsQuery = useQuery({
     queryKey: ["events", "admin"],
-    queryFn: () => api<Event[]>("/api/events/search?limit=100"),
+    queryFn: () =>
+      api<Event[]>("/api/events/search?limit=100&includePast=true&sort=startsAt&order=desc"),
   });
 
   const saveMutation = useMutation({
@@ -247,6 +249,11 @@ export function AdminPage() {
                 <p className="text-sm text-[#5a6570]">
                   {e.venue} · {new Date(e.startsAt).toLocaleString()} · ₹{e.price} ·{" "}
                   {e.seatsAvailable} seats
+                  {new Date(e.startsAt).getTime() <= now ? (
+                    <span className="ml-2 rounded-full bg-[#f3f4f6] px-2 py-0.5 text-xs text-[#5a6570]">
+                      Past
+                    </span>
+                  ) : null}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">

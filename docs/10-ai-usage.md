@@ -43,10 +43,10 @@ file in `prompts/` and name the tool. Do not summarise.
 | Research      | Compared stacks, checked registry versions, surfaced gotchas | Verified official docs; pinned versions                      |
 | Architecture  | Drafted layers, diagrams, transactions, error model          | Challenged trade-offs; chose the final design                |
 | Backend       | Test skeletons, boilerplate, error mappers, debugging        | Wrote/ran failing tests first; reviewed every line           |
-| Frontend      | Component scaffolding, form patterns, accessibility hints    | Adjusted UX; RTL smoke tests; Playwright suite pending       |
+| Frontend      | Component scaffolding, form patterns, accessibility hints    | Adjusted UX; RTL tests; Playwright E2E + axe smoke added     |
 | Testing       | Generated test matrices and edge cases                       | Ensured tests fail for the right reason; removed tautologies |
 | Documentation | Drafted docs, README, ADRs                                   | Corrected claims that exceeded the implemented state         |
-| Deployment    | CI YAML, Dockerfiles, runbook                                | CI verified locally; live deployment pending                 |
+| Deployment    | CI YAML, Dockerfiles, runbook, Vercel config                 | GitHub Actions green for pushed commit; live deploy pending  |
 
 **Principle:** AI accelerates drafting and exploration; the human owns the
 requirements, the test-first discipline, the design decisions, and the final code.
@@ -67,7 +67,7 @@ requirements, the test-first discipline, the design decisions, and the final cod
 - "Write a real-PostgreSQL test for Express 5 query coercion and search filters."
   → caught the `req.query` getter mutation bug and later the `%`/`_` wildcard bug.
 - "Draft the deployment runbook for Vercel + Render + Neon, including the cookie
-  rewrite." → runbook written; live deployment still pending.
+  rewrite and Vercel config." → runbook/config written; live deployment still pending.
 
 Do **not** claim AI did work it did not do. The reflection below is deliberately
 specific about mistakes and rework.

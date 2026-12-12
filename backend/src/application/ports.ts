@@ -76,6 +76,7 @@ export type EventSearchInput = {
   limit: number;
   sort?: EventSortField;
   order?: SortOrder;
+  includePast?: boolean;
 };
 
 export interface EventRepository {
@@ -89,6 +90,7 @@ export interface EventRepository {
     limit: number;
     sort?: EventSortField;
     order?: SortOrder;
+    includePast?: boolean;
   }): Promise<{ items: EventRecord[]; total: number }>;
   search(input: EventSearchInput): Promise<{ items: EventRecord[]; total: number }>;
 }

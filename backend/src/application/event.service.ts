@@ -58,6 +58,7 @@ export class EventService {
     limit: number;
     sort?: EventSearchInput["sort"];
     order?: EventSearchInput["order"];
+    includePast?: boolean;
   }) {
     return this.events.listUpcoming(input);
   }

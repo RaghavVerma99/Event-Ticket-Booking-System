@@ -3,10 +3,11 @@
 **Philosophy:** tests are the executable specification. Coverage is a floor, not
 the goal. Every business rule must be provable without reading the implementation.
 
-> **Current status (2026-12-11):** backend unit and real-PostgreSQL integration
-> suites plus a frontend RTL smoke test are implemented. The test counts, coverage
-> thresholds, and Playwright journeys in this document are targets; E2E coverage
-> and enforced thresholds remain M6/M7 work.
+> **Current status (2026-12-12):** backend unit + real-PostgreSQL integration,
+> frontend RTL, and Playwright E2E specs are implemented. Coverage thresholds are
+> enforced in Vitest configs. CI runs backend/frontend/e2e jobs. This document keeps
+> the original target matrix; see [`test-report.md`](test-report.md) for verified
+> counts and latest evidence.
 
 ---
 

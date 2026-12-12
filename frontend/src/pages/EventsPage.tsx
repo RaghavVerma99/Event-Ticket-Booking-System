@@ -84,7 +84,7 @@ export function EventsPage() {
     <div className="space-y-8">
       <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
         <div>
-          <p className="inline-flex rounded-full bg-[var(--accent-soft)] px-3 py-1 text-sm font-medium text-[var(--accent)]">
+          <p className="inline-flex rounded-full bg-[var(--accent-soft)] px-3 py-1 text-sm font-medium text-[var(--accent-strong)]">
             Live events
           </p>
           <h2 className="mt-5 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight">

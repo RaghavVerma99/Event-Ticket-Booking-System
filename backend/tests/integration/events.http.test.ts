@@ -90,21 +90,24 @@ class InMemoryEventRepo implements EventRepository {
   async findByCode(code: string): Promise<EventRecord | null> {
     return this.items.find((e) => e.code === code) ?? null;
   }
-  async listUpcoming(_input: {
+  async listUpcoming(input: {
     page: number;
     limit: number;
     sort?: "startsAt" | "price" | "name";
     order?: "asc" | "desc";
+    includePast?: boolean;
   }) {
     const now = Date.now();
     const items = this.items
-      .filter((e) => !e.deletedAt && e.startsAt.getTime() > now)
+      .filter((e) => !e.deletedAt && (input.includePast || e.startsAt.getTime() > now))
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
     return { items, total: items.length };
   }
   async search(input: EventSearchInput) {
     const now = Date.now();
-    let items = this.items.filter((e) => !e.deletedAt && e.startsAt.getTime() > now);
+    let items = this.items.filter(
+      (e) => !e.deletedAt && (input.includePast || e.startsAt.getTime() > now),
+    );
     if (input.q) {
       const q = input.q.toLowerCase();
       items = items.filter((e) => (e.name + e.venue + e.category).toLowerCase().includes(q));
@@ -254,5 +257,43 @@ describe("Events HTTP", () => {
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
     expect(res.body[0].code).toBe("CONF-2027");
+  });
+
+  it("includes past events for admin when includePast=true", async () => {
+    const { app, events } = makeApp();
+    await events.create({
+      code: "PAST-1",
+      name: "Past Event",
+      venue: "Old Hall",
+      category: "meetup",
+      startsAt: new Date("2020-01-01T00:00:00.000Z"),
+      price: 100,
+      seatsAvailable: 10,
+    });
+    await events.create({
+      code: "FUTURE-1",
+      name: "Future Event",
+      venue: "New Hall",
+      category: "meetup",
+      startsAt: new Date("2099-01-01T00:00:00.000Z"),
+      price: 100,
+      seatsAvailable: 10,
+    });
+
+    const publicList = await request(app).get("/api/events/search?includePast=true");
+    expect(publicList.status).toBe(200);
+    expect(publicList.body.map((e: { code: string }) => e.code)).toEqual(["FUTURE-1"]);
+
+    const adminList = await request(app)
+      .get("/api/events/search?includePast=true&sort=startsAt&order=asc")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(adminList.status).toBe(200);
+    expect(adminList.body.map((e: { code: string }) => e.code)).toEqual(["PAST-1", "FUTURE-1"]);
+
+    const userList = await request(app)
+      .get("/api/events?includePast=true")
+      .set("Authorization", `Bearer ${userToken}`);
+    expect(userList.status).toBe(200);
+    expect(userList.body.map((e: { code: string }) => e.code)).toEqual(["FUTURE-1"]);
   });
 });

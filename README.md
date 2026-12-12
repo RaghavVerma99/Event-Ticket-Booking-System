@@ -2,18 +2,20 @@
 
 > Full-stack TDD kata built for the **Incubyte Software Craftsperson Apprenticeship** assessment.
 
-**Status:** Full-stack implementation complete and verified locally (unit +
-real-PostgreSQL integration + frontend RTL + Playwright E2E). Remote CI proof,
-live deployment, screenshots, and final submission packaging remain pending.
-See [`BLUEPRINT.md`](BLUEPRINT.md) for the one-page master plan and [`docs/`](docs/) for the full set.
+**Status:** Full-stack implementation is complete and verified locally (backend
+unit + real-PostgreSQL integration, frontend RTL, Playwright E2E, coverage
+thresholds). The latest pushed commit (`d36d33d`) is green on GitHub Actions.
+This workspace also contains local hardening/docs fixes that should be committed
+and pushed before submission. Live deployment, screenshots, and final prompt
+export packaging remain pending. See [`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
 
-|                       |                                                                          |
-| --------------------- | ------------------------------------------------------------------------ |
-| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                           |
-| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18       |
-| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5   |
-| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + MSW 2 + Playwright 1.56 |
-| **Delivery**          | GitHub Actions CI; Vercel + Render + Neon deployment target documented   |
+|                       |                                                                               |
+| --------------------- | ----------------------------------------------------------------------------- |
+| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                                |
+| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18            |
+| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5        |
+| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + MSW 2 + Playwright 1.56      |
+| **Delivery**          | GitHub Actions CI (green on pushed commit); Vercel + Render + Neon documented |
 
 > **Live demo:** _to be added after deployment_
 > **Test report:** [`docs/test-report.md`](docs/test-report.md)
@@ -48,8 +50,8 @@ booking, and cancellation.
 - Booking is transactional and concurrency-safe: two simultaneous requests can
   never oversell an event.
 - Every AI-assisted commit carries a co-author trailer. Session exports are kept
-  verbatim in [`prompts/`](prompts/); the planning session is exported and the
-  remaining sessions are exported before submission.
+  in [`prompts/`](prompts/) (verbatim JSON exports); export the latest session
+  before submission and record any redactions.
 
 ---
 
@@ -85,43 +87,33 @@ Detailed diagrams, request flows, and component boundaries are in
 ```text
 .
 ├── backend/                  # Express + TypeScript API
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   ├── migrations/
-│   │   └── seed.ts
+│   ├── prisma/               # schema, migrations, seed
+│   ├── scripts/              # e2e DB reset script
 │   ├── src/
-│   │   ├── config/           # env parsing, constants
-│   │   ├── domain/           # entities, business rules, errors
+│   │   ├── config/           # env parsing
+│   │   ├── domain/           # errors/domain rules
 │   │   ├── application/      # services / use cases
-│   │   ├── infrastructure/   # Prisma repositories, password hashing, JWT
+│   │   ├── infrastructure/   # Prisma repos, bcrypt/JWT adapters
 │   │   ├── interfaces/http/  # routes, controllers, middleware, schemas
-│   │   ├── app.ts            # Express app factory (no listen)
-│   │   ├── server.ts         # process entry point
-│   │   └── generated/prisma/ # generated Prisma client (git-ignored)
-│   ├── tests/
-│   │   ├── unit/
-│   │   ├── integration/
-│   │   └── helpers/
-│   ├── prisma.config.ts
-│   ├── tsconfig.json
-│   └── package.json
-├── frontend/                 # React SPA
+│   │   ├── app.ts            # Express app factory
+│   │   └── server.ts         # process entry point
+│   └── tests/                # unit + integration (real PostgreSQL)
+├── frontend/                 # React SPA (Vite + Tailwind)
 │   ├── src/
-│   │   ├── app/              # router, providers, layouts
-│   │   ├── features/         # auth, events, bookings, admin
-│   │   ├── components/       # shared UI primitives
-│   │   ├── lib/              # API client, query client, utils
-│   │   └── main.tsx
-│   ├── e2e/                  # Playwright specs
-│   ├── vite.config.ts
-│   └── package.json
-├── docs/                     # audit, plan, research, architecture, ADRs
-├── prompts/                  # verbatim AI session exports (assessment requirement)
+│   │   ├── api/              # API client/types
+│   │   ├── auth/             # auth context + protected route
+│   │   ├── components/       # layout/shared UI
+│   │   ├── pages/            # events/login/register/bookings/admin
+│   │   └── test/             # RTL setup
+│   ├── e2e/                  # Playwright specs + helpers
+│   ├── vercel.json           # SPA rewrite/security headers (deployment)
+│   └── playwright.config.ts
+├── docs/                     # audit/plan/architecture/ADRs/test report
+├── prompts/                  # AI session exports (assessment requirement)
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml
 ├── .env.example
-├── README.md
-└── BLUEPRINT.md
+└── README.md
 ```
 
 > The layout is deliberately a **two-app repository**, not a heavy monorepo.
@@ -206,18 +198,18 @@ The seed script reads these from `.env`:
 
 ### 4.1 Scripts
 
-| Where    | Script                                                     | Purpose                                             |
-| -------- | ---------------------------------------------------------- | --------------------------------------------------- |
-| backend  | `npm run dev`                                              | Watch-mode API on `:3000`                           |
-| backend  | `npm run build` / `start`                                  | Compile to `dist/` / run production build           |
-| backend  | `npm run lint` / `format` / `format:check` / `typecheck`   | Quality gates                                       |
-| backend  | `npm run test:unit` / `test:integration` / `test:coverage` | Test suites                                         |
-| backend  | `npm run db:migrate` / `db:deploy`                         | Create a dev migration / apply committed migrations |
-| backend  | `npm run db:generate` / `db:seed` / `db:studio`            | Prisma client, seed data, Studio                    |
-| frontend | `npm run dev` / `build` / `preview`                        | Vite dev server / static build / preview            |
-| frontend | `npm run lint` / `format:check` / `typecheck`              | Quality gates                                       |
-| frontend | `npm run test` / `test:coverage`                           | Vitest + RTL                                        |
-| frontend | `npm run test:e2e`                                         | Playwright journeys (suite pending M6)              |
+| Where    | Script                                                     | Purpose                                                                   |
+| -------- | ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| backend  | `npm run dev`                                              | Watch-mode API on `:3000`                                                 |
+| backend  | `npm run build` / `start`                                  | Compile to `dist/` / run production build                                 |
+| backend  | `npm run lint` / `format` / `format:check` / `typecheck`   | Quality gates                                                             |
+| backend  | `npm run test:unit` / `test:integration` / `test:coverage` | Test suites                                                               |
+| backend  | `npm run db:migrate` / `db:deploy`                         | Create a dev migration / apply committed migrations                       |
+| backend  | `npm run db:generate` / `db:seed` / `db:studio`            | Prisma client, seed data, Studio                                          |
+| frontend | `npm run dev` / `build` / `preview`                        | Vite dev server / static build / preview                                  |
+| frontend | `npm run lint` / `format:check` / `typecheck`              | Quality gates                                                             |
+| frontend | `npm run test` / `test:coverage`                           | Vitest + RTL                                                              |
+| frontend | `npm run test:e2e`                                         | Playwright E2E (Chromium by default in CI; local cross-browser supported) |
 
 ## 5. Environment variables
 
@@ -296,23 +288,22 @@ cd frontend
 npm run test               # Vitest + RTL + MSW
 npm run test:coverage
 
-# End-to-end (Playwright suite pending M6)
-npm run test:e2e
+# End-to-end (Playwright; starts real API + frontend via webServer)
+npm run test:e2e -- --project=chromium
 ```
 
-Quality gates in CI today:
+Quality gates enforced in CI (and locally):
 
-- ESLint + Prettier clean
-- `tsc --noEmit` clean in both apps
-- Backend unit and integration tests green against PostgreSQL 18
-- Frontend Vitest tests green
-- Coverage reports generated and uploaded as CI artifacts
-- Production builds succeed
+- ESLint + Prettier
+- `tsc --noEmit` (backend + frontend)
+- Backend unit + real-PostgreSQL integration tests
+- Frontend Vitest + RTL tests
+- Coverage thresholds (Vitest)
+- Production builds
+- Playwright E2E (Chromium project in CI; Firefox/mobile also runnable locally)
 
-Coverage thresholds and the Playwright critical-path suite are enforced/configured.
-The test matrix maps every business rule to at least one automated test. See
-[`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) and
-[`docs/test-report.md`](docs/test-report.md).
+See [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) and
+[`docs/test-report.md`](docs/test-report.md) for the test matrix and latest evidence.
 
 ---
 
@@ -341,52 +332,44 @@ post-deploy smoke checks).
 | [`docs/09-risk-register.md`](docs/09-risk-register.md)       | Risks, mitigations, open questions, decision log                    |
 | [`docs/10-ai-usage.md`](docs/10-ai-usage.md)                 | AI policy compliance, co-author trailers, prompt-history procedure  |
 | [`docs/11-interview-prep.md`](docs/11-interview-prep.md)     | Demo script, architecture narrative, likely interview questions     |
-| [`docs/test-report.md`](docs/test-report.md)                 | Test-report template populated after each full run                  |
+| [`docs/test-report.md`](docs/test-report.md)                 | Verified local/CI test results and coverage evidence                |
 | [`docs/adr/`](docs/adr/)                                     | Architecture decision records                                       |
 
 ---
 
-## 9. My AI Usage
+## 10. My AI Usage
 
-> This section will be finalised before submission. The working copy is
-> [`docs/10-ai-usage.md`](docs/10-ai-usage.md).
-
-**Tools used:** OpenCode with DeepSeek V4.1 Flash (planning, architecture,
-scaffolding, test generation, debugging, documentation); _add any other tools
-used, with exact product names._
+**Tools used:** OpenCode (coding agent). Exported session metadata records the
+OpenCode session model as `opencode/iceman-free`. No other AI tools were used for
+this repository unless explicitly added here.
 
 **How it was used:**
 
-- To deconstruct the assessment into traceable requirements and acceptance criteria.
-- To research current stable versions and compare stack options.
-- To draft architecture, schema, API contracts, and test matrices for human review.
-- To generate boilerplate and test skeletons that were then reviewed, corrected,
-  and driven by failing tests.
-- To debug test failures and deployment issues.
+- Deconstructed the assessment into requirements, risks, and an execution plan.
+- Drafted architecture/API/data/testing docs and aligned them with implementation.
+- Generated scaffolding/tests and assisted debugging (Prisma/Express 5/E2E selectors).
+- Assisted hardening (validation, concurrency safety, CI/E2E determinism, docs).
 
-**Guardrails:** tests were written before implementation; every generated line was
-reviewed; no code was copied from other repositories; secrets and personal data
-were never sent to a model; AI co-authorship is recorded in commit trailers.
+**Validation/guardrails:**
 
-**Reflection:** AI was fastest at decomposing the brief, drafting structure and
-docs, and generating test skeletons. It was wrong on framework-specific details:
-the first booking implementation used raw-SQL row locks and failed at runtime,
-Express 5's `req.query` getter broke a naive mutation, and Prisma's `contains`
-treated `%`/`_` as wildcards until the repository escaped them. A docs pass also
-claimed E2E and coverage gates before those assets existed. Test-first work made
-those mistakes visible: the concurrency, query-coercion, and wildcard regressions
-each have a failing test behind the fix. Next time I would export prompts daily,
-add E2E earlier, and keep implemented-versus-planned claims explicit. The full
-reflection is in [`docs/10-ai-usage.md`](docs/10-ai-usage.md).
+- Tests were used as the acceptance signal (real PostgreSQL integration + E2E).
+- AI output was reviewed manually; no external project code was copied.
+- Secrets were not committed; env examples use placeholders.
+- AI-assisted commits include co-author trailers.
 
-Full, unedited session exports live in [`prompts/`](prompts/). They are not
-summarised or rewritten, as required by the assessment.
+**Reflection:** AI was fastest for decomposition, scaffolding, and debugging.
+It made incorrect assumptions (raw SQL locking approach, Express 5 query mutation
+behavior, Prisma `contains` wildcard behavior, and stale documentation claims).
+Those were caught by tests/CI and fixed. The main improvement for next time is
+continuous prompt export and continuous doc/test-report updates.
+
+Session exports: [`prompts/`](prompts/). Details: [`docs/10-ai-usage.md`](docs/10-ai-usage.md).
 
 ---
 
-## 10. Screenshots
+## 11. Screenshots
 
-_To be captured after the UI is built and placed in `docs/assets/`._
+_To be captured from the running app and placed in `docs/assets/` before submission._
 
 - [ ] Landing / upcoming events (desktop + mobile)
 - [ ] Search and filters active
@@ -399,20 +382,21 @@ _To be captured after the UI is built and placed in `docs/assets/`._
 
 ---
 
-## 11. Submission checklist
+## 12. Submission checklist
 
-- [ ] Public Git repository (or `git bundle` verified)
-- [ ] First commit dated after the assessment was received
-- [ ] README with setup, screenshots, and **My AI Usage**
-- [ ] `prompts/` contains every AI session, verbatim
-- [ ] AI co-author trailer on every AI-assisted commit
-- [ ] Test report with commands, counts, coverage, and CI link
-- [ ] Live deployment URL (stretch)
-- [ ] CI/CD pipeline green on `main`
-- [ ] No secrets, no copied code, no reused assessment repository
+- [x] Public Git repository (GitHub remote configured)
+- [x] Fresh repo history for this assessment
+- [x] README with setup and **My AI Usage** (screenshots still pending)
+- [ ] `prompts/` contains every AI session used (latest session export pending)
+- [x] AI co-author trailer on commits
+- [x] Test report with commands/counts/coverage and CI link
+- [ ] Live deployment URL (Render + Vercel) and smoke-test evidence
+- [x] CI/CD pipeline green on pushed `main` commit (`d36d33d`)
+- [ ] Screenshots captured and embedded
+- [ ] No secrets, no copied code, no reused assessment repository (final self-check)
 
 ---
 
-## 12. License
+## 13. License
 
-MIT (or the license required by the assessment). See `LICENSE` when added.
+No `LICENSE` file is currently included. Add one before submission if required.

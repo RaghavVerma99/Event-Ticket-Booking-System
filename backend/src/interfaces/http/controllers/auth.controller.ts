@@ -18,22 +18,26 @@ export function createAuthController(auth: AuthService) {
     register: async (req: AuthenticatedRequest, res: Response) => {
       const result = await auth.register(req.body);
       res.cookie(env.COOKIE_NAME, result.token, cookieOptions());
+      res.setHeader("Cache-Control", "no-store");
       res.status(201).json(result);
     },
 
     login: async (req: AuthenticatedRequest, res: Response) => {
       const result = await auth.login(req.body);
       res.cookie(env.COOKIE_NAME, result.token, cookieOptions());
+      res.setHeader("Cache-Control", "no-store");
       res.status(200).json(result);
     },
 
     logout: async (_req: AuthenticatedRequest, res: Response) => {
       res.clearCookie(env.COOKIE_NAME, { ...cookieOptions(), maxAge: 0 });
+      res.setHeader("Cache-Control", "no-store");
       res.status(204).send();
     },
 
     me: async (req: AuthenticatedRequest, res: Response) => {
       // authenticate middleware attaches req.user
+      res.setHeader("Cache-Control", "no-store");
       res.status(200).json(req.user);
     },
   };
