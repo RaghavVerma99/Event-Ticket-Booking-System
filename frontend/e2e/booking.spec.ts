@@ -11,8 +11,14 @@ test("register/browse/book/cancel flow", async ({ page, request }) => {
   await page.getByRole("button", { name: "Search" }).click();
   const card = page.locator("article").filter({ hasText: "Product Summit 2027" }).first();
   await expect(card).toBeVisible();
-  await card.getByRole("spinbutton").fill("1");
-  await card.getByRole("button", { name: "Book" }).click();
+  await card.getByRole("button", { name: "Book tickets" }).click();
+
+  // Booking happens in a dialog with a live total, not via an inline input.
+  const dialog = page.getByRole("dialog", { name: "Product Summit 2027" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("Tickets for Product Summit 2027").fill("1");
+  await expect(dialog.getByText("Total")).toBeVisible();
+  await dialog.getByRole("button", { name: "Confirm booking" }).click();
   await expect(page.getByText(/Booked 1 ticket/)).toBeVisible();
 
   await page.getByRole("link", { name: "My bookings" }).click();

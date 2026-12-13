@@ -169,7 +169,7 @@ Notes:
 | Frontend build                          | pass                                                 |
 | Backend tests + coverage thresholds     | pass                                                 |
 | Frontend tests + coverage thresholds    | pass                                                 |
-| Playwright Chromium                     | pass                                                 |
+| Playwright Chromium                     | pass (5/5 locally with booking dialog)               |
 | Playwright Firefox / Mobile (local)     | pass (Chromium-only in CI)                           |
 | Playwright WebKit (local host)          | blocked by missing system dependency                 |
 | GitHub Actions CI (pushed `18e89f0`)    | pass (`48985224893`); newer local commits not pushed |

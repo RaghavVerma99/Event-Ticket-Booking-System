@@ -2,7 +2,7 @@
 
 Playwright specs for critical user journeys:
 
-- `booking.spec.ts` — register/login, browse/search, book, cancel, sold-out
+- `booking.spec.ts` — register/login, browse/search, booking dialog with live total, cancel, sold-out
 - `admin.spec.ts` — admin CRUD + attendee blocked from `/admin`
 - `validation.mobile.spec.ts` — validation, invalid-login server error, mobile smoke
 - `accessibility.spec.ts` — axe serious/critical smoke for public/auth/admin pages
