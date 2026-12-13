@@ -25,10 +25,10 @@ compliance procedure for the assessment's AI policy.
 
 ## 2. Tool inventory
 
-| Tool       | Model / mode        | Used for                                                              | Sessions                          |
-| ---------- | ------------------- | --------------------------------------------------------------------- | --------------------------------- |
+| Tool       | Model / mode  | Used for                                                              | Sessions                          |
+| ---------- | ------------- | --------------------------------------------------------------------- | --------------------------------- |
 | OpenCode   | DeepSeek V4.1 | Planning, architecture, research, scaffolding, tests, debugging, docs | Export all sessions to `prompts/` |
-| _Add tool_ | _model_             | _purpose_                                                             | _export/share link_               |
+| _Add tool_ | _model_       | _purpose_                                                             | _export/share link_               |
 
 If a tool cannot export history, paste a complete copy of every conversation into a
 file in `prompts/` and name the tool. Do not summarise.
@@ -37,16 +37,16 @@ file in `prompts/` and name the tool. Do not summarise.
 
 ## 3. How AI was used (by phase)
 
-| Phase         | AI contribution                                              | Human review / verification                                  |
-| ------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| Audit         | Parsed the brief, extracted requirements, found ambiguities  | Read the PDFs; confirmed assumptions                         |
-| Research      | Compared stacks, checked registry versions, surfaced gotchas | Verified official docs; pinned versions                      |
-| Architecture  | Drafted layers, diagrams, transactions, error model          | Challenged trade-offs; chose the final design                |
-| Backend       | Test skeletons, boilerplate, error mappers, debugging        | Wrote/ran failing tests first; reviewed every line           |
-| Frontend      | Component scaffolding, form patterns, accessibility hints    | Adjusted UX; RTL tests; Playwright E2E + axe smoke added     |
-| Testing       | Generated test matrices and edge cases                       | Ensured tests fail for the right reason; removed tautologies |
-| Documentation | Drafted docs, README, ADRs                                   | Corrected claims that exceeded the implemented state         |
-| Deployment    | CI YAML, Dockerfiles, runbook, Vercel config                 | GitHub Actions green for pushed commit; live deploy pending  |
+| Phase         | AI contribution                                              | Human review / verification                                                             |
+| ------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Audit         | Parsed the brief, extracted requirements, found ambiguities  | Read the PDFs; confirmed assumptions                                                    |
+| Research      | Compared stacks, checked registry versions, surfaced gotchas | Verified official docs; pinned versions                                                 |
+| Architecture  | Drafted layers, diagrams, transactions, error model          | Challenged trade-offs; chose the final design                                           |
+| Backend       | Test skeletons, boilerplate, error mappers, debugging        | Wrote/ran failing tests first; reviewed every line                                      |
+| Frontend      | Component scaffolding, form patterns, accessibility hints    | Adjusted UX; RTL tests; Playwright E2E + axe smoke added                                |
+| Testing       | Generated test matrices and edge cases                       | Ensured tests fail for the right reason; removed tautologies                            |
+| Documentation | Drafted docs, README, ADRs                                   | Corrected claims that exceeded the implemented state                                    |
+| Deployment    | CI YAML, Dockerfiles, runbook, Vercel config                 | GitHub Actions green for pushed commit; Vercel SPA live, Render API up (DB env pending) |
 
 **Principle:** AI accelerates drafting and exploration; the human owns the
 requirements, the test-first discipline, the design decisions, and the final code.

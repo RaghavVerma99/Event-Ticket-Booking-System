@@ -1,9 +1,10 @@
 # Test Report
 
 > **Status:** verified locally on 2026-12-13 for this workspace. Remote CI is
-> green for the latest pushed commit (`18e89f0`, run `48985224893`). Numbers below
-> reflect the local P1/P2 hardening workspace (booking dialog, URL filters, a11y
-> labels/alerts, 401 handling, health-timeout/rate-limit/origin tests, docs/license).
+> green for the latest pushed commit (`92d3a4e`, run `49092151893`). Numbers below
+> reflect the P1/P2 hardening, OpenAPI/docs refresh, and the E2E spec updated for
+> the booking dialog (booking dialog, URL filters, a11y labels/alerts, 401
+> handling, health-timeout/rate-limit/origin tests, docs/license).
 
 ---
 
@@ -13,13 +14,13 @@
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Date                               | 2026-12-13                                                                                            |
 | Branch                             | `main`                                                                                                |
-| Latest pushed commit (CI-verified) | `18e89f0de66b772794edc7fe6dae5e55024244b4` (`48985224893`, green)                                     |
-| Local workspace                    | `18e89f0` + P1/P2 and docs-refresh commits (local only; push blocked by missing credentials)          |
+| Latest pushed commit (CI-verified) | `92d3a4ed206a9648a71e893eb76552bd09c93f6b` (`49092151893`, green)                                     |
+| Local workspace                    | `92d3a4e` (clean worktree)                                                                            |
 | Node.js                            | `v22.22.1`                                                                                            |
 | npm                                | `9.2.0`                                                                                               |
 | PostgreSQL (local)                 | `18.7` on `127.0.0.1:55432`                                                                           |
 | OS                                 | Ubuntu 26.04.1 LTS (x86_64)                                                                           |
-| GitHub Actions run                 | https://github.com/RaghavVerma99/Event-Ticket-Booking-System/actions/runs/48965265174 (push, success) |
+| GitHub Actions run                 | https://github.com/RaghavVerma99/Event-Ticket-Booking-System/actions/runs/49092151893 (push, success) |
 | CI jobs                            | Backend ✅, Frontend ✅, E2E (Playwright) ✅                                                          |
 | CI artifacts                       | `api-coverage`, `web-coverage`, `playwright-report`                                                   |
 
@@ -157,24 +158,24 @@ Notes:
 
 ## 7. Quality gates
 
-| Gate                                    | Status                                               |
-| --------------------------------------- | ---------------------------------------------------- |
-| Backend format (`prettier --check`)     | pass                                                 |
-| Frontend format (`prettier --check`)    | pass                                                 |
-| Backend lint (ESLint)                   | pass                                                 |
-| Frontend lint (ESLint)                  | pass                                                 |
-| Backend typecheck (`tsc --noEmit`)      | pass                                                 |
-| Frontend typecheck (`tsc --noEmit`)     | pass                                                 |
-| Backend build                           | pass                                                 |
-| Frontend build                          | pass                                                 |
-| Backend tests + coverage thresholds     | pass                                                 |
-| Frontend tests + coverage thresholds    | pass                                                 |
-| Playwright Chromium                     | pass (5/5 locally with booking dialog)               |
-| Playwright Firefox / Mobile (local)     | pass (Chromium-only in CI)                           |
-| Playwright WebKit (local host)          | blocked by missing system dependency                 |
-| GitHub Actions CI (pushed `18e89f0`)    | pass (`48985224893`); newer local commits not pushed |
-| Docker image/compose runtime validation | not run in this environment                          |
-| Live deployment smoke (Render/Vercel)   | partial: SPA 200; API 503 (`db: down`)               |
+| Gate                                    | Status                                 |
+| --------------------------------------- | -------------------------------------- |
+| Backend format (`prettier --check`)     | pass                                   |
+| Frontend format (`prettier --check`)    | pass                                   |
+| Backend lint (ESLint)                   | pass                                   |
+| Frontend lint (ESLint)                  | pass                                   |
+| Backend typecheck (`tsc --noEmit`)      | pass                                   |
+| Frontend typecheck (`tsc --noEmit`)     | pass                                   |
+| Backend build                           | pass                                   |
+| Frontend build                          | pass                                   |
+| Backend tests + coverage thresholds     | pass                                   |
+| Frontend tests + coverage thresholds    | pass                                   |
+| Playwright Chromium                     | pass (5/5 locally with booking dialog) |
+| Playwright Firefox / Mobile (local)     | pass (Chromium-only in CI)             |
+| Playwright WebKit (local host)          | blocked by missing system dependency   |
+| GitHub Actions CI (pushed `92d3a4e`)    | pass (`49092151893`)                   |
+| Docker image/compose runtime validation | not run in this environment            |
+| Live deployment smoke (Render/Vercel)   | partial: SPA 200; API 503 (`db: down`) |
 
 ---
 

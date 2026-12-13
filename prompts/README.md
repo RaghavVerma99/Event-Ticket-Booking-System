@@ -10,8 +10,8 @@ Do not summarise, rewrite, reorder, or delete turns in exported session files.
 
 ## 1. Tool inventory
 
-| Tool     | Model / mode  | Dates used              | Export file(s) |
-| -------- | ------------- | ----------------------- | -------------- |
+| Tool     | Model / mode           | Dates used              | Export file(s)                                                                                                                                                                                |
+| -------- | ---------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OpenCode | (see session metadata) | 2026-12-10 – 2026-12-13 | `2026-12-10-planning-and-architecture.json`, `2026-12-11-implementation-and-verification.json`, `2026-12-12-implementation-hardening-and-audit.json`, `2026-12-13-audit-p1-p2-hardening.json` |
 
 ---
@@ -50,12 +50,12 @@ prompts/
 
 ## 4. Session index
 
-| # | File | Tool | Date | Topic | Redactions |
-|---|------|------|------|-------|------------|
-| 1 | `2026-12-10-planning-and-architecture.json` | OpenCode | 2026-12-10 | Audit, research, architecture, docs/planning | None recorded |
-| 2 | `2026-12-11-implementation-and-verification.json` | OpenCode | 2026-12-11 | Implementation, fixes, tests, E2E/CI hardening, verification | None recorded |
-| 3 | `2026-12-12-implementation-hardening-and-audit.json` | OpenCode | 2026-12-12 | Admin past-events fix, deployment hardening, audit cleanup, README/test-report/prompt sync | Exported with `--sanitize`; residual local path strings may remain |
-| 4 | `2026-12-13-audit-p1-p2-hardening.json` | OpenCode | 2026-12-13 | Audit against blueprint/plan, P1/P2 hardening, booking dialog/live total, README/license/docs updates | Exported with `--sanitize`; residual local path strings may remain |
+| #   | File                                                 | Tool     | Date       | Topic                                                                                                   | Redactions                                                         |
+| --- | ---------------------------------------------------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 1   | `2026-12-10-planning-and-architecture.json`          | OpenCode | 2026-12-10 | Audit, research, architecture, docs/planning                                                            | None recorded                                                      |
+| 2   | `2026-12-11-implementation-and-verification.json`    | OpenCode | 2026-12-11 | Implementation, fixes, tests, E2E/CI hardening, verification                                            | None recorded                                                      |
+| 3   | `2026-12-12-implementation-hardening-and-audit.json` | OpenCode | 2026-12-12 | Admin past-events fix, deployment hardening, audit cleanup, README/test-report/prompt sync              | Exported with `--sanitize`; residual local path strings may remain |
+| 4   | `2026-12-13-audit-p1-p2-hardening.json`              | OpenCode | 2026-12-13 | Audit, P1/P2 hardening, booking dialog/live total, live API audit, OpenAPI/docs refresh, E2E dialog fix | Exported with `--sanitize`; residual local path strings may remain |
 
 ---
 

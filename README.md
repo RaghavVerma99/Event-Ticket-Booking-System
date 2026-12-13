@@ -5,15 +5,14 @@
 **Status:** Full-stack implementation is complete and verified locally: 56 backend
 tests (27 unit + 29 integration, including real-PostgreSQL tests in CI), 11 frontend
 RTL tests, 5 Playwright Chromium journeys, coverage thresholds, and production builds. The latest pushed
-commit (`18e89f0`) is green on GitHub Actions (`48985224893`). This workspace adds
+commit (`92d3a4e`) is green on GitHub Actions (`49092151893`). Recent work adds
 P1/P2 hardening (booking dialog with live total, URL-synced filters, accessibility
 labels/alerts, 401 session handling, health timeout, rate-limit/origin tests,
-Docker ignores) and documentation/license updates. The SPA is deployed at
+Docker ignores), OpenAPI/doc refresh, and an E2E spec updated for the booking
+dialog. The SPA is deployed at
 <https://event-ticket-booking-system-nu.vercel.app/> and its `/api/*` rewrite now
 targets the Render API. Render is running, but its database environment still
-needs to be pointed at the initialized Render PostgreSQL instance. The hardening
-and docs-refresh commits are local only in this environment because GitHub push
-credentials are unavailable; CI evidence below refers to `18e89f0`. See
+needs to be pointed at the initialized Render PostgreSQL instance. See
 [`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
 
 |                       |                                                                                                     |
@@ -22,7 +21,7 @@ credentials are unavailable; CI evidence below refers to `18e89f0`. See
 | **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18                                  |
 | **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5                              |
 | **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + Playwright 1.65                                    |
-| **Delivery**          | GitHub Actions CI (green on `18e89f0`); Vercel SPA deployed; Render API deployed (DB env needs fix) |
+| **Delivery**          | GitHub Actions CI (green on `92d3a4e`); Vercel SPA deployed; Render API deployed (DB env needs fix) |
 
 > **Live demo:** <https://event-ticket-booking-system-nu.vercel.app/>
 > **Test report:** [`docs/test-report.md`](docs/test-report.md)
@@ -314,14 +313,14 @@ Quality gates enforced in CI (and locally):
 - Production builds
 - Playwright E2E (Chromium project in CI; Firefox/mobile also runnable locally)
 
-Latest verified run (2026-12-12):
+Latest verified run (2026-12-13):
 
 | Suite              | Result                                                       | Coverage (lines / branches / functions / statements) |
 | ------------------ | ------------------------------------------------------------ | ---------------------------------------------------- |
 | Backend (13 files) | 56/56 (27 unit + 29 integration; DB integration CI-verified) | see CI / local coverage run                          |
 | Frontend (7 files) | 11/11                                                        | see local coverage run                               |
 | Playwright         | Chromium 5/5; Firefox 5/5 and Pixel 5 1/1 locally            | —                                                    |
-| GitHub Actions     | green on `18e89f0` (`48985224893`)                           | —                                                    |
+| GitHub Actions     | green on `92d3a4e` (`49092151893`)                           | —                                                    |
 
 > On a fresh database, apply migrations to `TEST_DATABASE_URL` (`npm run db:deploy`)
 > before `test:integration`/`test:coverage`. CI runs this step automatically.
@@ -442,7 +441,7 @@ The final named screenshot set is still pending (see
 - [x] AI co-author trailer on commits
 - [x] Test report with commands/counts/coverage and CI link
 - [ ] Live deployment URL (Render + Vercel) and smoke-test evidence
-- [x] CI pipeline green on pushed `main` commit (`18e89f0`)
+- [x] CI pipeline green on pushed `main` commit (`92d3a4e`)
 - [x] Screenshots committed to `docs/assets/` (working set; final named set pending)
 - [ ] No secrets, no copied code, no reused assessment repository (final self-check)
 - [x] MIT `LICENSE` included
