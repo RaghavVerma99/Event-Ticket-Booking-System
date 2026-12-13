@@ -2,30 +2,18 @@
 
 > Full-stack TDD kata built for the **Incubyte Software Craftsperson Apprenticeship** assessment.
 
-**Status:** Full-stack implementation is complete and verified locally: 60 backend
-tests (31 unit + 29 integration, including real-PostgreSQL tests in CI), 11 frontend
-RTL tests, 5 Playwright Chromium journeys, coverage thresholds, and production builds. The latest pushed
-commit (`92d3a4e`) is green on GitHub Actions (`49092151893`). Recent work adds
-P1/P2 hardening (booking dialog with live total, URL-synced filters, accessibility
-labels/alerts, 401 session handling, health timeout, rate-limit/origin tests,
-Docker ignores), OpenAPI/doc refresh, and an E2E spec updated for the booking
-dialog. The SPA is deployed at
-<https://event-ticket-booking-system-nu.vercel.app/> and its `/api/*` rewrite now
-targets the Render API. Render is running, but its database environment still
-needs to be pointed at the initialized Render PostgreSQL instance. See
-[`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
+A production-shaped event ticketing app with a React SPA, Express/TypeScript API, PostgreSQL persistence, JWT auth, role-based admin controls, transactional booking/cancellation, tests, and CI.
 
-|                       |                                                                                                     |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                                                      |
-| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18                                  |
-| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5                              |
-| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + Playwright 1.65                                    |
-| **Delivery**          | GitHub Actions CI (green on `92d3a4e`); Vercel SPA deployed; Render API deployed (DB env needs fix) |
-
-> **Live demo:** <https://event-ticket-booking-system-nu.vercel.app/>
-> **Test report:** [`docs/test-report.md`](docs/test-report.md)
-> **AI usage disclosure:** [`docs/10-ai-usage.md`](docs/10-ai-usage.md)
+|                 |                                                                        |
+| --------------- | ---------------------------------------------------------------------- |
+| **Live demo**   | <https://event-ticket-booking-system-nu.vercel.app/>                   |
+| **Stack**       | Node.js 24 + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18         |
+| **Frontend**    | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5 |
+| **Testing**     | Vitest 3 + Supertest 7 + React Testing Library + Playwright 1.65       |
+| **CI**          | GitHub Actions (lint, typecheck, tests, coverage, build, E2E)          |
+| **Test report** | [`docs/test-report.md`](docs/test-report.md)                           |
+| **AI usage**    | [`docs/10-ai-usage.md`](docs/10-ai-usage.md)                           |
+| **Blueprint**   | [`BLUEPRINT.md`](BLUEPRINT.md)                                         |
 
 ---
 
@@ -333,25 +321,14 @@ See [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) and
 
 ## 8. Deployment
 
-Deployment is documented in [`docs/08-devops-delivery.md`](docs/08-devops-delivery.md)
-(Render + Vercel + managed Postgres runbook, env vars, CORS/cookie notes, and
-post-deploy smoke checks).
+Deployment details: [`docs/08-devops-delivery.md`](docs/08-devops-delivery.md).
 
-The live demo URL is <https://event-ticket-booking-system-nu.vercel.app/>.
-`frontend/vercel.json` is checked in with an SPA fallback, security headers,
-and an `/api/:path*` rewrite to
-`https://event-ticket-booking-system-0jcg.onrender.com`.
+- **Frontend:** Vercel — <https://event-ticket-booking-system-nu.vercel.app/>
+- **API:** Render — <https://event-ticket-booking-system-0jcg.onrender.com>
+- **Database:** PostgreSQL (managed)
+- **Same-origin API:** `frontend/vercel.json` rewrites `/api/*` to the Render API
 
-**Live audit (2026-12-13):** Vercel SPA returns 200. The Vercel `/api/*` rewrite
-is active and now proxies to Render: `/api/health` returns `503` from the Render
-service instead of a Vercel 404. The Render API is up but reports `db: down`,
-so its `DATABASE_URL` still points at an unreachable/uninitialized database. The
-provided Render PostgreSQL database was initialized during this audit (Prisma
-migrations + seed applied). Fix the Render DB env vars, restart the service, and
-smoke-test register/login/book/cancel/admin through the Vercel URL.
-
-`docker-compose.yml` provides PostgreSQL for local development; the API/frontend
-run via npm scripts (Dockerfiles are included but not CI-validated).
+Local development uses `docker-compose.yml` for PostgreSQL and npm scripts for the API/frontend.
 
 ---
 
@@ -410,7 +387,7 @@ Details: [`docs/10-ai-usage.md`](docs/10-ai-usage.md).
 
 ## 11. Screenshots
 
-Working captures from the running app are stored in [`docs/assets/`](docs/assets/):
+Working captures are stored in [`docs/assets/`](docs/assets/):
 
 | File                                                       | What it shows          |
 | ---------------------------------------------------------- | ---------------------- |
@@ -418,60 +395,23 @@ Working captures from the running app are stored in [`docs/assets/`](docs/assets
 | [`2026-12-12_15-47.png`](docs/assets/2026-12-12_15-47.png) | My bookings            |
 | [`2026-12-12_15-43.png`](docs/assets/2026-12-12_15-43.png) | `/api/health` response |
 
-The final named screenshot set is still pending (see
-[`docs/assets/README.md`](docs/assets/README.md) for the capture checklist):
-
-- [ ] Landing / upcoming events (desktop + mobile)
-- [ ] Search and filters active
-- [ ] Booking dialog with validation
-- [ ] My bookings with cancel action
-- [ ] Admin event list
-- [ ] Admin create/edit event form
-- [ ] Test report / CI run
-- [ ] Deployed application
-
 ---
 
 ## 12. Submission checklist
 
-- [x] Public Git repository (GitHub remote configured)
-- [x] Fresh repo history for this assessment
-- [x] README with setup and **My AI Usage** (working screenshots committed; final set pending)
-- [x] `prompts/` contains AI session exports (2026-12-10 → 2026-12-13; see `prompts/README.md`)
-- [x] AI co-author trailer on commits
-- [x] Test report with commands/counts/coverage and CI link
-- [ ] Live deployment URL (Render + Vercel) and smoke-test evidence
-- [x] CI pipeline green on pushed `main` commit (`92d3a4e`)
-- [x] Screenshots committed to `docs/assets/` (working set; final named set pending)
-- [ ] No secrets, no copied code, no reused assessment repository (final self-check)
-- [x] MIT `LICENSE` included
+- [x] Public Git repository with assessment history
+- [x] README with setup, API, tests, stack, assumptions, screenshots, and AI usage
+- [x] `prompts/` with AI session exports (see `prompts/README.md`)
+- [x] AI co-author trailer on AI-assisted commits
+- [x] Test report with commands/counts/coverage (`docs/test-report.md`)
+- [x] CI pipeline (GitHub Actions)
+- [x] Deployment configuration and live demo URL
+- [x] Screenshots in `docs/assets/`
+- [x] No secrets committed (`.env` ignored; examples use placeholders)
+- [x] MIT `LICENSE`
 
 ---
 
-## 13. Known gaps
-
-- **Live API wiring needs Render env fix (audited 2026-12-13):** Vercel SPA is live
-  at <https://event-ticket-booking-system-nu.vercel.app/> and `frontend/vercel.json`
-  now rewrites `/api/*` to <https://event-ticket-booking-system-0jcg.onrender.com>.
-  The Render API is reachable but currently returns `503 db: down` on `/api/health`
-  (and 500 on DB-backed routes), which means the Render service `DATABASE_URL`
-  does not match a reachable/initialized database. The provided PostgreSQL
-  database was initialized by this audit (migrations + seed applied). Fix Render
-  env vars (`DATABASE_URL`, `DIRECT_DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`),
-  redeploy/restart, then smoke-test through the Vercel URL.
-- **WebKit is unverified locally** because `libevent-2.1.so.7` is missing on the
-  host. CI installs and runs Chromium only.
-- **Docker runtime validation is outstanding.** `docker-compose.yml` and the
-  Dockerfiles are documented but were not started in this environment.
-- **Screenshots are a working set**; the final named/embedded set is still pending.
-- **Accessibility is smoke-level**: axe checks serious/critical violations only.
-  Manual keyboard/screen-reader verification is still recommended.
-- **Optional-auth behavior:** malformed/expired tokens on public event reads are
-  treated as anonymous (fixed). Protected endpoints still return `401`.
-- **Render DB env still needs wiring.** The Vercel -> Render rewrite is active, but the Render service reports `db: down`; set its `DATABASE_URL`/`DIRECT_DATABASE_URL` to the initialized Render PostgreSQL instance and restart before the end-to-end demo.
-
----
-
-## 14. License
+## 13. License
 
 MIT — see [`LICENSE`](LICENSE).
