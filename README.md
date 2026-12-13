@@ -2,8 +2,8 @@
 
 > Full-stack TDD kata built for the **Incubyte Software Craftsperson Apprenticeship** assessment.
 
-**Status:** Full-stack implementation is complete and verified locally: 56 backend
-tests (27 unit + 29 integration, including real-PostgreSQL tests in CI), 11 frontend
+**Status:** Full-stack implementation is complete and verified locally: 60 backend
+tests (31 unit + 29 integration, including real-PostgreSQL tests in CI), 11 frontend
 RTL tests, 5 Playwright Chromium journeys, coverage thresholds, and production builds. The latest pushed
 commit (`92d3a4e`) is green on GitHub Actions (`49092151893`). Recent work adds
 P1/P2 hardening (booking dialog with live total, URL-synced filters, accessibility
@@ -317,7 +317,7 @@ Latest verified run (2026-12-13):
 
 | Suite              | Result                                                       | Coverage (lines / branches / functions / statements) |
 | ------------------ | ------------------------------------------------------------ | ---------------------------------------------------- |
-| Backend (13 files) | 56/56 (27 unit + 29 integration; DB integration CI-verified) | see CI / local coverage run                          |
+| Backend (13 files) | 60/60 (31 unit + 29 integration; DB integration CI-verified) | see CI / local coverage run                          |
 | Frontend (7 files) | 11/11                                                        | see local coverage run                               |
 | Playwright         | Chromium 5/5; Firefox 5/5 and Pixel 5 1/1 locally            | —                                                    |
 | GitHub Actions     | green on `92d3a4e` (`49092151893`)                           | —                                                    |
@@ -466,8 +466,8 @@ The final named screenshot set is still pending (see
 - **Screenshots are a working set**; the final named/embedded set is still pending.
 - **Accessibility is smoke-level**: axe checks serious/critical violations only.
   Manual keyboard/screen-reader verification is still recommended.
-- **Optional-auth edge case:** a malformed/expired bearer token on a public
-  events endpoint returns `401` rather than being treated as anonymous.
+- **Optional-auth behavior:** malformed/expired tokens on public event reads are
+  treated as anonymous (fixed). Protected endpoints still return `401`.
 - **Render DB env still needs wiring.** The Vercel -> Render rewrite is active, but the Render service reports `db: down`; set its `DATABASE_URL`/`DIRECT_DATABASE_URL` to the initialized Render PostgreSQL instance and restart before the end-to-end demo.
 
 ---

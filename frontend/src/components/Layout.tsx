@@ -61,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </>
           ) : (
             <div className="flex items-center gap-3">
-              <span className="text-sm text-[#5a6570]">
+              <span className="text-sm text-[var(--muted)]">
                 {user.name}{" "}
                 <span className="text-xs uppercase text-[var(--accent)]">
                   ({user.role.toLowerCase()})

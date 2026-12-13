@@ -30,7 +30,7 @@ export function LoginPage() {
   return (
     <div className="mx-auto max-w-md rounded-[2rem] border border-[var(--line)] bg-white/80 p-8 shadow-[0_20px_80px_rgba(24,33,43,0.08)]">
       <h2 className="text-3xl font-semibold tracking-tight">Log in</h2>
-      <p className="mt-2 text-sm text-[#5a6570]">Welcome back. Book your next event.</p>
+      <p className="mt-2 text-sm text-[var(--muted)]">Welcome back. Book your next event.</p>
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         <label className="block">
           <span className="mb-1 block text-sm font-medium">Email</span>
@@ -62,7 +62,7 @@ export function LoginPage() {
           {busy ? "Logging in..." : "Log in"}
         </button>
       </form>
-      <p className="mt-4 text-sm text-[#5a6570]">
+      <p className="mt-4 text-sm text-[var(--muted)]">
         No account?{" "}
         <Link className="text-[var(--accent)] underline" to="/register">
           Register

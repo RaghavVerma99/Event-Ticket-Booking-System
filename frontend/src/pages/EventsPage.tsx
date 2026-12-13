@@ -60,9 +60,11 @@ export function EventsPage() {
   useEffect(() => {
     if (!selected) return;
     const previous = triggerRef.current;
-    const first = dialogRef.current?.querySelector<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-    );
+    const first =
+      dialogRef.current?.querySelector<HTMLElement>("input:not([disabled])") ??
+      dialogRef.current?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
     first?.focus();
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -203,17 +205,17 @@ export function EventsPage() {
           <h2 className="mt-5 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight">
             Find the next room worth showing up for.
           </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-[#4f5b66]">
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
             Browse upcoming events, search by what matters, and book tickets with confidence.
           </p>
         </div>
         <div className="rounded-[2rem] border border-[var(--line)] bg-white/80 p-6 shadow-[0_20px_80px_rgba(24,33,43,0.08)]">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#6a747d]">
+          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--muted-2)]">
             Search events
           </h3>
           <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={onSearch}>
             <label className="block text-sm sm:col-span-2">
-              <span className="mb-1 block text-[#6a747d]">Search</span>
+              <span className="mb-1 block text-[var(--muted-2)]">Search</span>
               <input
                 aria-label="Search name, venue, or category"
                 className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
@@ -223,7 +225,7 @@ export function EventsPage() {
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-[#6a747d]">Category</span>
+              <span className="mb-1 block text-[var(--muted-2)]">Category</span>
               <input
                 aria-label="Category"
                 className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
@@ -234,7 +236,7 @@ export function EventsPage() {
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-sm">
-                <span className="mb-1 block text-[#6a747d]">Min price</span>
+                <span className="mb-1 block text-[var(--muted-2)]">Min price</span>
                 <input
                   aria-label="Minimum price"
                   className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
@@ -246,7 +248,7 @@ export function EventsPage() {
                 />
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-[#6a747d]">Max price</span>
+                <span className="mb-1 block text-[var(--muted-2)]">Max price</span>
                 <input
                   aria-label="Maximum price"
                   className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
@@ -259,7 +261,7 @@ export function EventsPage() {
               </label>
             </div>
             <label className="block text-sm">
-              <span className="mb-1 block text-[#6a747d]">From</span>
+              <span className="mb-1 block text-[var(--muted-2)]">From</span>
               <input
                 className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
                 type="datetime-local"
@@ -268,7 +270,7 @@ export function EventsPage() {
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-[#6a747d]">To</span>
+              <span className="mb-1 block text-[var(--muted-2)]">To</span>
               <input
                 className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
                 type="datetime-local"
@@ -308,11 +310,11 @@ export function EventsPage() {
       <section>
         <div className="mb-4 flex items-center justify-between gap-4">
           <h3 className="text-2xl font-semibold tracking-tight">Upcoming events</h3>
-          <span className="text-sm text-[#6a747d]">{events.length} event(s)</span>
+          <span className="text-sm text-[var(--muted-2)]">{total} event(s)</span>
         </div>
 
         {eventsQuery.isLoading && (
-          <p className="rounded-2xl border border-[var(--line)] bg-white/70 p-6 text-[#5a6570]">
+          <p className="rounded-2xl border border-[var(--line)] bg-white/70 p-6 text-[var(--muted)]">
             Loading events...
           </p>
         )}
@@ -326,7 +328,7 @@ export function EventsPage() {
         {!eventsQuery.isLoading && !eventsQuery.isError && events.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[var(--line)] bg-white/60 p-10 text-center">
             <p className="text-lg font-medium">No upcoming events found.</p>
-            <p className="mt-2 text-[#5a6570]">Try adjusting filters, or check back later.</p>
+            <p className="mt-2 text-[var(--muted)]">Try adjusting filters, or check back later.</p>
           </div>
         )}
 
@@ -347,11 +349,11 @@ export function EventsPage() {
                     </p>
                     <h4 className="mt-2 text-xl font-semibold tracking-tight">{event.name}</h4>
                   </div>
-                  <span className="rounded-full bg-[#fbf8f2] px-3 py-1 text-xs font-medium text-[#5a6570]">
+                  <span className="rounded-full bg-[#fbf8f2] px-3 py-1 text-xs font-medium text-[var(--muted)]">
                     {event.code}
                   </span>
                 </div>
-                <dl className="mt-4 space-y-2 text-sm text-[#4f5b66]">
+                <dl className="mt-4 space-y-2 text-sm text-[var(--muted)]">
                   <div className="flex justify-between gap-4">
                     <dt>Venue</dt>
                     <dd className="text-right text-[var(--ink)]">{event.venue}</dd>
@@ -376,7 +378,7 @@ export function EventsPage() {
                 <div className="mt-5 flex-1" />
                 <div className="mt-5 border-t border-[var(--line)] pt-4">
                   {!user ? (
-                    <p className="text-sm text-[#5a6570]">
+                    <p className="text-sm text-[var(--muted)]">
                       <Link className="text-[var(--accent)] underline" to="/login">
                         Log in
                       </Link>{" "}
@@ -384,7 +386,7 @@ export function EventsPage() {
                     </p>
                   ) : unavailableReason ? (
                     <button
-                      className="w-full rounded-xl bg-[var(--ink)] px-4 py-2 font-medium text-white disabled:opacity-50"
+                      className="w-full rounded-xl bg-[var(--ink)] px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-55"
                       disabled
                     >
                       {unavailableReason}
@@ -405,17 +407,17 @@ export function EventsPage() {
 
         <div className="mt-6 flex items-center justify-between gap-3">
           <button
-            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-55"
             disabled={!hasPrev}
             onClick={() => setPage(Math.max(1, page - 1))}
           >
             Previous
           </button>
-          <span className="text-sm text-[#6b7580]">
+          <span className="text-sm text-[var(--muted-2)]">
             Page {page} of {Math.max(1, Math.ceil(total / Math.max(1, pageSize)))}
           </span>
           <button
-            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-55"
             disabled={!hasNext}
             onClick={() => setPage(page + 1)}
           >
@@ -449,7 +451,7 @@ export function EventsPage() {
                 >
                   {selected.name}
                 </h3>
-                <p className="mt-1 text-sm text-[#5a6570]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   {selected.venue} · {formatDate(selected.startsAt)}
                 </p>
               </div>
@@ -465,11 +467,11 @@ export function EventsPage() {
 
             <div className="mt-5 space-y-4">
               <div className="flex items-center justify-between rounded-xl bg-white/80 px-4 py-3 text-sm">
-                <span className="text-[#5a6570]">Price per ticket</span>
+                <span className="text-[var(--muted)]">Price per ticket</span>
                 <span className="font-medium">₹{selected.price}</span>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-white/80 px-4 py-3 text-sm">
-                <span className="text-[#5a6570]">Seats available</span>
+                <span className="text-[var(--muted)]">Seats available</span>
                 <span className="font-medium">{selected.seatsAvailable}</span>
               </div>
 
@@ -485,13 +487,13 @@ export function EventsPage() {
                   disabled={selectedSoldOut || selectedStarted || bookMutation.isPending}
                   onChange={(e) => setQty(Number(e.target.value))}
                 />
-                <span className="mt-1 block text-xs text-[#6a747d]">
+                <span className="mt-1 block text-xs text-[var(--muted-2)]">
                   Choose between 1 and {selected.seatsAvailable}.
                 </span>
               </label>
 
               <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-white px-4 py-3">
-                <span className="text-sm text-[#5a6570]">Total</span>
+                <span className="text-sm text-[var(--muted)]">Total</span>
                 <span className="text-lg font-semibold">
                   ₹{Number.isFinite(qty) && qty > 0 ? selected.price * qty : 0}
                 </span>
@@ -532,7 +534,7 @@ export function EventsPage() {
                 </button>
                 <button
                   type="button"
-                  className="flex-1 rounded-xl bg-[var(--ink)] px-5 py-3 font-medium text-white disabled:opacity-50"
+                  className="flex-1 rounded-xl bg-[var(--ink)] px-5 py-3 font-medium text-white disabled:cursor-not-allowed disabled:opacity-55"
                   disabled={qtyInvalid || bookMutation.isPending}
                   onClick={() => {
                     setDialogError(null);

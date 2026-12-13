@@ -21,7 +21,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default("60m"),
   COOKIE_NAME: z.string().default("access_token"),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
-  CORS_ORIGIN: z.string().default("http://localhost:5173"),
+  CORS_ORIGIN: z.string().default("http://localhost:5173,http://127.0.0.1:5173"),
 });
 
 export type Env = z.infer<typeof envSchema> & { JWT_EXPIRES_MS: number };

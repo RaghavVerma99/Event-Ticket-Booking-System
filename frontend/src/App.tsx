@@ -10,7 +10,7 @@ import { AdminPage } from "./pages/AdminPage";
 function Protected({ children, role }: { children: React.ReactNode; role?: "ADMIN" | "USER" }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <div className="p-8 text-[#5a6570]">Loading...</div>;
+  if (loading) return <div className="p-8 text-[var(--muted)]">Loading...</div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (role && user.role !== role) return <Navigate to="/" replace />;
   return <>{children}</>;
@@ -44,7 +44,7 @@ export function App() {
           element={
             <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-8">
               <h2 className="text-2xl font-semibold">Page not found</h2>
-              <p className="mt-2 text-[#5a6570]">The page you requested does not exist.</p>
+              <p className="mt-2 text-[var(--muted)]">The page you requested does not exist.</p>
             </div>
           }
         />

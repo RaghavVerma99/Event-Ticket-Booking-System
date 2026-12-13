@@ -56,12 +56,10 @@ export function createOptionalAuthenticate(tokens: TokenService, users: UserRepo
       const user = await resolveUser(req, tokens, users);
       if (user) req.user = user;
       next();
-    } catch (err) {
-      if (err instanceof UnauthorizedError) {
-        next(err);
-        return;
-      }
-      next(new UnauthorizedError("INVALID_TOKEN", "Invalid or expired authentication token."));
+    } catch {
+      // Optional auth should not block public endpoints when a stale/invalid token
+      // is present (e.g. expired cookie). Treat as anonymous.
+      next();
     }
   };
 }

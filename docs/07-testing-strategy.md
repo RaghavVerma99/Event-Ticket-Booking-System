@@ -28,7 +28,7 @@ flowchart TB
 | Frontend    | Rendering, form validation, disabled states, error handling | fast         | fetch stubs, no real API         |
 | E2E         | The user journeys actually work together                    | slow         | Full stack + seeded DB           |
 
-Target (original): **90–130 meaningful tests**. Current verified total is **72 automated tests** (56 backend + 11 frontend + 5 E2E), with every BR-xx covered by at least one automated test or documented manual check.
+Target (original): **90–130 meaningful tests**. Current verified total is **76 automated tests** (60 backend + 11 frontend + 5 E2E), with every BR-xx covered by at least one automated test or documented manual check.
 
 ---
 

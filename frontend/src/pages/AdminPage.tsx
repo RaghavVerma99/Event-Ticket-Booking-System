@@ -96,7 +96,7 @@ export function AdminPage() {
 
   if (!user || user.role !== "ADMIN") {
     return (
-      <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-8 text-[#5a6570]">
+      <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-8 text-[var(--muted)]">
         Admin access required.
       </div>
     );
@@ -127,7 +127,7 @@ export function AdminPage() {
     <div className="space-y-8">
       <div>
         <h2 className="text-3xl font-semibold tracking-tight">Admin</h2>
-        <p className="mt-2 text-[#5a6570]">Create, update, and manage events.</p>
+        <p className="mt-2 text-[var(--muted)]">Create, update, and manage events.</p>
       </div>
 
       {msg && (
@@ -246,7 +246,7 @@ export function AdminPage() {
 
       <section>
         <h3 className="mb-4 text-xl font-semibold">Events</h3>
-        {eventsQuery.isLoading && <p className="text-[#5a6570]">Loading...</p>}
+        {eventsQuery.isLoading && <p className="text-[var(--muted)]">Loading...</p>}
         {eventsQuery.isError && (
           <p role="alert" className="rounded-2xl bg-[#fdebea] p-6 text-[#9b2c2c]">
             {eventsQuery.error instanceof ApiRequestError
@@ -262,13 +262,13 @@ export function AdminPage() {
             >
               <div>
                 <p className="font-medium">
-                  {e.name} <span className="text-sm text-[#6a747d]">({e.code})</span>
+                  {e.name} <span className="text-sm text-[var(--muted-2)]">({e.code})</span>
                 </p>
-                <p className="text-sm text-[#5a6570]">
+                <p className="text-sm text-[var(--muted)]">
                   {e.venue} · {new Date(e.startsAt).toLocaleString()} · ₹{e.price} ·{" "}
                   {e.seatsAvailable} seats
                   {new Date(e.startsAt).getTime() <= now ? (
-                    <span className="ml-2 rounded-full bg-[#f3f4f6] px-2 py-0.5 text-xs text-[#5a6570]">
+                    <span className="ml-2 rounded-full bg-[#f3f4f6] px-2 py-0.5 text-xs text-[var(--muted)]">
                       Past
                     </span>
                   ) : null}
@@ -313,23 +313,23 @@ export function AdminPage() {
             </div>
           ))}
           {!eventsQuery.isLoading && events.length === 0 && (
-            <p className="text-[#5a6570]">No events yet.</p>
+            <p className="text-[var(--muted)]">No events yet.</p>
           )}
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3">
           <button
-            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-55"
             disabled={!hasPrev}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
             Previous
           </button>
-          <span className="text-sm text-[#6b7580]">
+          <span className="text-sm text-[var(--muted-2)]">
             Page {page} of {Math.max(1, Math.ceil(total / Math.max(1, pageSize)))}
           </span>
           <button
-            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
+            className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-55"
             disabled={!hasNext}
             onClick={() => setPage((p) => p + 1)}
           >

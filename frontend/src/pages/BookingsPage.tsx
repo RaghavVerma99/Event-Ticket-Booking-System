@@ -39,7 +39,7 @@ export function BookingsPage() {
   if (!user) {
     return (
       <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-8">
-        <p className="text-[#5a6570]">
+        <p className="text-[var(--muted)]">
           Please{" "}
           <Link className="text-[var(--accent)] underline" to="/login">
             log in
@@ -56,7 +56,7 @@ export function BookingsPage() {
     <div>
       <div className="mb-6">
         <h2 className="text-3xl font-semibold tracking-tight">My bookings</h2>
-        <p className="mt-2 text-[#5a6570]">
+        <p className="mt-2 text-[var(--muted)]">
           Track your reservations and cancel before an event starts.
         </p>
       </div>
@@ -71,7 +71,7 @@ export function BookingsPage() {
         </div>
       )}
       {bookingsQuery.isLoading && (
-        <p className="rounded-2xl border border-[var(--line)] bg-white/70 p-6 text-[#5a6570]">
+        <p className="rounded-2xl border border-[var(--line)] bg-white/70 p-6 text-[var(--muted)]">
           Loading bookings...
         </p>
       )}
@@ -85,7 +85,7 @@ export function BookingsPage() {
       {!bookingsQuery.isLoading && !bookingsQuery.isError && bookings.length === 0 && (
         <div className="rounded-2xl border border-dashed border-[var(--line)] bg-white/60 p-10 text-center">
           <p className="text-lg font-medium">No bookings yet.</p>
-          <p className="mt-2 text-[#5a6570]">When you book an event, it will appear here.</p>
+          <p className="mt-2 text-[var(--muted)]">When you book an event, it will appear here.</p>
           <Link
             className="mt-4 inline-block rounded-xl bg-[var(--ink)] px-5 py-3 text-sm font-medium text-white"
             to="/"
@@ -111,31 +111,31 @@ export function BookingsPage() {
                       {b.event?.name ?? "Event"}
                     </h3>
                     <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${b.status === "CONFIRMED" ? "bg-[#e8f5ec] text-[#1f6a3a]" : "bg-[#f3f4f6] text-[#5a6570]"}`}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${b.status === "CONFIRMED" ? "bg-[#e8f5ec] text-[#1f6a3a]" : "bg-[#f3f4f6] text-[var(--muted)]"}`}
                     >
                       {b.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-[#5a6570]">
+                  <p className="mt-1 text-sm text-[var(--muted)]">
                     {b.event?.venue}
                     {b.event?.startsAt ? ` · ${formatDate(b.event.startsAt)}` : ""}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-semibold">₹{b.totalPrice}</p>
-                  <p className="text-sm text-[#5a6570]">
+                  <p className="text-sm text-[var(--muted)]">
                     {b.tickets} ticket(s) × ₹{b.unitPrice}
                   </p>
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4 text-sm text-[#5a6570]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4 text-sm text-[var(--muted)]">
                 <p>
                   Booked {formatDate(b.bookedAt)}
                   {b.cancelledAt ? ` · Cancelled ${formatDate(b.cancelledAt)}` : ""}
                 </p>
                 {canCancel && (
                   <button
-                    className="rounded-xl border border-[#e7caca] px-4 py-2 font-medium text-[#9b2c2c] disabled:opacity-50"
+                    className="rounded-xl border border-[#e7caca] px-4 py-2 font-medium text-[#9b2c2c] disabled:cursor-not-allowed disabled:opacity-55"
                     disabled={cancelMutation.isPending}
                     onClick={() => {
                       setMessage(null);
