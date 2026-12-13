@@ -450,7 +450,7 @@ flowchart TB
 | Path                     | Access                      | Purpose                   |
 | ------------------------ | --------------------------- | ------------------------- |
 | `/`                      | public                      | Upcoming events dashboard |
-| `/events/:id`            | public                      | Event detail + book       |
+| `/events/:id`            | public (not implemented; booking is via dashboard dialog) | Event detail + book |
 | `/login`                 | public (redirect if authed) | Login                     |
 | `/register`              | public (redirect if authed) | Registration              |
 | `/bookings`              | user                        | My bookings + cancel      |
@@ -466,8 +466,8 @@ flowchart TB
 | ------------------------------ | ---------------------------------------------- |
 | Session/user                   | `AuthProvider` hydrated by `GET /auth/me`      |
 | Server data (events, bookings) | TanStack Query                                 |
-| Filters / pagination           | URL search params                              |
-| Form state                     | React Hook Form                                |
+| Filters / pagination           | URL search params (`useSearchParams`)          |
+| Form state                     | React local state (small forms)                |
 | Modals/toasts                  | Local component state + a small toast provider |
 | Theme                          | CSS (`prefers-color-scheme`), no global store  |
 
@@ -489,8 +489,8 @@ cache surgery.
 - Injects `Authorization: Bearer` only if a token is held in memory (optional;
   the cookie is the primary transport).
 - Parses the error envelope into a typed `ApiError`.
-- On `401`, clears the auth state and redirects to `/login?next=...`.
-- Aborts in-flight requests on unmount where relevant.
+- On `401` (except auth bootstrap/login/register), clears auth state and redirects to `/login?next=...`.
+- Uses `fetch` with `credentials: include`; request abort-on-unmount is a follow-up improvement.
 
 ### UI structure
 

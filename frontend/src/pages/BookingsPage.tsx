@@ -63,6 +63,8 @@ export function BookingsPage() {
 
       {message && (
         <div
+          role={message.type === "err" ? "alert" : "status"}
+          aria-live={message.type === "err" ? "assertive" : "polite"}
           className={`mb-4 rounded-xl px-4 py-3 text-sm ${message.type === "ok" ? "bg-[#e8f5ec] text-[#1f6a3a]" : "bg-[#fdebea] text-[#9b2c2c]"}`}
         >
           {message.text}
@@ -74,7 +76,7 @@ export function BookingsPage() {
         </p>
       )}
       {bookingsQuery.isError && (
-        <p className="rounded-2xl bg-[#fdebea] p-6 text-[#9b2c2c]">
+        <p role="alert" className="rounded-2xl bg-[#fdebea] p-6 text-[#9b2c2c]">
           {bookingsQuery.error instanceof ApiRequestError
             ? bookingsQuery.error.message
             : "Failed to load bookings."}

@@ -171,10 +171,9 @@ Notes:
 prompts/
 ├── README.md
 ├── 2026-12-10-planning-and-architecture.json
-├── 2026-12-11-backend-auth-events.json
-├── 2026-12-12-frontend-spa.json
-├── 2026-12-13-debugging-and-deploy.json
-└── share-links.md          # only if a tool cannot export
+├── 2026-12-11-implementation-and-verification.json
+├── 2026-12-12-implementation-hardening-and-audit.json
+└── 2026-12-13-audit-p1-p2-hardening.json
 ```
 
 ### Redaction rules
@@ -197,7 +196,7 @@ Not allowed:
 ```bash
 ls -lh prompts/
 # Every session used appears exactly once; files are non-empty and parse as JSON.
-python3 -m json.tool prompts/2026-12-10-planning-and-architecture.json > /dev/null && echo OK
+for f in prompts/*.json; do python3 -m json.tool "$f" > /dev/null && echo "OK $f"; done
 ```
 
 Add a `prompts/README.md` that lists the files, tools, dates, and any redactions —

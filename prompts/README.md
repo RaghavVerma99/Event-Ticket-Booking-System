@@ -1,6 +1,6 @@
 # prompts/
 
-This directory holds **complete AI session exports** used during the assessment.
+This directory holds **AI session exports** used during the assessment.
 Do not summarise, rewrite, reorder, or delete turns in exported session files.
 
 > Redaction policy: credentials, personal information, and local absolute paths
@@ -10,9 +10,9 @@ Do not summarise, rewrite, reorder, or delete turns in exported session files.
 
 ## 1. Tool inventory
 
-| Tool     | Model / mode  | Dates used              | Export file(s)                                                                                                                                       |
-| -------- | ------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenCode | DeepSeek V4.1 | 2026-12-10 – 2026-12-12 | `2026-12-10-planning-and-architecture.json`, `2026-12-11-implementation-and-verification.json`, `2026-12-12-implementation-hardening-and-audit.json` |
+| Tool     | Model / mode  | Dates used              | Export file(s) |
+| -------- | ------------- | ----------------------- | -------------- |
+| OpenCode | (see session metadata) | 2026-12-10 – 2026-12-13 | `2026-12-10-planning-and-architecture.json`, `2026-12-11-implementation-and-verification.json`, `2026-12-12-implementation-hardening-and-audit.json`, `2026-12-13-audit-p1-p2-hardening.json` |
 
 ---
 
@@ -42,53 +42,25 @@ prompts/
 ├── README.md
 ├── 2026-12-10-planning-and-architecture.json
 ├── 2026-12-11-implementation-and-verification.json
-└── 2026-12-12-implementation-hardening-and-audit.json
+├── 2026-12-12-implementation-hardening-and-audit.json
+└── 2026-12-13-audit-p1-p2-hardening.json
 ```
 
 ---
 
 ## 4. Session index
 
-| #   | File                                                 | Tool     | Date       | Topic                                                                                      | Redactions                                                            |
-| --- | ---------------------------------------------------- | -------- | ---------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| 1   | `2026-12-10-planning-and-architecture.json`          | OpenCode | 2026-12-10 | Audit, research, architecture, docs/planning                                               | None recorded                                                         |
-| 2   | `2026-12-11-implementation-and-verification.json`    | OpenCode | 2026-12-11 | Implementation, fixes, tests, E2E/CI hardening, verification                               | None recorded                                                         |
-| 3   | `2026-12-12-implementation-hardening-and-audit.json` | OpenCode | 2026-12-12 | Admin past-events fix, deployment hardening, audit cleanup, README/test-report/prompt sync | Sanitized export (`--sanitize`): credentials and local paths redacted |
+| # | File | Tool | Date | Topic | Redactions |
+|---|------|------|------|-------|------------|
+| 1 | `2026-12-10-planning-and-architecture.json` | OpenCode | 2026-12-10 | Audit, research, architecture, docs/planning | None recorded |
+| 2 | `2026-12-11-implementation-and-verification.json` | OpenCode | 2026-12-11 | Implementation, fixes, tests, E2E/CI hardening, verification | None recorded |
+| 3 | `2026-12-12-implementation-hardening-and-audit.json` | OpenCode | 2026-12-12 | Admin past-events fix, deployment hardening, audit cleanup, README/test-report/prompt sync | Exported with `--sanitize`; residual local path strings may remain |
+| 4 | `2026-12-13-audit-p1-p2-hardening.json` | OpenCode | 2026-12-13 | Audit against blueprint/plan, P1/P2 hardening, booking dialog/live total, README/license/docs updates | Exported with `--sanitize`; residual local path strings may remain |
 
 ---
 
 ## 5. Redaction rules
 
-**Allowed**
-
-- API keys, tokens, passwords, connection strings.
-- Email addresses, phone numbers, other personal data.
-- Local absolute paths (e.g. `/home/<user>/...`).
-
-**Not allowed**
-
-- Removing conversation turns.
-- Summarising or rewriting responses.
-- Hiding failed attempts/mistakes.
-
-If sanitization is used, record it in the index.
-
----
-
-## 6. Verification
-
-```bash
-ls -lh prompts/
-python3 -m json.tool prompts/2026-12-10-planning-and-architecture.json > /dev/null && echo "valid JSON"
-python3 -m json.tool prompts/2026-12-11-implementation-and-verification.json > /dev/null && echo "valid JSON"
-python3 -m json.tool prompts/2026-12-12-implementation-hardening-and-audit.json > /dev/null && echo "valid JSON"
-```
-
-Checklist:
-
-- [x] Planning session exported.
-- [x] Implementation/verification session exported.
-- [x] Hardening/audit session exported (sanitized).
-- [x] Exported JSON files parse.
-- [x] Index matches existing files.
-- [x] Latest session contains no unredacted credentials/local paths (sanitized export).
+- Prefer environment variables/placeholders over real secrets.
+- Do not paste real JWT secrets, DB passwords, or tokens.
+- If a transcript contains a local absolute path or credential by accident, re-export with `--sanitize` when possible and record the redaction here.

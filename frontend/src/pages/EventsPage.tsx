@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router";
-import { api, ApiRequestError, apiPage } from "../api/client";
+import { Link, useSearchParams } from "react-router";
+import { api, apiPage, ApiRequestError } from "../api/client";
 import type { Booking, Event } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 
@@ -20,14 +20,83 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
+function parseFilters(params: URLSearchParams): Filters {
+  return {
+    q: params.get("q") ?? "",
+    category: params.get("category") ?? "",
+    minPrice: params.get("minPrice") ?? "",
+    maxPrice: params.get("maxPrice") ?? "",
+    from: params.get("from") ?? "",
+    to: params.get("to") ?? "",
+  };
+}
+
 export function EventsPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const [draft, setDraft] = useState<Filters>(empty);
-  const [filters, setFilters] = useState<Filters>(empty);
-  const [page, setPage] = useState(1);
-  const [ticketsByEvent, setTicketsByEvent] = useState<Record<string, number>>({});
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
+  const [draft, setDraft] = useState<Filters>(filters);
+  const filtersKey = searchParams.toString();
+  const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey);
+  if (filtersKey !== prevFiltersKey) {
+    setPrevFiltersKey(filtersKey);
+    setDraft(filters);
+  }
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [selected, setSelected] = useState<Event | null>(null);
+  const [qty, setQty] = useState(1);
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+    const previous = triggerRef.current;
+    const first = dialogRef.current?.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    first?.focus();
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setSelected(null);
+        setDialogError(null);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const focusable = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) return;
+      const firstEl = focusable[0];
+      const lastEl = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey && active === firstEl) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && active === lastEl) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previous?.focus();
+    };
+  }, [selected]);
 
   const queryKey = useMemo(() => ["events", filters, page], [filters, page]);
   const eventsQuery = useQuery({
@@ -42,8 +111,7 @@ export function EventsPage() {
       if (filters.to) params.set("to", new Date(filters.to).toISOString());
       params.set("page", String(page));
       params.set("limit", "20");
-      const qs = params.toString();
-      return apiPage<Event>(`/api/events/search${qs ? `?${qs}` : ""}`);
+      return apiPage<Event>(`/api/events/search?${params.toString()}`);
     },
   });
 
@@ -58,37 +126,72 @@ export function EventsPage() {
         type: "ok",
         text: `Booked ${booking.tickets} ticket(s). Total ₹${booking.totalPrice}.`,
       });
+      setDialogError(null);
+      setSelected(null);
       await qc.invalidateQueries({ queryKey: ["events"] });
       await qc.invalidateQueries({ queryKey: ["bookings"] });
     },
     onError: (err) => {
-      setMessage({
-        type: "err",
-        text: err instanceof ApiRequestError ? err.message : "Booking failed.",
-      });
+      const text = err instanceof ApiRequestError ? err.message : "Booking failed.";
+      setDialogError(text);
+      setMessage({ type: "err", text });
     },
   });
 
   function onSearch(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
-    setFilters(draft);
-    setPage(1);
+    const next = new URLSearchParams();
+    if (draft.q) next.set("q", draft.q);
+    if (draft.category) next.set("category", draft.category);
+    if (draft.minPrice) next.set("minPrice", draft.minPrice);
+    if (draft.maxPrice) next.set("maxPrice", draft.maxPrice);
+    if (draft.from) next.set("from", draft.from);
+    if (draft.to) next.set("to", draft.to);
+    next.set("page", "1");
+    setSearchParams(next);
   }
 
   function clear() {
     setDraft(empty);
-    setFilters(empty);
     setMessage(null);
-    setPage(1);
+    setSearchParams(new URLSearchParams());
+  }
+
+  function setPage(nextPage: number) {
+    const next = new URLSearchParams(searchParams);
+    next.set("page", String(nextPage));
+    setSearchParams(next);
+  }
+
+  function openBooking(event: Event, trigger: HTMLButtonElement) {
+    triggerRef.current = trigger;
+    setSelected(event);
+    setQty(1);
+    setDialogError(null);
+    setMessage(null);
+  }
+
+  function closeBooking() {
+    setSelected(null);
+    setDialogError(null);
   }
 
   const pageResult = eventsQuery.data;
   const events = pageResult?.items ?? [];
   const total = pageResult?.total ?? events.length;
-  const pageSize = pageResult?.limit ?? events.length;
+  const pageSize = pageResult?.limit ?? 20;
   const hasPrev = page > 1;
   const hasNext = page * pageSize < total;
+  const selectedStarted = selected ? new Date(selected.startsAt).getTime() <= now : false;
+  const selectedSoldOut = selected ? selected.seatsAvailable <= 0 : false;
+  const qtyInvalid =
+    !selected ||
+    !Number.isInteger(qty) ||
+    qty < 1 ||
+    qty > selected.seatsAvailable ||
+    selectedSoldOut ||
+    selectedStarted;
 
   return (
     <div className="space-y-8">
@@ -109,35 +212,51 @@ export function EventsPage() {
             Search events
           </h3>
           <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={onSearch}>
-            <input
-              className="rounded-xl border border-[var(--line)] px-4 py-3 sm:col-span-2"
-              placeholder="Search name, venue, category"
-              value={draft.q}
-              onChange={(e) => setDraft({ ...draft, q: e.target.value })}
-            />
-            <input
-              className="rounded-xl border border-[var(--line)] px-4 py-3"
-              placeholder="Category"
-              value={draft.category}
-              onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-            />
+            <label className="block text-sm sm:col-span-2">
+              <span className="mb-1 block text-[#6a747d]">Search</span>
+              <input
+                aria-label="Search name, venue, or category"
+                className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
+                placeholder="Search name, venue, category"
+                value={draft.q}
+                onChange={(e) => setDraft({ ...draft, q: e.target.value })}
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block text-[#6a747d]">Category</span>
+              <input
+                aria-label="Category"
+                className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
+                placeholder="Category"
+                value={draft.category}
+                onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+              />
+            </label>
             <div className="grid grid-cols-2 gap-3">
-              <input
-                className="rounded-xl border border-[var(--line)] px-4 py-3"
-                placeholder="Min ₹"
-                type="number"
-                min="0"
-                value={draft.minPrice}
-                onChange={(e) => setDraft({ ...draft, minPrice: e.target.value })}
-              />
-              <input
-                className="rounded-xl border border-[var(--line)] px-4 py-3"
-                placeholder="Max ₹"
-                type="number"
-                min="0"
-                value={draft.maxPrice}
-                onChange={(e) => setDraft({ ...draft, maxPrice: e.target.value })}
-              />
+              <label className="block text-sm">
+                <span className="mb-1 block text-[#6a747d]">Min price</span>
+                <input
+                  aria-label="Minimum price"
+                  className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
+                  placeholder="Min ₹"
+                  type="number"
+                  min="0"
+                  value={draft.minPrice}
+                  onChange={(e) => setDraft({ ...draft, minPrice: e.target.value })}
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="mb-1 block text-[#6a747d]">Max price</span>
+                <input
+                  aria-label="Maximum price"
+                  className="w-full rounded-xl border border-[var(--line)] px-4 py-3"
+                  placeholder="Max ₹"
+                  type="number"
+                  min="0"
+                  value={draft.maxPrice}
+                  onChange={(e) => setDraft({ ...draft, maxPrice: e.target.value })}
+                />
+              </label>
             </div>
             <label className="block text-sm">
               <span className="mb-1 block text-[#6a747d]">From</span>
@@ -178,6 +297,8 @@ export function EventsPage() {
 
       {message && (
         <div
+          role={message.type === "err" ? "alert" : "status"}
+          aria-live={message.type === "err" ? "assertive" : "polite"}
           className={`rounded-xl px-4 py-3 text-sm ${message.type === "ok" ? "bg-[#e8f5ec] text-[#1f6a3a]" : "bg-[#fdebea] text-[#9b2c2c]"}`}
         >
           {message.text}
@@ -196,7 +317,7 @@ export function EventsPage() {
           </p>
         )}
         {eventsQuery.isError && (
-          <p className="rounded-2xl bg-[#fdebea] p-6 text-[#9b2c2c]">
+          <p role="alert" className="rounded-2xl bg-[#fdebea] p-6 text-[#9b2c2c]">
             {eventsQuery.error instanceof ApiRequestError
               ? eventsQuery.error.message
               : "Failed to load events."}
@@ -211,10 +332,9 @@ export function EventsPage() {
 
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {events.map((event) => {
-            const tickets = ticketsByEvent[event.id] ?? 1;
             const soldOut = event.seatsAvailable <= 0;
-            const invalidTickets =
-              !Number.isInteger(tickets) || tickets < 1 || tickets > event.seatsAvailable;
+            const started = new Date(event.startsAt).getTime() <= now;
+            const unavailableReason = soldOut ? "Sold out" : started ? "Event started" : null;
             return (
               <article
                 key={event.id}
@@ -262,34 +382,20 @@ export function EventsPage() {
                       </Link>{" "}
                       to book tickets.
                     </p>
+                  ) : unavailableReason ? (
+                    <button
+                      className="w-full rounded-xl bg-[var(--ink)] px-4 py-2 font-medium text-white disabled:opacity-50"
+                      disabled
+                    >
+                      {unavailableReason}
+                    </button>
                   ) : (
-                    <div className="flex items-center gap-3">
-                      <input
-                        aria-label={`Tickets for ${event.name}`}
-                        className="w-20 rounded-xl border border-[var(--line)] px-3 py-2"
-                        type="number"
-                        min={1}
-                        max={Math.max(1, event.seatsAvailable)}
-                        value={tickets}
-                        disabled={soldOut || bookMutation.isPending}
-                        onChange={(e) =>
-                          setTicketsByEvent({
-                            ...ticketsByEvent,
-                            [event.id]: Number(e.target.value),
-                          })
-                        }
-                      />
-                      <button
-                        className="flex-1 rounded-xl bg-[var(--ink)] px-4 py-2 font-medium text-white disabled:opacity-50"
-                        disabled={soldOut || invalidTickets || bookMutation.isPending}
-                        onClick={() => {
-                          setMessage(null);
-                          bookMutation.mutate({ eventId: event.id, tickets });
-                        }}
-                      >
-                        {soldOut ? "Sold out" : bookMutation.isPending ? "Booking..." : "Book"}
-                      </button>
-                    </div>
+                    <button
+                      className="w-full rounded-xl bg-[var(--ink)] px-4 py-2 font-medium text-white"
+                      onClick={(e) => openBooking(event, e.currentTarget)}
+                    >
+                      Book tickets
+                    </button>
                   )}
                 </div>
               </article>
@@ -301,7 +407,7 @@ export function EventsPage() {
           <button
             className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
             disabled={!hasPrev}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            onClick={() => setPage(Math.max(1, page - 1))}
           >
             Previous
           </button>
@@ -311,12 +417,135 @@ export function EventsPage() {
           <button
             className="rounded-xl border border-[var(--line)] px-4 py-2 font-medium disabled:opacity-40"
             disabled={!hasNext}
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => setPage(page + 1)}
           >
             Next
           </button>
         </div>
       </section>
+
+      {selected && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(24,33,43,0.45)] p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeBooking();
+          }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="booking-dialog-title"
+            className="w-full max-w-lg rounded-[2rem] border border-[var(--line)] bg-[#fbf8f2] p-6 shadow-[0_24px_100px_rgba(24,33,43,0.25)]"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                  Book tickets
+                </p>
+                <h3
+                  id="booking-dialog-title"
+                  className="mt-2 text-2xl font-semibold tracking-tight"
+                >
+                  {selected.name}
+                </h3>
+                <p className="mt-1 text-sm text-[#5a6570]">
+                  {selected.venue} · {formatDate(selected.startsAt)}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close booking dialog"
+                className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm"
+                onClick={closeBooking}
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div className="flex items-center justify-between rounded-xl bg-white/80 px-4 py-3 text-sm">
+                <span className="text-[#5a6570]">Price per ticket</span>
+                <span className="font-medium">₹{selected.price}</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-white/80 px-4 py-3 text-sm">
+                <span className="text-[#5a6570]">Seats available</span>
+                <span className="font-medium">{selected.seatsAvailable}</span>
+              </div>
+
+              <label className="block text-sm">
+                <span className="mb-1 block font-medium">Number of tickets</span>
+                <input
+                  aria-label={`Tickets for ${selected.name}`}
+                  className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3"
+                  type="number"
+                  min={1}
+                  max={Math.max(1, selected.seatsAvailable)}
+                  value={qty}
+                  disabled={selectedSoldOut || selectedStarted || bookMutation.isPending}
+                  onChange={(e) => setQty(Number(e.target.value))}
+                />
+                <span className="mt-1 block text-xs text-[#6a747d]">
+                  Choose between 1 and {selected.seatsAvailable}.
+                </span>
+              </label>
+
+              <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-white px-4 py-3">
+                <span className="text-sm text-[#5a6570]">Total</span>
+                <span className="text-lg font-semibold">
+                  ₹{Number.isFinite(qty) && qty > 0 ? selected.price * qty : 0}
+                </span>
+              </div>
+
+              {dialogError && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-[#fdebea] px-4 py-3 text-sm text-[#9b2c2c]"
+                >
+                  {dialogError}
+                </p>
+              )}
+              {selectedStarted && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-[#fdebea] px-4 py-3 text-sm text-[#9b2c2c]"
+                >
+                  This event has already started and cannot be booked.
+                </p>
+              )}
+              {selectedSoldOut && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-[#fdebea] px-4 py-3 text-sm text-[#9b2c2c]"
+                >
+                  This event is sold out.
+                </p>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  className="rounded-xl border border-[var(--line)] px-5 py-3 font-medium"
+                  onClick={closeBooking}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="flex-1 rounded-xl bg-[var(--ink)] px-5 py-3 font-medium text-white disabled:opacity-50"
+                  disabled={qtyInvalid || bookMutation.isPending}
+                  onClick={() => {
+                    setDialogError(null);
+                    bookMutation.mutate({ eventId: selected.id, tickets: qty });
+                  }}
+                >
+                  {bookMutation.isPending ? "Booking..." : "Confirm booking"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

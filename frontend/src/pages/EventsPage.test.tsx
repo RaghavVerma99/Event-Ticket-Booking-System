@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -12,11 +12,11 @@ function renderAt(path: string) {
   });
   return render(
     <QueryClientProvider client={qc}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
           <App />
-        </MemoryRouter>
-      </AuthProvider>
+        </AuthProvider>
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -58,7 +58,7 @@ const events = [
 describe("EventsPage", () => {
   beforeEach(() => vi.restoreAllMocks());
 
-  it("searches and books an event", async () => {
+  it("searches and books an event via dialog", async () => {
     let booked = false;
     const calls: string[] = [];
     vi.stubGlobal(
@@ -89,8 +89,8 @@ describe("EventsPage", () => {
           return new Response(
             JSON.stringify({
               id: "b1",
-              tickets: 1,
-              totalPrice: 500,
+              tickets: 2,
+              totalPrice: 1000,
               unitPrice: 500,
               status: "CONFIRMED",
             }),
@@ -118,9 +118,17 @@ describe("EventsPage", () => {
     await user.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("React Conf")).toBeInTheDocument();
 
-    const bookButtons = screen.getAllByRole("button", { name: "Book" });
-    await user.click(bookButtons[0]);
-    expect(await screen.findByText(/Booked 1 ticket/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Book tickets" }));
+    const dialog = await screen.findByRole("dialog", { name: "React Conf" });
+    const qty = within(dialog).getByLabelText("Tickets for React Conf");
+    expect(qty).toHaveValue(1);
+    expect(within(dialog).getAllByText("₹500").length).toBeGreaterThanOrEqual(1);
+    await user.clear(qty);
+    await user.type(qty, "2");
+    expect(within(dialog).getByText("₹1000")).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Confirm booking" }));
+    expect(await screen.findByText(/Booked 2 ticket/)).toBeInTheDocument();
     expect(calls.some((c) => c.startsWith("POST") && c.includes("/api/events/e1/book"))).toBe(true);
   });
 
@@ -161,5 +169,58 @@ describe("EventsPage", () => {
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByText("React Conf")).toBeInTheDocument();
     expect(calls.some((c) => c.includes("page=2"))).toBe(true);
+  });
+
+  it("disables booking for started events and shows inline dialog errors", async () => {
+    const pastEvent = {
+      ...events[0],
+      id: "e3",
+      name: "Past Conf",
+      startsAt: "2020-01-01T10:00:00.000Z",
+    };
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const method = init?.method ?? "GET";
+        calls.push(`${method} ${url}`);
+        if (url.includes("/api/auth/me"))
+          return new Response(JSON.stringify(me), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        if (url.includes("/api/events/search"))
+          return new Response(JSON.stringify([events[0], pastEvent]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        if (url.includes("/api/events/e1/book") && method === "POST") {
+          return new Response(
+            JSON.stringify({
+              error: {
+                code: "TICKETS_EXCEED_AVAILABILITY",
+                message: "Not enough seats available.",
+              },
+            }),
+            { status: 409, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response("not found", { status: 404 });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderAt("/");
+
+    expect(await screen.findByText("Past Conf")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Event started" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Book tickets" }));
+    const dialog = await screen.findByRole("dialog", { name: "React Conf" });
+    await user.click(within(dialog).getByRole("button", { name: "Confirm booking" }));
+    expect(await within(dialog).findByText("Not enough seats available.")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Confirm booking" })).toBeEnabled();
+    expect(calls.filter((c) => c.includes("/api/events/e1/book")).length).toBe(1);
   });
 });

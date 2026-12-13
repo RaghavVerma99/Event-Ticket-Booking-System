@@ -81,7 +81,11 @@ export function createApp(deps: AppDependencies = {}) {
     let db: "up" | "down" | "skipped" = "skipped";
     if (deps.dbPing) {
       try {
-        await deps.dbPing();
+        const timeoutMs = Number(process.env.HEALTHCHECK_TIMEOUT_MS ?? 2000);
+        const timeout = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("db ping timeout")), timeoutMs),
+        );
+        await Promise.race([deps.dbPing(), timeout]);
         db = "up";
       } catch {
         db = "down";

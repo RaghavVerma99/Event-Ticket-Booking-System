@@ -4,15 +4,22 @@ import { env } from "../../../config/env.js";
 
 type Bucket = { count: number; resetAt: number };
 
-function createLimiter(options: { windowMs: number; max: number; code?: string; message: string }) {
+export function createLimiter(options: {
+  windowMs: number;
+  max: number;
+  code?: string;
+  message: string;
+  enabled?: () => boolean;
+}) {
   const buckets = new Map<string, Bucket>();
+  const enabled = options.enabled ?? (() => env.NODE_ENV !== "test");
 
   // Cheap periodic cleanup to avoid unbounded growth on long-lived processes.
   const cleanupEvery = Math.max(options.windowMs, 60_000);
   let lastCleanup = Date.now();
 
   return (req: Request, _res: Response, next: NextFunction) => {
-    if (env.NODE_ENV === "test") {
+    if (!enabled()) {
       next();
       return;
     }

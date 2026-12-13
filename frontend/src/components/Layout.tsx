@@ -19,6 +19,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <nav className="flex flex-wrap items-center gap-3 text-sm font-medium">
           <NavLink
             to="/"
+            end
             className={({ isActive }) =>
               `rounded-full px-4 py-2 ${isActive ? "bg-[var(--ink)] text-white" : "border border-[var(--line)]"}`
             }

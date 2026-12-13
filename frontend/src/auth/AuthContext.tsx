@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { api, setAuthToken } from "../api/client";
+import { useLocation, useNavigate } from "react-router";
+import { api, setAuthToken, setUnauthorizedHandler } from "../api/client";
 import type { AuthResponse, User } from "../api/types";
 
 type AuthContextValue = {
@@ -16,6 +17,8 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   async function refresh() {
     try {
@@ -33,6 +36,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     })();
   }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setAuthToken(null);
+      const path = location.pathname;
+      if (path === "/login" || path === "/register") return;
+      const next = `${location.pathname}${location.search}`;
+      navigate("/login", { replace: true, state: { from: next } });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [location.pathname, location.search, navigate]);
 
   async function login(email: string, password: string) {
     const res = await api<AuthResponse>("/api/auth/login", {

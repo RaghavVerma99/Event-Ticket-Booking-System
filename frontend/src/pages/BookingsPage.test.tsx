@@ -12,11 +12,11 @@ function renderAt(path: string) {
   });
   return render(
     <QueryClientProvider client={qc}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
           <App />
-        </MemoryRouter>
-      </AuthProvider>
+        </AuthProvider>
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

@@ -15,7 +15,7 @@ craft-focused interviewer is likely to ask.
 
 | Time | Action                                        | What to say                                                                                                          |
 | ---- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 0:00 | Open the deployed URL                         | "This is a React SPA backed by an Express API and PostgreSQL. The same UI works on mobile."                          |
+| 0:00 | Open the app (local or deployed SPA)          | "This is a React SPA backed by an Express API and PostgreSQL. The same UI works on mobile."                          |
 | 0:15 | Scroll the event dashboard                    | "Upcoming, non-deleted events only, ordered by start time. Sold-out and started events show a disabled Book button." |
 | 0:30 | Register a new attendee                       | "Registration always creates a USER; the role cannot be escalated from the client."                                  |
 | 0:50 | Search and filter                             | "Filters combine with AND and are reflected in the URL, so the view is shareable."                                   |
@@ -266,7 +266,7 @@ craft-focused interviewer is likely to ask.
 
 > GitHub Actions runs lint, typecheck, tests against Postgres, builds, and E2E.
 > Vercel hosts the SPA; Render hosts the API; Neon hosts Postgres. Vercel rewrites
-> `/api/*` to Render so the cookie is first-party. Render runs
+> `/api/*` to the API so the cookie is first-party. Render runs
 > `prisma migrate deploy` before start.
 
 **How do you roll back?**

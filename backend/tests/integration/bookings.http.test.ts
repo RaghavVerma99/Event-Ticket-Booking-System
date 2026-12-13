@@ -325,6 +325,29 @@ describe("Bookings HTTP", () => {
     expect(second.body.error.code).toBe("BOOKING_ALREADY_CANCELLED");
   });
 
+  it("rejects booking a soft-deleted event", async () => {
+    const { app, events } = makeApp();
+    const event = await events.create({
+      code: "DEL-1",
+      name: "Deleted",
+      venue: "Hall",
+      category: "meetup",
+      startsAt: new Date("2099-01-01T00:00:00.000Z"),
+      price: 100,
+      seatsAvailable: 10,
+    });
+    const del = await request(app)
+      .delete(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(del.status).toBe(204);
+
+    const book = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 1 });
+    expect(book.status).toBe(404);
+    expect(book.body.error.code).toBe("EVENT_NOT_FOUND");
+  });
   it("allows admin to add seats and blocks non-admin", async () => {
     const { app, events } = makeApp();
     const ev = await events.create({

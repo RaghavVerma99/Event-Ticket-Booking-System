@@ -3,6 +3,7 @@ import type { ApiError } from "./types";
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
 let authToken: string | null = null;
+let unauthorizedHandler: (() => void) | null = null;
 
 export function setAuthToken(token: string | null) {
   authToken = token;
@@ -10,6 +11,10 @@ export function setAuthToken(token: string | null) {
 
 export function getAuthToken() {
   return authToken;
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
 }
 
 export class ApiRequestError extends Error {
@@ -34,6 +39,30 @@ async function parseJsonSafe(res: Response) {
   }
 }
 
+function notifyUnauthorized(path: string) {
+  if (
+    path.startsWith("/api/auth/me") ||
+    path.startsWith("/api/auth/login") ||
+    path.startsWith("/api/auth/register")
+  ) {
+    return;
+  }
+  setAuthToken(null);
+  unauthorizedHandler?.();
+}
+
+async function handleError(res: Response, path: string): Promise<never> {
+  const data = await parseJsonSafe(res);
+  const err = data as ApiError | null;
+  if (res.status === 401) notifyUnauthorized(path);
+  throw new ApiRequestError(
+    res.status,
+    err?.error?.code ?? "UNKNOWN_ERROR",
+    err?.error?.message ?? `Request failed (${res.status})`,
+    err?.error?.details,
+  );
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (!headers.has("Content-Type") && init.body) headers.set("Content-Type", "application/json");
@@ -47,16 +76,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (res.status === 204) return undefined as T;
 
-  const data = await parseJsonSafe(res);
   if (!res.ok) {
-    const err = data as ApiError | null;
-    throw new ApiRequestError(
-      res.status,
-      err?.error?.code ?? "UNKNOWN_ERROR",
-      err?.error?.message ?? `Request failed (${res.status})`,
-      err?.error?.details,
-    );
+    return handleError(res, path);
   }
+  const data = await parseJsonSafe(res);
   return data as T;
 }
 
@@ -77,13 +100,7 @@ export async function apiPage<T>(path: string): Promise<Page<T>> {
   if (res.status === 204) return { items: [], total: 0, page: 1, limit: 0 };
   const data = await parseJsonSafe(res);
   if (!res.ok) {
-    const err = data as ApiError | null;
-    throw new ApiRequestError(
-      res.status,
-      err?.error?.code ?? "UNKNOWN_ERROR",
-      err?.error?.message ?? `Request failed (${res.status})`,
-      err?.error?.details,
-    );
+    return handleError(res, path);
   }
   const items = Array.isArray(data) ? (data as T[]) : [];
   const totalHeader = res.headers.get("X-Total-Count");

@@ -9,11 +9,11 @@ function renderApp(initial = "/") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={[initial]}>
+      <MemoryRouter initialEntries={[initial]}>
+        <AuthProvider>
           <App />
-        </MemoryRouter>
-      </AuthProvider>
+        </AuthProvider>
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

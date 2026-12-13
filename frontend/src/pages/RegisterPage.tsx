@@ -61,7 +61,7 @@ export function RegisterPage() {
             minLength={8}
           />
           <span className="mt-1 block text-xs text-[#6a747d]">
-            At least 8 chars, with upper/lower/number/symbol.
+            At least 8 characters (max 72 bytes).
           </span>
         </label>
         {error && (

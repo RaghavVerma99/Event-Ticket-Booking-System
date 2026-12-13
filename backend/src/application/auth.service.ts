@@ -52,7 +52,8 @@ export class AuthService {
     const user = await this.users.findByEmail(email);
 
     // Avoid user enumeration by using the same error and a dummy verify.
-    const dummyHash = "$2b$04$MWYdSOtewUmTFvV8S/2M5OVj8QXaahqUMgjUBvBwAGESaJ9tcsF92"; // bcrypt hash of "dummy-password"
+    // Cost-12 hash matches the default BCRYPT_ROUNDS to reduce timing side-channel.
+    const dummyHash = "$2b$12$O3xGLg7ytfBANNE0FHou1uHUBZYoe2LdK/d4o07KBbDL.CmhE4hvq"; // bcrypt hash of "dummy-password"
     const hashToCheck = user?.passwordHash ?? dummyHash;
     const valid = await this.hasher.verify(input.password, hashToCheck);
     if (!user || !valid) {

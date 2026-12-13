@@ -98,10 +98,11 @@ class InMemoryEventRepo implements EventRepository {
     includePast?: boolean;
   }) {
     const now = Date.now();
-    const items = this.items
+    const all = this.items
       .filter((e) => !e.deletedAt && (input.includePast || e.startsAt.getTime() > now))
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-    return { items, total: items.length };
+    const start = (input.page - 1) * input.limit;
+    return { items: all.slice(start, start + input.limit), total: all.length };
   }
   async search(input: EventSearchInput) {
     const now = Date.now();
@@ -116,7 +117,8 @@ class InMemoryEventRepo implements EventRepository {
       items = items.filter((e) => e.category.toLowerCase() === input.category!.toLowerCase());
     if (input.minPrice !== undefined) items = items.filter((e) => e.price >= input.minPrice!);
     if (input.maxPrice !== undefined) items = items.filter((e) => e.price <= input.maxPrice!);
-    return { items, total: items.length };
+    const start = (input.page - 1) * input.limit;
+    return { items: items.slice(start, start + input.limit), total: items.length };
   }
 }
 
@@ -259,6 +261,23 @@ describe("Events HTTP", () => {
     expect(res.body[0].code).toBe("CONF-2027");
   });
 
+  it("returns an empty page when page is beyond last", async () => {
+    const { app, events } = makeApp();
+    await events.create({
+      code: "ONLY-1",
+      name: "Only Event",
+      venue: "Hall",
+      category: "meetup",
+      startsAt: new Date("2099-01-01T00:00:00.000Z"),
+      price: 100,
+      seatsAvailable: 10,
+    });
+
+    const res = await request(app).get("/api/events?page=2&limit=20");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+    expect(res.headers["x-total-count"]).toBe("1");
+  });
   it("includes past events for admin when includePast=true", async () => {
     const { app, events } = makeApp();
     await events.create({

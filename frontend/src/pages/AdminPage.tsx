@@ -36,6 +36,7 @@ export function AdminPage() {
       apiPage<Event>(
         `/api/events/search?limit=100&includePast=true&sort=startsAt&order=desc&page=${page}`,
       ),
+    enabled: !!user && user.role === "ADMIN",
   });
 
   const saveMutation = useMutation({
@@ -131,6 +132,8 @@ export function AdminPage() {
 
       {msg && (
         <div
+          role={msg.type === "err" ? "alert" : "status"}
+          aria-live={msg.type === "err" ? "assertive" : "polite"}
           className={`rounded-xl px-4 py-3 text-sm ${msg.type === "ok" ? "bg-[#e8f5ec] text-[#1f6a3a]" : "bg-[#fdebea] text-[#9b2c2c]"}`}
         >
           {msg.text}
@@ -244,6 +247,13 @@ export function AdminPage() {
       <section>
         <h3 className="mb-4 text-xl font-semibold">Events</h3>
         {eventsQuery.isLoading && <p className="text-[#5a6570]">Loading...</p>}
+        {eventsQuery.isError && (
+          <p role="alert" className="rounded-2xl bg-[#fdebea] p-6 text-[#9b2c2c]">
+            {eventsQuery.error instanceof ApiRequestError
+              ? eventsQuery.error.message
+              : "Failed to load events."}
+          </p>
+        )}
         <div className="space-y-3">
           {events.map((e) => (
             <div

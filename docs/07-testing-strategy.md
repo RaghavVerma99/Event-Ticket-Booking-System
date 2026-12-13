@@ -15,20 +15,20 @@ the goal. Every business rule must be provable without reading the implementatio
 
 ```mermaid
 flowchart TB
-  E2E["E2E · Playwright · 6–8 journeys"] --> INT
-  INT["Integration · Supertest + real PostgreSQL · ~46 tests"] --> UNIT
-  UNIT["Unit · Vitest · domain + validators · ~55 tests"]
-  FE["Frontend · Vitest + RTL + MSW · ~25 tests"]
+  E2E["E2E · Playwright · 5 journeys"] --> INT
+  INT["Integration · Supertest + real PostgreSQL · 29 tests"] --> UNIT
+  UNIT["Unit · Vitest · domain + validators/middleware · 27 tests"]
+  FE["Frontend · Vitest + RTL · 11 tests"]
 ```
 
 | Layer       | What it proves                                              | Speed        | Isolation                        |
 | ----------- | ----------------------------------------------------------- | ------------ | -------------------------------- |
 | Unit        | Domain rules, normalisers, query builders                   | milliseconds | No I/O                           |
 | Integration | HTTP contract, auth, persistence, constraints, transactions | seconds      | Real Postgres, fresh DB per test |
-| Frontend    | Rendering, form validation, disabled states, error handling | fast         | MSW, no real API                 |
+| Frontend    | Rendering, form validation, disabled states, error handling | fast         | fetch stubs, no real API         |
 | E2E         | The user journeys actually work together                    | slow         | Full stack + seeded DB           |
 
-Target: **90–130 meaningful tests**, with every BR-xx covered.
+Target (original): **90–130 meaningful tests**. Current verified total is **72 automated tests** (56 backend + 11 frontend + 5 E2E), with every BR-xx covered by at least one automated test or documented manual check.
 
 ---
 

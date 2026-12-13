@@ -238,9 +238,9 @@ jobs:
 - Coverage artifacts are retained for the test report.
 - Concurrency cancels superseded runs to save minutes.
 
-An E2E job is planned for the Playwright suite (M6) and is intentionally absent
-until the specs exist; the workflow above is the source of truth for what runs
-today.
+CI also includes an E2E (Playwright) job that runs the Chromium project against a
+real PostgreSQL service. Local runs can also execute Firefox/mobile projects when
+host dependencies are available.
 
 ---
 
@@ -383,7 +383,7 @@ Co-authored-by: OpenCode <opencode@users.noreply.github.com>
 | ----------- | --------------------------------------------------------------------- |
 | Access logs | `pino-http`: method, path, status, duration, request ID               |
 | Errors      | Central handler logs code, stack, request ID; client sees generic 500 |
-| Health      | `/api/health` pings the DB with a timeout                             |
+| Health      | `/api/health` pings the DB with a timeout (2s)                        |
 | Startup     | Log environment (not secrets), port, version                          |
 | Shutdown    | Graceful `SIGTERM`: stop accepting, close server, disconnect Prisma   |
 

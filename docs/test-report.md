@@ -1,8 +1,9 @@
 # Test Report
 
-> **Status:** verified locally on 2026-12-12. Remote CI is green for the latest
-> pushed commit (`d25fcd8`). Numbers below reflect the current workspace state
-> after the admin past-events, deployment-hardening, and docs/cleanup work.
+> **Status:** verified locally on 2026-12-13 for this workspace. Remote CI is
+> green for the latest pushed commit (`18e89f0`, run `48985224893`). Numbers below
+> reflect the local P1/P2 hardening workspace (booking dialog, URL filters, a11y
+> labels/alerts, 401 handling, health-timeout/rate-limit/origin tests, docs/license).
 
 ---
 
@@ -10,10 +11,10 @@
 
 | Field                              | Value                                                                                                 |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Date                               | 2026-12-12                                                                                            |
+| Date                               | 2026-12-13                                                                                            |
 | Branch                             | `main`                                                                                                |
-| Latest pushed commit (CI-verified) | `d25fcd821c121f93198790b7b855168eedb13dbd`                                                            |
-| Local workspace                    | `d25fcd8` + README/prompts/cleanup changes (uncommitted at time of writing)                           |
+| Latest pushed commit (CI-verified) | `18e89f0de66b772794edc7fe6dae5e55024244b4` (`48985224893`, green)                                     |
+| Local workspace                    | `18e89f0` + P1/P2 hardening changes (uncommitted at time of writing)                                  |
 | Node.js                            | `v22.22.1`                                                                                            |
 | npm                                | `9.2.0`                                                                                               |
 | PostgreSQL (local)                 | `18.7` on `127.0.0.1:55432`                                                                           |
@@ -28,16 +29,16 @@
 
 | Suite                                 |  Total | Passed | Failed | Skipped | Notes                                                                                |
 | ------------------------------------- | -----: | -----: | -----: | ------: | ------------------------------------------------------------------------------------ |
-| Backend unit                          |     20 |     20 |      0 |       0 | Vitest                                                                               |
-| Backend integration (real PostgreSQL) |     26 |     26 |      0 |       0 | Supertest + Prisma + PostgreSQL                                                      |
-| **Backend total**                     | **46** | **46** |  **0** |   **0** | 11 files                                                                             |
-| Frontend (Vitest + RTL)               |     10 |     10 |      0 |       0 | 7 files                                                                              |
+| Backend unit                          |     27 |     27 |      0 |       0 | Vitest                                                                               |
+| Backend integration (HTTP, in-memory) |     23 |     23 |      0 |       0 | Supertest (no DB required)                                                           |
+| Backend integration (real PostgreSQL) |      6 |      — |      — |       — | Not run locally (Postgres not reachable at `127.0.0.1:55432`); CI covers this           |
+| Frontend (Vitest + RTL)               |     11 |     11 |      0 |       0 | 7 files                                                                              |
 | E2E Chromium (Playwright)             |      5 |      5 |      0 |       0 | admin, booking, validation/mobile smoke, accessibility                               |
 | E2E Firefox (Playwright)              |      5 |      5 |      0 |       0 | Local run, host deps available                                                       |
 | E2E Mobile (Pixel 5 project)          |      1 |      1 |      0 |       0 | Local run                                                                            |
 | E2E WebKit (Playwright)               |      5 |      0 |      0 |       5 | Blocked locally: missing `libevent-2.1.so.7` host dependency (not a product failure) |
 
-**Result:** PASS for backend, frontend, and Playwright Chromium/Firefox/Mobile in this environment. WebKit is not runnable on this host due missing system libraries.
+**Result:** PASS for backend unit tests, backend HTTP integration tests, frontend tests, and production builds locally. Real-PostgreSQL integration tests were not runnable because local Postgres was not reachable in this session; CI (which provisions Postgres) remains the source of truth for DB-backed integration.
 
 ---
 
@@ -171,7 +172,7 @@ Notes:
 | Playwright Chromium                     | pass                                   |
 | Playwright Firefox / Mobile (local)     | pass                                   |
 | Playwright WebKit (local host)          | blocked by missing system dependency   |
-| GitHub Actions CI (pushed `d25fcd8`)    | pass                                   |
+| GitHub Actions CI (pushed `18e89f0`)    | pass (`48985224893`)                   |
 | Docker image/compose runtime validation | not run in this environment            |
 | Live deployment smoke (Render/Vercel)   | not run (no deployment performed here) |
 
