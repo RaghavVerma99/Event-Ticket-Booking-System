@@ -447,18 +447,18 @@ flowchart TB
 
 ### Routes
 
-| Path                     | Access                      | Purpose                   |
-| ------------------------ | --------------------------- | ------------------------- |
-| `/`                      | public                      | Upcoming events dashboard |
-| `/events/:id`            | public (not implemented; booking is via dashboard dialog) | Event detail + book |
-| `/login`                 | public (redirect if authed) | Login                     |
-| `/register`              | public (redirect if authed) | Registration              |
-| `/bookings`              | user                        | My bookings + cancel      |
-| `/admin`                 | admin                       | Admin layout              |
-| `/admin/events`          | admin                       | Event table               |
-| `/admin/events/new`      | admin                       | Create form               |
-| `/admin/events/:id/edit` | admin                       | Edit form + add seats     |
-| `*`                      | public                      | Not found                 |
+| Path                     | Access                                                    | Purpose                   |
+| ------------------------ | --------------------------------------------------------- | ------------------------- |
+| `/`                      | public                                                    | Upcoming events dashboard |
+| `/events/:id`            | public (not implemented; booking is via dashboard dialog) | Event detail + book       |
+| `/login`                 | public (redirect if authed)                               | Login                     |
+| `/register`              | public (redirect if authed)                               | Registration              |
+| `/bookings`              | user                                                      | My bookings + cancel      |
+| `/admin`                 | admin                                                     | Admin layout              |
+| `/admin/events`          | admin                                                     | Event table               |
+| `/admin/events/new`      | admin                                                     | Create form               |
+| `/admin/events/:id/edit` | admin                                                     | Edit form + add seats     |
+| `*`                      | public                                                    | Not found                 |
 
 ### State ownership
 
@@ -565,7 +565,7 @@ max length 72 bytes (bcrypt), no user enumeration, constant-time-ish login path
 flowchart TB
   B[Browser] -->|HTTPS| V["Vercel<br/>static SPA + rewrite /api/*"]
   V -->|proxy| R["Render web service<br/>Node 24 · Express"]
-  R -->|pooled TLS| N[(Neon PostgreSQL 18)]
+  R -->|TLS| N[(Render PostgreSQL 18)]
   R -->|migrations on release<br/>direct TLS| N
   GH[GitHub Actions] -->|test · build| V
   GH -->|test · build · deploy hook| R

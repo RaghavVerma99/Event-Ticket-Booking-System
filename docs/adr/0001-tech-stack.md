@@ -37,7 +37,7 @@ Use a TypeScript-first stack:
 | Forms      | React Hook Form + Zod resolver                                             |
 | Tests      | Vitest 5, Supertest 7, React Testing Library, MSW 3, Playwright 1.65       |
 | CI/CD      | GitHub Actions                                                             |
-| Deploy     | Vercel (SPA) + Render (API) + Neon (PostgreSQL)                            |
+| Deploy     | Vercel (SPA) + Render (API + PostgreSQL)                                   |
 
 ## Consequences
 

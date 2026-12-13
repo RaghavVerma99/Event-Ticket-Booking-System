@@ -11,8 +11,8 @@ repeatable production deployment with migrations and health checks.
 | ----------- | ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
 | Local       | Development         | Docker PostgreSQL 18                           | `http://localhost:5173` / `:3000`                                      |
 | Test        | Automated tests     | Docker/CI PostgreSQL 18 (`event_booking_test`) | ephemeral                                                              |
-| Preview     | Optional PR preview | Neon branch                                    | Vercel preview                                                         |
-| Production  | Demo/live           | Neon PostgreSQL 18                             | <https://event-ticket-booking-system-nu.vercel.app/> (Vercel + Render) |
+| Preview     | Optional PR preview | Render PostgreSQL branch/copy (optional)       | Vercel preview                                                         |
+| Production  | Demo/live           | Render PostgreSQL 18                           | <https://event-ticket-booking-system-nu.vercel.app/> (Vercel + Render) |
 
 Configuration is 12-factor: everything comes from environment variables. No
 environment-specific code paths except `NODE_ENV` behaviour (logs, cookies,
@@ -253,7 +253,7 @@ flowchart LR
   DEV[git push main] --> CI[GitHub Actions]
   CI -->|green| V[Vercel builds SPA]
   CI -->|green| R[Render builds API]
-  R -->|migrate deploy| N[(Neon Postgres)]
+  R -->|migrate deploy| N[(Render PostgreSQL)]
   V -->|/api rewrite| R
 ```
 
@@ -261,7 +261,7 @@ flowchart LR
 | --------- | ---------------------- | ----------------------------------- |
 | SPA       | Vercel                 | Git integration on `main`           |
 | API       | Render web service     | Deploy hook after CI                |
-| Database  | Neon                   | Managed; migrations from CI/release |
+| Database  | Render PostgreSQL      | Managed; migrations from CI/release |
 | Secrets   | Vercel/Render env vars | Manual, never in Git                |
 
 ### `vercel.json` (SPA rewrite)
@@ -291,11 +291,12 @@ This makes the browser see one origin, so the JWT cookie is first-party. Verify
 ### Live audit (2026-12-13)
 
 - Vercel SPA: `https://event-ticket-booking-system-nu.vercel.app/` returns 200.
-- Vercel `/api/health` before redeploying updated `vercel.json`: 404 (rewrite still placeholder in deployed build).
+- Vercel `/api/health` now returns 503 proxied from Render, which confirms the
+  deployed `vercel.json` rewrite is active (it previously returned a Vercel 404).
 - Render API: `https://event-ticket-booking-system-0jcg.onrender.com/api/health` returns 503 with `db: down` (service is running, DB connection/env is not wired correctly).
 - PostgreSQL target provided by user: reachable; Prisma migrations and seed were applied successfully during this audit.
 - Required Render env vars: `DATABASE_URL`, `DIRECT_DATABASE_URL`, `JWT_SECRET` (>=32 chars), `NODE_ENV=production`, `CORS_ORIGIN=https://event-ticket-booking-system-nu.vercel.app` (or include it), and seed/admin vars as needed.
-- After fixing Render DB env and redeploying Vercel, smoke-test: health, register/login, book/cancel, admin CRUD.
+- After fixing Render DB env and restarting the service, smoke-test: health, register/login, book/cancel, admin CRUD.
 
 ### Render service settings
 
@@ -310,14 +311,17 @@ This makes the browser see one origin, so the JWT cookie is first-party. Verify
 The build command runs migrations with `DIRECT_DATABASE_URL`; the runtime adapter
 uses the pooled `DATABASE_URL`.
 
-### Neon settings
+### Render PostgreSQL settings
 
-- Create a project and database.
-- Use the **pooled** connection string for `DATABASE_URL` (host contains
-  `-pooler`).
-- Use the **direct** connection string for `DIRECT_DATABASE_URL` (migrations).
+- Create a Render PostgreSQL instance in the same region as the API where possible.
+- Use the **internal** connection string for `DATABASE_URL` when the API runs in
+  Render; use the **external** connection string only for local migrations/tools.
+- Set `DIRECT_DATABASE_URL` to the same direct connection string (Render does not
+  require a separate pooler for this workload).
 - Require TLS (`sslmode=require`).
-- Keep the free-tier compute awake during the demo, or disclose cold starts.
+- Run `npx prisma migrate deploy` once against the database, then seed demo data
+  only when `SEED_DEMO_DATA=true`.
+- Keep the instance awake during the demo, or disclose cold starts.
 
 ### Deploy runbook
 
@@ -337,8 +341,8 @@ uses the pooled `DATABASE_URL`.
 - **SPA:** promote the previous Vercel deployment.
 - **API:** redeploy the previous Render deploy.
 - **Database:** migrations should be backward-compatible. For a destructive
-  change, use a two-phase migration (add → backfill → switch → drop). Neon
-  branches/PITR are the recovery path on paid plans.
+  change, use a two-phase migration (add → backfill → switch → drop). Render
+  PostgreSQL backups/PITR are the recovery path when enabled.
 - **Secrets:** rotate `JWT_SECRET` invalidates all sessions (acceptable during an
   incident).
 
@@ -348,8 +352,8 @@ uses the pooled `DATABASE_URL`.
 
 | Variable                         | Local                   | CI        | Production                  |
 | -------------------------------- | ----------------------- | --------- | --------------------------- |
-| `DATABASE_URL`                   | Docker                  | service   | Neon pooled                 |
-| `DIRECT_DATABASE_URL`            | same as local           | service   | Neon direct                 |
+| `DATABASE_URL`                   | Docker                  | service   | Render internal URL         |
+| `DIRECT_DATABASE_URL`            | same as local           | service   | Render external/direct URL  |
 | `TEST_DATABASE_URL`              | Docker test DB          | service   | —                           |
 | `JWT_SECRET`                     | random 48 bytes         | CI-only   | platform secret             |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `.env`                  | seed only | seed only                   |

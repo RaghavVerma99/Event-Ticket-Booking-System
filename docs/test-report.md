@@ -27,16 +27,16 @@
 
 ## 2. Summary
 
-| Suite                                 |  Total | Passed | Failed | Skipped | Notes                                                                                |
-| ------------------------------------- | -----: | -----: | -----: | ------: | ------------------------------------------------------------------------------------ |
-| Backend unit                          |     27 |     27 |      0 |       0 | Vitest                                                                               |
-| Backend integration (HTTP, in-memory) |     23 |     23 |      0 |       0 | Supertest (no DB required)                                                           |
-| Backend integration (real PostgreSQL) |      6 |      — |      — |       — | Not run locally (Postgres not reachable at `127.0.0.1:55432`); CI covers this           |
-| Frontend (Vitest + RTL)               |     11 |     11 |      0 |       0 | 7 files                                                                              |
-| E2E Chromium (Playwright)             |      5 |      5 |      0 |       0 | admin, booking, validation/mobile smoke, accessibility                               |
-| E2E Firefox (Playwright)              |      5 |      5 |      0 |       0 | Local run, host deps available                                                       |
-| E2E Mobile (Pixel 5 project)          |      1 |      1 |      0 |       0 | Local run                                                                            |
-| E2E WebKit (Playwright)               |      5 |      0 |      0 |       5 | Blocked locally: missing `libevent-2.1.so.7` host dependency (not a product failure) |
+| Suite                                 | Total | Passed | Failed | Skipped | Notes                                                                                |
+| ------------------------------------- | ----: | -----: | -----: | ------: | ------------------------------------------------------------------------------------ |
+| Backend unit                          |    27 |     27 |      0 |       0 | Vitest                                                                               |
+| Backend integration (HTTP, in-memory) |    23 |     23 |      0 |       0 | Supertest (no DB required)                                                           |
+| Backend integration (real PostgreSQL) |     6 |      — |      — |       — | Not run locally (Postgres not reachable at `127.0.0.1:55432`); CI covers this        |
+| Frontend (Vitest + RTL)               |    11 |     11 |      0 |       0 | 7 files                                                                              |
+| E2E Chromium (Playwright)             |     5 |      5 |      0 |       0 | admin, booking, validation/mobile smoke, accessibility                               |
+| E2E Firefox (Playwright)              |     5 |      5 |      0 |       0 | Local run, host deps available                                                       |
+| E2E Mobile (Pixel 5 project)          |     1 |      1 |      0 |       0 | Local run                                                                            |
+| E2E WebKit (Playwright)               |     5 |      0 |      0 |       5 | Blocked locally: missing `libevent-2.1.so.7` host dependency (not a product failure) |
 
 **Result:** PASS for backend unit tests, backend HTTP integration tests, frontend tests, and production builds locally. Real-PostgreSQL integration tests were not runnable because local Postgres was not reachable in this session; CI (which provisions Postgres) remains the source of truth for DB-backed integration.
 
@@ -170,29 +170,28 @@ Notes:
 | Backend tests + coverage thresholds     | pass                                   |
 | Frontend tests + coverage thresholds    | pass                                   |
 | Playwright Chromium                     | pass                                   |
-| Playwright Firefox / Mobile (local)     | pass                                   |
+| Playwright Firefox / Mobile (local)     | pass (Chromium-only in CI)             |
 | Playwright WebKit (local host)          | blocked by missing system dependency   |
 | GitHub Actions CI (pushed `18e89f0`)    | pass (`48985224893`)                   |
 | Docker image/compose runtime validation | not run in this environment            |
-| Live deployment smoke (Render/Vercel)   | not run (no deployment performed here) |
+| Live deployment smoke (Render/Vercel)   | partial: SPA 200; API 503 (`db: down`) |
 
 ---
 
 ## 8. Known gaps / risks
 
-| Gap                                                                | Impact                                               | Next step                                                                           |
-| ------------------------------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| WebKit not validated locally                                       | Safari/WebKit regressions not locally proven         | Run in an environment with Playwright WebKit deps (CI job or local deps)            |
-| Admin list shows all non-deleted events but UI has no pagination   | Large datasets may be hard to manage                 | Add pagination/load-more in admin UI                                                |
-| Public/admin event list had no pagination UI (backend supports it) | >20 events not fully reachable in the UI             | Added Prev/Next pagination on the public list and admin list (uses `X-Total-Count`) |
-| Accessibility is smoke-level (axe serious/critical)                | Non-serious/AT-specific issues may remain            | Add aria-live status regions and manual screen-reader checks                        |
-| No live deployment; screenshots are a working set                  | Submission evidence incomplete                       | Deploy (Render+Vercel), run smoke checks, capture the final named set               |
-| Docker images/compose not runtime-validated                        | Container path unproven in this environment          | Run `docker compose up` + image smoke test on a Docker host                         |
-| Invalid token on a public events read returns 401                  | A malformed/stale token can break anonymous browsing | Decide semantics (ignore invalid optional token) or document the 401                |
-| `vercel.json` contains placeholder Render URL                      | Rewrite will not work until replaced                 | Set real Render service URL before deploy                                           |
+| Gap                                                 | Impact                                               | Next step                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| WebKit not validated locally                        | Safari/WebKit regressions not locally proven         | Run in an environment with Playwright WebKit deps (CI job or local deps)        |
+| Accessibility is smoke-level (axe serious/critical) | Non-serious/AT-specific issues may remain            | Manual screen-reader and keyboard verification still recommended                |
+| Live deployment API is not healthy                  | End-to-end demo fails until fixed                    | Point Render `DATABASE_URL` at the initialized Render PostgreSQL DB and restart |
+| Screenshots are a working set                       | Submission evidence incomplete                       | Capture the final named desktop/mobile set and embed in README                  |
+| Docker images/compose not runtime-validated         | Container path unproven in this environment          | Run `docker compose up` + image smoke test on a Docker host                     |
+| Invalid token on a public events read returns 401   | A malformed/stale token can break anonymous browsing | Decide semantics (ignore invalid optional token) or document the 401            |
+| Render service reports `db: down`                   | DB-backed routes return 500                          | Fix Render DB env vars; verify `/api/health` returns 200 through Vercel         |
 
 ---
 
 ## 9. Conclusion
 
-The implemented system meets the core assessment scope: authenticated event booking with admin management, transactional no-oversell booking/cancel flows, real-DB integration tests, frontend tests, Playwright E2E, and green CI for the pushed commit. The remaining work is submission/evidence hardening: deploy the documented Render/Vercel stack, run live smoke checks, capture the final named screenshot set, and validate the Docker path.
+The implemented system meets the core assessment scope: authenticated event booking with admin management, transactional no-oversell booking/cancel flows, real-DB integration tests, frontend tests, Playwright E2E, and green CI for the pushed commit. The remaining work is submission/evidence hardening: fix the Render database environment so the live API reports healthy, capture the final named screenshot set, and validate the Docker path.

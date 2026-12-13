@@ -158,7 +158,7 @@ export default defineConfig({
 });
 ```
 
-Local `.env` sets `DIRECT_DATABASE_URL` equal to `DATABASE_URL`. On Neon, use the
+Local `.env` sets `DIRECT_DATABASE_URL` equal to `DATABASE_URL`. On Render PostgreSQL, use the
 direct (non-pooled) URL for migrations and the pooled URL for the API.
 
 ### Prisma client with the pg adapter
@@ -357,7 +357,7 @@ Rules:
 - Never edit an applied migration; add a new one.
 - Never use `db push` against production.
 - Run `migrate deploy` before starting the new API instance.
-- Take a Neon branch/backup before destructive changes.
+- Take a Render PostgreSQL backup before destructive changes.
 
 ---
 

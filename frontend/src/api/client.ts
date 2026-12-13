@@ -98,10 +98,10 @@ export async function apiPage<T>(path: string): Promise<Page<T>> {
     credentials: "include",
   });
   if (res.status === 204) return { items: [], total: 0, page: 1, limit: 0 };
-  const data = await parseJsonSafe(res);
   if (!res.ok) {
     return handleError(res, path);
   }
+  const data = await parseJsonSafe(res);
   const items = Array.isArray(data) ? (data as T[]) : [];
   const totalHeader = res.headers.get("X-Total-Count");
   const pageHeader = res.headers.get("X-Page");

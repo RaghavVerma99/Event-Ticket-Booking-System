@@ -81,13 +81,13 @@ in lockfiles.
 
 ### Infrastructure
 
-| Component      | Version | Note                          |
-| -------------- | ------- | ----------------------------- |
-| Docker Compose | current | Local PostgreSQL 18 + test DB |
-| GitHub Actions | current | CI/CD                         |
-| Vercel         | current | Static SPA + `/api` rewrite   |
-| Render         | current | Express API web service       |
-| Neon           | current | Managed PostgreSQL 18         |
+| Component       | Version | Note                          |
+| --------------- | ------- | ----------------------------- |
+| Docker Compose  | current | Local PostgreSQL 18 + test DB |
+| GitHub Actions  | current | CI/CD                         |
+| Vercel          | current | Static SPA + `/api` rewrite   |
+| Render          | current | Express API web service       |
+| Render Postgres | current | Managed PostgreSQL 18         |
 
 ---
 
@@ -133,7 +133,7 @@ Why PostgreSQL over SQLite or MongoDB:
   production thinking (constraints, transactions, `timestamptz`, row locks).
 - SQLite would struggle to demonstrate row-level concurrency convincingly.
 - MongoDB would make relational booking invariants harder to enforce.
-- PostgreSQL 18 is current and available on Neon/Render.
+- PostgreSQL 18 is current and available on Render.
 
 Why `bcryptjs` over Argon2:
 
@@ -236,7 +236,7 @@ A concurrency test fires N parallel booking requests and asserts:
 - Environment variables are not auto-loaded by the CLI; import `dotenv/config` in
   `prisma.config.ts`.
 - Node ≥ 20.19 is required; TypeScript 5.9.x is recommended.
-- Use `DIRECT_DATABASE_URL` for migrations against pooled Neon connections.
+- Use `DIRECT_DATABASE_URL` for migrations against the direct database endpoint.
 
 ### Tailwind 4
 
@@ -282,7 +282,7 @@ A concurrency test fires N parallel booking requests and asserts:
 | Topology                                                | Pros                                                    | Cons                                             | Verdict         |
 | ------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------ | --------------- |
 | Single Docker container: Express serves API + built SPA | One origin, one deploy, cookies trivial                 | Less "modern split"; static caching needs config | Strong fallback |
-| Vercel SPA + Render API + Neon DB                       | Modern, free tiers, CI/CD friendly, same-origin rewrite | Two services; rewrite/cookie must be verified    | **Chosen**      |
+| Vercel SPA + Render API + Render PostgreSQL             | Modern, free tiers, CI/CD friendly, same-origin rewrite | Two services; rewrite/cookie must be verified    | **Chosen**      |
 | Netlify SPA + Railway API + Railway DB                  | Simple                                                  | Fewer free-tier guarantees; cookie/CORS setup    | Alternative     |
 | Fly.io all-in-one                                       | Great control                                           | More ops knowledge required in 72 h              | Rejected        |
 | AWS (ECS/RDS/S3)                                        | Production-realistic                                    | Too much setup for the window                    | Rejected        |
@@ -339,4 +339,4 @@ Production checks:
 - PostgreSQL row locking: <https://www.postgresql.org/docs/current/explicit-locking.html>
 - GitHub Actions: <https://docs.github.com/en/actions>
 - Vercel rewrites: <https://vercel.com/docs/rewrites>
-- Neon connection pooling: <https://neon.com/docs/connect/connection-pooling>
+- Render PostgreSQL: <https://render.com/docs/postgresql>

@@ -9,8 +9,9 @@ commit (`18e89f0`) is green on GitHub Actions (`48985224893`). This workspace ad
 P1/P2 hardening (booking dialog with live total, URL-synced filters, accessibility
 labels/alerts, 401 session handling, health timeout, rate-limit/origin tests,
 Docker ignores) and documentation/license updates. The SPA is deployed at
-<https://event-ticket-booking-system-nu.vercel.app/>, but the `/api` rewrite still
-points to a Render placeholder until a real backend is configured. See
+<https://event-ticket-booking-system-nu.vercel.app/> and its `/api/*` rewrite now
+targets the Render API. Render is running, but its database environment still
+needs to be pointed at the initialized Render PostgreSQL instance. See
 [`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
 
 |                       |                                                                                                     |
@@ -79,7 +80,7 @@ keeps the JWT cookie first-party and removes cross-site cookie problems:
 flowchart TB
   B[Browser] -->|HTTPS| V["Vercel<br/>static SPA + /api rewrite"]
   V -->|proxy /api/*| R["Render<br/>Express API"]
-  R -->|TLS| N[(Neon PostgreSQL)]
+  R -->|TLS| N[(Render PostgreSQL)]
 ```
 
 Detailed diagrams, request flows, and component boundaries are in
@@ -218,24 +219,24 @@ The seed script reads these from `.env`:
 
 ## 5. Environment variables
 
-| Variable              | Required | Example                                                       | Notes                                               |
-| --------------------- | -------- | ------------------------------------------------------------- | --------------------------------------------------- |
-| `NODE_ENV`            | yes      | `development`                                                 | `test` disables rate limits and verbose logs        |
-| `PORT`                | no       | `3000`                                                        | API port                                            |
-| `DATABASE_URL`        | yes      | `postgresql://postgres:postgres@localhost:5432/event_booking` | Runtime connection                                  |
-| `DIRECT_DATABASE_URL` | prod     | `postgresql://...`                                            | Migrations against Neon direct endpoint             |
-| `TEST_DATABASE_URL`   | test     | `...event_booking_test`                                       | Integration tests only                              |
-| `JWT_SECRET`          | yes      | 48-byte random string                                         | HS256 signing key; never commit                     |
-| `JWT_EXPIRES_IN`      | no       | `60m`                                                         | Access-token lifetime                               |
-| `COOKIE_NAME`         | no       | `access_token`                                                | httpOnly cookie name                                |
-| `CORS_ORIGIN`         | dev      | `http://localhost:5173`                                       | Comma-separated allow-list                          |
-| `ADMIN_EMAIL`         | seed     | `admin@example.com`                                           | Admin bootstrap only                                |
-| `ADMIN_PASSWORD`      | seed     | strong password                                               | Admin bootstrap only                                |
-| `DEMO_USER_EMAIL`     | seed     | `user@example.com`                                            | Demo attendee (local only)                          |
-| `DEMO_USER_PASSWORD`  | seed     | `Password123!`                                                | Demo attendee (local only)                          |
-| `SEED_DEMO_DATA`      | no       | `true`                                                        | Set `false` in production                           |
-| `LOG_LEVEL`           | no       | `info`                                                        | pino level; access/error logs are disabled in tests |
-| `VITE_API_URL`        | no       | empty                                                         | API origin without `/api`; empty uses same-origin   |
+| Variable              | Required | Example                                                       | Notes                                                |
+| --------------------- | -------- | ------------------------------------------------------------- | ---------------------------------------------------- |
+| `NODE_ENV`            | yes      | `development`                                                 | `test` disables rate limits and verbose logs         |
+| `PORT`                | no       | `3000`                                                        | API port                                             |
+| `DATABASE_URL`        | yes      | `postgresql://postgres:postgres@localhost:5432/event_booking` | Runtime connection                                   |
+| `DIRECT_DATABASE_URL` | prod     | `postgresql://...`                                            | Migrations against Render PostgreSQL direct endpoint |
+| `TEST_DATABASE_URL`   | test     | `...event_booking_test`                                       | Integration tests only                               |
+| `JWT_SECRET`          | yes      | 48-byte random string                                         | HS256 signing key; never commit                      |
+| `JWT_EXPIRES_IN`      | no       | `60m`                                                         | Access-token lifetime                                |
+| `COOKIE_NAME`         | no       | `access_token`                                                | httpOnly cookie name                                 |
+| `CORS_ORIGIN`         | dev      | `http://localhost:5173`                                       | Comma-separated allow-list                           |
+| `ADMIN_EMAIL`         | seed     | `admin@example.com`                                           | Admin bootstrap only                                 |
+| `ADMIN_PASSWORD`      | seed     | strong password                                               | Admin bootstrap only                                 |
+| `DEMO_USER_EMAIL`     | seed     | `user@example.com`                                            | Demo attendee (local only)                           |
+| `DEMO_USER_PASSWORD`  | seed     | `Password123!`                                                | Demo attendee (local only)                           |
+| `SEED_DEMO_DATA`      | no       | `true`                                                        | Set `false` in production                            |
+| `LOG_LEVEL`           | no       | `info`                                                        | pino level; access/error logs are disabled in tests  |
+| `VITE_API_URL`        | no       | empty                                                         | API origin without `/api`; empty uses same-origin    |
 
 Secrets live in `.env` locally and in the platform secret store in production.
 `.env` is git-ignored; `.env.example` contains placeholders only.
@@ -340,13 +341,13 @@ The live demo URL is <https://event-ticket-booking-system-nu.vercel.app/>.
 and an `/api/:path*` rewrite to
 `https://event-ticket-booking-system-0jcg.onrender.com`.
 
-**Live audit (2026-12-13):** Vercel SPA returns 200. Vercel `/api/*` currently
-returns 404 until the updated `vercel.json` is redeployed. The Render API is up
-but reports `db: down` (`/api/health` => 503) because its database env is not
-correctly wired. The target PostgreSQL was initialized during this audit
-(Prisma migrations + seed applied). After fixing Render DB env vars and
-redeploying Vercel, smoke-test register/login/book/cancel/admin through the
-Vercel URL.
+**Live audit (2026-12-13):** Vercel SPA returns 200. The Vercel `/api/*` rewrite
+is active and now proxies to Render: `/api/health` returns `503` from the Render
+service instead of a Vercel 404. The Render API is up but reports `db: down`,
+so its `DATABASE_URL` still points at an unreachable/uninitialized database. The
+provided Render PostgreSQL database was initialized during this audit (Prisma
+migrations + seed applied). Fix the Render DB env vars, restart the service, and
+smoke-test register/login/book/cancel/admin through the Vercel URL.
 
 `docker-compose.yml` provides PostgreSQL for local development; the API/frontend
 run via npm scripts (Dockerfiles are included but not CI-validated).
@@ -355,23 +356,23 @@ run via npm scripts (Dockerfiles are included but not CI-validated).
 
 ## 9. Documentation index
 
-| Document                                                     | Purpose                                                             |
-| ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| [`BLUEPRINT.md`](BLUEPRINT.md)                               | One-page master plan, scope, timeline, success criteria             |
-| [`docs/00-audit.md`](docs/00-audit.md)                       | Current-state audit, brief deconstruction, assumptions              |
-| [`docs/01-requirements.md`](docs/01-requirements.md)         | Personas, user stories, Gherkin acceptance criteria, business rules |
-| [`docs/02-plan.md`](docs/02-plan.md)                         | 72-hour execution plan, milestones, commit narrative, cut lines     |
-| [`docs/03-research.md`](docs/03-research.md)                 | Stack research, verified versions, alternatives, citations          |
-| [`docs/04-architecture.md`](docs/04-architecture.md)         | System/component/deployment architecture and request flows          |
-| [`docs/05-data-model.md`](docs/05-data-model.md)             | ERD, Prisma schema, constraints, indexes, seed strategy             |
-| [`docs/06-api-spec.md`](docs/06-api-spec.md)                 | REST contract, validation, status/error codes                       |
-| [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) | TDD workflow, test matrix, concurrency and E2E strategy             |
-| [`docs/08-devops-delivery.md`](docs/08-devops-delivery.md)   | CI/CD, Docker, environments, deployment runbook                     |
-| [`docs/09-risk-register.md`](docs/09-risk-register.md)       | Risks, mitigations, open questions, decision log                    |
-| [`docs/10-ai-usage.md`](docs/10-ai-usage.md)                 | AI policy compliance, co-author trailers, prompt-history procedure  |
-| [`docs/11-interview-prep.md`](docs/11-interview-prep.md)     | Demo script, architecture narrative, likely interview questions     |
-| [`docs/test-report.md`](docs/test-report.md)                 | Verified local/CI test results and coverage evidence                |
-| [`docs/adr/`](docs/adr/)                                     | Architecture decision records                                       |
+| Document                                                     | Purpose                                                                |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| [`BLUEPRINT.md`](BLUEPRINT.md)                               | One-page master plan, scope, timeline, success criteria                |
+| [`docs/00-audit.md`](docs/00-audit.md)                       | Historical pre-implementation audit, brief deconstruction, assumptions |
+| [`docs/01-requirements.md`](docs/01-requirements.md)         | Personas, user stories, Gherkin acceptance criteria, business rules    |
+| [`docs/02-plan.md`](docs/02-plan.md)                         | 72-hour execution plan, milestones, commit narrative, cut lines        |
+| [`docs/03-research.md`](docs/03-research.md)                 | Stack research, verified versions, alternatives, citations             |
+| [`docs/04-architecture.md`](docs/04-architecture.md)         | System/component/deployment architecture and request flows             |
+| [`docs/05-data-model.md`](docs/05-data-model.md)             | ERD, Prisma schema, constraints, indexes, seed strategy                |
+| [`docs/06-api-spec.md`](docs/06-api-spec.md)                 | REST contract, validation, status/error codes                          |
+| [`docs/07-testing-strategy.md`](docs/07-testing-strategy.md) | TDD workflow, test matrix, concurrency and E2E strategy                |
+| [`docs/08-devops-delivery.md`](docs/08-devops-delivery.md)   | CI/CD, Docker, environments, deployment runbook                        |
+| [`docs/09-risk-register.md`](docs/09-risk-register.md)       | Risks, mitigations, open questions, decision log                       |
+| [`docs/10-ai-usage.md`](docs/10-ai-usage.md)                 | AI policy compliance, co-author trailers, prompt-history procedure     |
+| [`docs/11-interview-prep.md`](docs/11-interview-prep.md)     | Demo script, architecture narrative, likely interview questions        |
+| [`docs/test-report.md`](docs/test-report.md)                 | Verified local/CI test results and coverage evidence                   |
+| [`docs/adr/`](docs/adr/)                                     | Architecture decision records                                          |
 
 ---
 
@@ -466,7 +467,7 @@ The final named screenshot set is still pending (see
   Manual keyboard/screen-reader verification is still recommended.
 - **Optional-auth edge case:** a malformed/expired bearer token on a public
   events endpoint returns `401` rather than being treated as anonymous.
-- **Live API is not configured.** The Vercel SPA is deployed, but the Render backend/DB and final `/api` rewrite URL still need real environment values before end-to-end demo works.
+- **Render DB env still needs wiring.** The Vercel -> Render rewrite is active, but the Render service reports `db: down`; set its `DATABASE_URL`/`DIRECT_DATABASE_URL` to the initialized Render PostgreSQL instance and restart before the end-to-end demo.
 
 ---
 

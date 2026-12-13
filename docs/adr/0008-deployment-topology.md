@@ -15,7 +15,7 @@ Use a **split deployment with a same-origin rewrite**:
 
 - **Vercel** hosts the static React SPA.
 - **Render** hosts the Express API as a web service.
-- **Neon** hosts PostgreSQL 18.
+- **Render PostgreSQL** hosts PostgreSQL 18.
 - `vercel.json` rewrites `/api/*` to the Render API, so the browser sees one
   origin and the JWT cookie is first-party.
 - Render runs `prisma migrate deploy` before starting the new instance, using
@@ -57,4 +57,4 @@ API from one origin. This removes the rewrite and cookie risk entirely.
 - `docs/08-devops-delivery.md`
 - Vercel rewrites: <https://vercel.com/docs/rewrites>
 - Render deploys: <https://render.com/docs/deploys>
-- Neon connection pooling: <https://neon.com/docs/connect/connection-pooling>
+- Render PostgreSQL: <https://render.com/docs/postgresql>

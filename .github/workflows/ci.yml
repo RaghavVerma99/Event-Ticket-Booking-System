@@ -42,7 +42,7 @@ jobs:
       - name: Validate OpenAPI YAML
         run: |
           python3 -m pip install --quiet pyyaml
-          python3 -c "import yaml; yaml.safe_load(open('docs/openapi.yaml')); print('openapi: ok')"
+          python3 -c "import yaml; yaml.safe_load(open('../docs/openapi.yaml')); print('openapi: ok')"
       - uses: actions/setup-node@v4
         with:
           node-version: 24

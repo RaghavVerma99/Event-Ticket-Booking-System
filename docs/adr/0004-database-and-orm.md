@@ -34,7 +34,7 @@ tier. The ORM should keep the schema readable and the migration story credible.
 - Real constraints and transactions make the business rules enforceable.
 - Row locks enable a correct booking implementation.
 - Prisma's schema is a readable source of truth; migrations are reviewable.
-- Neon/Render/local Docker all support the same PostgreSQL version.
+- Render/local Docker both support the same PostgreSQL version.
 
 **Negative**
 

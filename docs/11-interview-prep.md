@@ -265,15 +265,15 @@ craft-focused interviewer is likely to ask.
 **How do you deploy?**
 
 > GitHub Actions runs lint, typecheck, tests against Postgres, builds, and E2E.
-> Vercel hosts the SPA; Render hosts the API; Neon hosts Postgres. Vercel rewrites
+> Vercel hosts the SPA; Render hosts the API and PostgreSQL. Vercel rewrites
 > `/api/*` to the API so the cookie is first-party. Render runs
 > `prisma migrate deploy` before start.
 
 **How do you roll back?**
 
 > Promote the previous Vercel/Render deploy. Migrations are backward-compatible;
-> destructive changes use a two-phase migration. Neon branches/PITR are the data
-> recovery path.
+> destructive changes use a two-phase migration. Render PostgreSQL backups/PITR
+> are the data recovery path when enabled.
 
 **How do you monitor it?**
 

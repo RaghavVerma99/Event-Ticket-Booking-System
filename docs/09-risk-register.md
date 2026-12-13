@@ -27,7 +27,7 @@ Review daily and before submission.
 | R-16 | Copied-code / plagiarism suspicion   |   1 |   5 |      5 | Write from tests; cite references; no repo copying; keep prompts  | Code that cannot be explained              | Remove it; rewrite with tests; explain in interview                            |
 | R-17 | Screenshots/test report missing      |   3 |   4 | **12** | Capture screenshots daily; populate report after each run         | No `docs/assets` images by Day 3 noon      | Capture during final smoke test; generate report from CI                       |
 | R-18 | Submission link/bundle broken        |   1 |   5 |      5 | Verify in incognito; `git bundle verify`                          | Link requires login / bundle fails         | Make repo public or re-create the bundle                                       |
-| R-19 | Neon connection limits/timeouts      |   3 |   3 |      9 | Pooled URL at runtime; direct for migrations; connection limits   | `too many connections`                     | Reduce pool size; use `pgbouncer`/Neon pooler; retry                           |
+| R-19 | Render PostgreSQL limits/timeouts    |   3 |   3 |      9 | Internal URL at runtime; direct for migrations; connection limits | `too many connections`                     | Reduce pool size; enable provider pooling; retry                               |
 | R-20 | Accessibility/responsive issues      |   3 |   3 |      9 | Labels, focus, keyboard, 375 px check, axe                        | Keyboard trap / no labels                  | Fix before submission; accessibility is an explicit quality signal             |
 | R-21 | Admin UI incomplete                  |   3 |   3 |      9 | Build last; API is the source of truth                            | Day 3 10:00 with no admin UI               | Ship API + a minimal table/form; drop edit if necessary                        |
 | R-22 | Demo credentials leak                |   1 |   5 |      5 | `.env` ignored; seed reads env; rotate before sharing             | `.env` committed                           | Rotate secrets; remove from history; disclose in README                        |
@@ -76,7 +76,7 @@ Review daily and before submission.
 3. **Event reads:** public, or protected as the brief's heading suggests? (A-03)
 4. **Field names:** will the reviewer use `code`/`startsAt`/`price`/`seatsAvailable`
    or aliases? We accept both, but confirm if possible.
-5. **Deployment accounts:** are Vercel/Render/Neon available, or should we use a
+5. **Deployment accounts:** are Vercel/Render/PostgreSQL available, or should we use a
    single Docker host?
 6. **AI tools:** which tools must be listed besides OpenCode? Export all sessions.
 7. **Screenshots:** any required resolution or format? (PNG, 1440 px wide is safe.)

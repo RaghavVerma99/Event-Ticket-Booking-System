@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Event Ticket Booking API
-  version: 1.0.0
+  version: 1.1.0
   summary: REST API for browsing events, booking tickets, and administering events.
   description: |
     Companion contract to `docs/06-api-spec.md`.
@@ -9,14 +9,29 @@ info:
     Authentication uses a JWT delivered as an httpOnly cookie and also accepted
     as `Authorization: Bearer <token>`. List endpoints return top-level JSON
     arrays; pagination metadata is returned in `X-Total-Count`, `X-Page`, and
-    `X-Limit` headers. All errors use the `ErrorEnvelope` schema.
+    `X-Limit` headers. All errors use the `ErrorEnvelope` schema and include an
+    `x-request-id` response header.
+
+    Public event discovery is upcoming-only by default. Authenticated admins
+    may pass `includePast=true` to include past events.
+
+    Global rate limiting applies to every route (100 requests/minute per client
+    IP), with a stricter limit on authentication routes (10 requests/15 minutes).
+    Limit counters are in-process, so they are per Render instance. A `429`
+    response includes `Retry-After` and `details.retryAfterSeconds`.
+
+    `GET /api/health` performs a database ping with a timeout controlled by
+    `HEALTHCHECK_TIMEOUT_MS` (default 2000 ms) and returns `503` with
+    `status: degraded` when the ping fails or times out.
   license:
     name: MIT
 servers:
+  - url: https://event-ticket-booking-system-nu.vercel.app
+    description: Production SPA origin (Vercel rewrite proxy for /api/*)
+  - url: https://event-ticket-booking-system-0jcg.onrender.com
+    description: Production API (Render web service)
   - url: http://localhost:3000
     description: Local development
-  - url: https://api.example.com
-    description: Production placeholder
 tags:
   - name: Auth
     description: Registration, login, session, and profile
@@ -49,9 +64,13 @@ paths:
           description: Account created and authenticated
           headers:
             Set-Cookie:
-              description: httpOnly JWT cookie
+              description: httpOnly JWT cookie (`HttpOnly; SameSite=Lax; Secure` in production)
               schema:
                 type: string
+            Cache-Control:
+              $ref: "#/components/headers/Cache-Control"
+            X-Request-Id:
+              $ref: "#/components/headers/X-Request-Id"
           content:
             application/json:
               schema:
@@ -84,9 +103,13 @@ paths:
           description: Authenticated
           headers:
             Set-Cookie:
-              description: httpOnly JWT cookie
+              description: httpOnly JWT cookie (`HttpOnly; SameSite=Lax; Secure` in production)
               schema:
                 type: string
+            Cache-Control:
+              $ref: "#/components/headers/Cache-Control"
+            X-Request-Id:
+              $ref: "#/components/headers/X-Request-Id"
           content:
             application/json:
               schema:
@@ -118,6 +141,8 @@ paths:
                 type: string
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/auth/me:
     get:
@@ -136,6 +161,8 @@ paths:
                 $ref: "#/components/schemas/User"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/events:
     get:
@@ -169,6 +196,8 @@ paths:
                   $ref: "#/components/schemas/Event"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
     post:
       tags: [Events]
       operationId: createEvent
@@ -207,6 +236,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/events/search:
     get:
@@ -250,6 +281,8 @@ paths:
                   $ref: "#/components/schemas/Event"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/events/{id}:
     parameters:
@@ -269,6 +302,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
     put:
       tags: [Events]
       operationId: updateEvent
@@ -305,6 +340,8 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
     delete:
       tags: [Events]
       operationId: deleteEvent
@@ -321,6 +358,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/events/{id}/book:
     parameters:
@@ -357,6 +396,8 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/events/{id}/add-seats:
     parameters:
@@ -393,6 +434,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/bookings/me:
     get:
@@ -413,6 +456,8 @@ paths:
                   $ref: "#/components/schemas/Booking"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/bookings/{id}/cancel:
     parameters:
@@ -441,12 +486,18 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
 
   /api/health:
     get:
       tags: [Health]
       operationId: health
       summary: Health check
+      description: |
+        Liveness/readiness probe used by Render. Pings the database through the
+        app dependency and fails as degraded if the ping rejects or exceeds
+        `HEALTHCHECK_TIMEOUT_MS` (default 2000 ms).
       responses:
         "200":
           description: Service and database healthy
@@ -454,12 +505,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+                db: up
+                version: 0.1.0
+                uptime: 1234.56
+                timestamp: "2026-12-13T09:00:00.000Z"
+        "429":
+          $ref: "#/components/responses/RateLimited"
         "503":
-          description: Database unavailable
+          description: Database unavailable, uninitialized, or ping timed out
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+              example:
+                status: degraded
+                db: down
+                version: 0.1.0
+                uptime: 1234.56
+                timestamp: "2026-12-13T09:00:00.000Z"
 
 components:
   securitySchemes:
@@ -473,6 +538,21 @@ components:
       name: access_token
 
   headers:
+    X-Request-Id:
+      description: Correlation id assigned to every request and echoed by the API.
+      schema:
+        type: string
+        format: uuid
+    Retry-After:
+      description: Seconds to wait before retrying a rate-limited request.
+      schema:
+        type: integer
+        minimum: 1
+    Cache-Control:
+      description: Auth responses are not cacheable.
+      schema:
+        type: string
+        example: no-store
     X-Total-Count:
       description: Total number of matching records
       schema:
@@ -695,7 +775,12 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
     RateLimited:
-      description: Too many requests
+      description: Too many requests (global limit or authentication limit)
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/Retry-After"
+        X-Request-Id:
+          $ref: "#/components/headers/X-Request-Id"
       content:
         application/json:
           schema:
@@ -703,7 +788,9 @@ components:
           example:
             error:
               code: RATE_LIMITED
-              message: Too many requests. Try again later.
+              message: Too many requests. Please slow down.
+              details:
+                retryAfterSeconds: 42
               requestId: 9f1c2a7e-0000-4000-8000-000000000000
     InternalError:
       description: Unexpected server error
@@ -733,7 +820,11 @@ components:
               examples:
                 - VALIDATION_ERROR
                 - EVENT_CODE_TAKEN
+                - EVENT_STARTED
+                - SOLD_OUT
                 - TICKETS_EXCEED_AVAILABILITY
+                - BOOKING_ALREADY_CANCELLED
+                - RATE_LIMITED
             message:
               type: string
             details:
