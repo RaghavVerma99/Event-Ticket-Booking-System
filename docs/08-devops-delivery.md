@@ -267,14 +267,15 @@ flowchart LR
 ### `vercel.json` (SPA rewrite)
 
 The repo includes `frontend/vercel.json` (for Vercel Root Directory = `frontend`).
-Replace the placeholder Render URL before deploying.
+It is configured for Render service `https://event-ticket-booking-system-0jcg.onrender.com`.
+Redeploy Vercel after changing this file.
 
 ```json
 {
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-RENDER-SERVICE.onrender.com/api/:path*"
+      "destination": "https://event-ticket-booking-system-0jcg.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
@@ -286,6 +287,15 @@ Replace the placeholder Render URL before deploying.
 
 This makes the browser see one origin, so the JWT cookie is first-party. Verify
 `Set-Cookie` passes through the rewrite in a real browser before submission.
+
+### Live audit (2026-12-13)
+
+- Vercel SPA: `https://event-ticket-booking-system-nu.vercel.app/` returns 200.
+- Vercel `/api/health` before redeploying updated `vercel.json`: 404 (rewrite still placeholder in deployed build).
+- Render API: `https://event-ticket-booking-system-0jcg.onrender.com/api/health` returns 503 with `db: down` (service is running, DB connection/env is not wired correctly).
+- PostgreSQL target provided by user: reachable; Prisma migrations and seed were applied successfully during this audit.
+- Required Render env vars: `DATABASE_URL`, `DIRECT_DATABASE_URL`, `JWT_SECRET` (>=32 chars), `NODE_ENV=production`, `CORS_ORIGIN=https://event-ticket-booking-system-nu.vercel.app` (or include it), and seed/admin vars as needed.
+- After fixing Render DB env and redeploying Vercel, smoke-test: health, register/login, book/cancel, admin CRUD.
 
 ### Render service settings
 

@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://event-ticket-booking-system-0jcg.onrender.com"
+      "destination": "https://event-ticket-booking-system-0jcg.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",

@@ -13,13 +13,13 @@ Docker ignores) and documentation/license updates. The SPA is deployed at
 points to a Render placeholder until a real backend is configured. See
 [`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
 
-|                       |                                                                           |
-| --------------------- | ------------------------------------------------------------------------- |
-| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                            |
-| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18        |
-| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5    |
-| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + Playwright 1.65           |
-| **Delivery**          | GitHub Actions CI (green on `18e89f0`); Vercel SPA deployed; Render/Neon documented |
+|                       |                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| **Assessment window** | 10 Dec 2026 → 13 Dec 2026, 22:00 IST (assumed)                                                      |
+| **Stack**             | Node.js 24 LTS + TypeScript + Express 5 + Prisma 7 + PostgreSQL 18                                  |
+| **Frontend**          | React 19 + Vite 7 + Tailwind CSS 4 + React Router 7 + TanStack Query 5                              |
+| **Testing**           | Vitest 3 + Supertest 7 + React Testing Library + Playwright 1.65                                    |
+| **Delivery**          | GitHub Actions CI (green on `18e89f0`); Vercel SPA deployed; Render API deployed (DB env needs fix) |
 
 > **Live demo:** <https://event-ticket-booking-system-nu.vercel.app/>
 > **Test report:** [`docs/test-report.md`](docs/test-report.md)
@@ -313,12 +313,12 @@ Quality gates enforced in CI (and locally):
 
 Latest verified run (2026-12-12):
 
-| Suite              | Result                                            | Coverage (lines / branches / functions / statements) |
-| ------------------ | ------------------------------------------------- | ---------------------------------------------------- |
-| Backend (13 files) | 56/56 (27 unit + 29 integration; DB integration CI-verified) | see CI / local coverage run | 
-| Frontend (7 files) | 11/11                                             | see local coverage run                               |
-| Playwright         | Chromium 5/5; Firefox 5/5 and Pixel 5 1/1 locally | —                                                    |
-| GitHub Actions     | green on `18e89f0` (`48985224893`)               | —                                                    |
+| Suite              | Result                                                       | Coverage (lines / branches / functions / statements) |
+| ------------------ | ------------------------------------------------------------ | ---------------------------------------------------- |
+| Backend (13 files) | 56/56 (27 unit + 29 integration; DB integration CI-verified) | see CI / local coverage run                          |
+| Frontend (7 files) | 11/11                                                        | see local coverage run                               |
+| Playwright         | Chromium 5/5; Firefox 5/5 and Pixel 5 1/1 locally            | —                                                    |
+| GitHub Actions     | green on `18e89f0` (`48985224893`)                           | —                                                    |
 
 > On a fresh database, apply migrations to `TEST_DATABASE_URL` (`npm run db:deploy`)
 > before `test:integration`/`test:coverage`. CI runs this step automatically.
@@ -336,10 +336,17 @@ Deployment is documented in [`docs/08-devops-delivery.md`](docs/08-devops-delive
 post-deploy smoke checks).
 
 The live demo URL is <https://event-ticket-booking-system-nu.vercel.app/>.
-`frontend/vercel.json` is checked in with an SPA fallback and security headers,
-and an `/api/:path*` rewrite. The rewrite target is still the
-`https://YOUR-RENDER-SERVICE.onrender.com` placeholder; replace it with the real
-Render URL and redeploy before the API is reachable through the demo origin.
+`frontend/vercel.json` is checked in with an SPA fallback, security headers,
+and an `/api/:path*` rewrite to
+`https://event-ticket-booking-system-0jcg.onrender.com`.
+
+**Live audit (2026-12-13):** Vercel SPA returns 200. Vercel `/api/*` currently
+returns 404 until the updated `vercel.json` is redeployed. The Render API is up
+but reports `db: down` (`/api/health` => 503) because its database env is not
+correctly wired. The target PostgreSQL was initialized during this audit
+(Prisma migrations + seed applied). After fixing Render DB env vars and
+redeploying Vercel, smoke-test register/login/book/cancel/admin through the
+Vercel URL.
 
 `docker-compose.yml` provides PostgreSQL for local development; the API/frontend
 run via npm scripts (Dockerfiles are included but not CI-validated).
@@ -441,10 +448,15 @@ The final named screenshot set is still pending (see
 
 ## 13. Known gaps
 
-- **Live API wiring pending:** <https://event-ticket-booking-system-nu.vercel.app/>
-  serves the SPA, but `/api` rewrites still point at the `YOUR-RENDER-SERVICE`
-  placeholder. Deploy Render + Neon, set the real rewrite URL, redeploy, and
-  smoke test `/api/health`, auth, booking, and cancellation through the demo.
+- **Live API wiring needs Render env fix (audited 2026-12-13):** Vercel SPA is live
+  at <https://event-ticket-booking-system-nu.vercel.app/> and `frontend/vercel.json`
+  now rewrites `/api/*` to <https://event-ticket-booking-system-0jcg.onrender.com>.
+  The Render API is reachable but currently returns `503 db: down` on `/api/health`
+  (and 500 on DB-backed routes), which means the Render service `DATABASE_URL`
+  does not match a reachable/initialized database. The provided PostgreSQL
+  database was initialized by this audit (migrations + seed applied). Fix Render
+  env vars (`DATABASE_URL`, `DIRECT_DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`),
+  redeploy/restart, then smoke-test through the Vercel URL.
 - **WebKit is unverified locally** because `libevent-2.1.so.7` is missing on the
   host. CI installs and runs Chromium only.
 - **Docker runtime validation is outstanding.** `docker-compose.yml` and the
