@@ -51,11 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Link className="rounded-full border border-[var(--line)] px-4 py-2" to="/login">
                 Log in
               </Link>
-              <Link
-                className="rounded-full bg-[var(--accent)] px-4 py-2 text-white"
-                style={{ color: "#fff" }}
-                to="/register"
-              >
+              <Link className="rounded-full bg-[var(--accent)] px-4 py-2 text-white" to="/register">
                 Register
               </Link>
             </>

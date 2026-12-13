@@ -22,9 +22,11 @@ body {
   min-width: 320px;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 :where(a, button, input, select, textarea):focus-visible {
@@ -33,5 +35,5 @@ a {
 }
 
 ::placeholder {
-  color: #6f7a85;
+  color: #66717c;
 }

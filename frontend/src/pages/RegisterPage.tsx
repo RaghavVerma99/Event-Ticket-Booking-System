@@ -72,7 +72,6 @@ export function RegisterPage() {
         <button
           disabled={busy}
           className="w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-medium text-white disabled:opacity-60"
-          style={{ color: "#fff" }}
         >
           {busy ? "Creating account..." : "Create account"}
         </button>
