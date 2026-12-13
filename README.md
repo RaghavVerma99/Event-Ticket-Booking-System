@@ -11,7 +11,9 @@ labels/alerts, 401 session handling, health timeout, rate-limit/origin tests,
 Docker ignores) and documentation/license updates. The SPA is deployed at
 <https://event-ticket-booking-system-nu.vercel.app/> and its `/api/*` rewrite now
 targets the Render API. Render is running, but its database environment still
-needs to be pointed at the initialized Render PostgreSQL instance. See
+needs to be pointed at the initialized Render PostgreSQL instance. The hardening
+and docs-refresh commits are local only in this environment because GitHub push
+credentials are unavailable; CI evidence below refers to `18e89f0`. See
 [`BLUEPRINT.md`](BLUEPRINT.md) and [`docs/`](docs/).
 
 |                       |                                                                                                     |

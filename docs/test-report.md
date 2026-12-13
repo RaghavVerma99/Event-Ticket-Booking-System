@@ -14,7 +14,7 @@
 | Date                               | 2026-12-13                                                                                            |
 | Branch                             | `main`                                                                                                |
 | Latest pushed commit (CI-verified) | `18e89f0de66b772794edc7fe6dae5e55024244b4` (`48985224893`, green)                                     |
-| Local workspace                    | `18e89f0` + P1/P2 hardening changes (uncommitted at time of writing)                                  |
+| Local workspace                    | `18e89f0` + P1/P2 and docs-refresh commits (local only; push blocked by missing credentials)          |
 | Node.js                            | `v22.22.1`                                                                                            |
 | npm                                | `9.2.0`                                                                                               |
 | PostgreSQL (local)                 | `18.7` on `127.0.0.1:55432`                                                                           |
@@ -157,24 +157,24 @@ Notes:
 
 ## 7. Quality gates
 
-| Gate                                    | Status                                 |
-| --------------------------------------- | -------------------------------------- |
-| Backend format (`prettier --check`)     | pass                                   |
-| Frontend format (`prettier --check`)    | pass                                   |
-| Backend lint (ESLint)                   | pass                                   |
-| Frontend lint (ESLint)                  | pass                                   |
-| Backend typecheck (`tsc --noEmit`)      | pass                                   |
-| Frontend typecheck (`tsc --noEmit`)     | pass                                   |
-| Backend build                           | pass                                   |
-| Frontend build                          | pass                                   |
-| Backend tests + coverage thresholds     | pass                                   |
-| Frontend tests + coverage thresholds    | pass                                   |
-| Playwright Chromium                     | pass                                   |
-| Playwright Firefox / Mobile (local)     | pass (Chromium-only in CI)             |
-| Playwright WebKit (local host)          | blocked by missing system dependency   |
-| GitHub Actions CI (pushed `18e89f0`)    | pass (`48985224893`)                   |
-| Docker image/compose runtime validation | not run in this environment            |
-| Live deployment smoke (Render/Vercel)   | partial: SPA 200; API 503 (`db: down`) |
+| Gate                                    | Status                                               |
+| --------------------------------------- | ---------------------------------------------------- |
+| Backend format (`prettier --check`)     | pass                                                 |
+| Frontend format (`prettier --check`)    | pass                                                 |
+| Backend lint (ESLint)                   | pass                                                 |
+| Frontend lint (ESLint)                  | pass                                                 |
+| Backend typecheck (`tsc --noEmit`)      | pass                                                 |
+| Frontend typecheck (`tsc --noEmit`)     | pass                                                 |
+| Backend build                           | pass                                                 |
+| Frontend build                          | pass                                                 |
+| Backend tests + coverage thresholds     | pass                                                 |
+| Frontend tests + coverage thresholds    | pass                                                 |
+| Playwright Chromium                     | pass                                                 |
+| Playwright Firefox / Mobile (local)     | pass (Chromium-only in CI)                           |
+| Playwright WebKit (local host)          | blocked by missing system dependency                 |
+| GitHub Actions CI (pushed `18e89f0`)    | pass (`48985224893`); newer local commits not pushed |
+| Docker image/compose runtime validation | not run in this environment                          |
+| Live deployment smoke (Render/Vercel)   | partial: SPA 200; API 503 (`db: down`)               |
 
 ---
 
